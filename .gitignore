@@ -1,0 +1,7 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Claude Code: per-machine settings. The rest of .claude/ (hooks, skills) is shared.
+.claude/settings.local.json
