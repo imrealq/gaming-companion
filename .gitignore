@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# Dependencies and build output
+node_modules/
+dist/
+
 # Git worktrees, shared by all agents
 .worktree/
 
