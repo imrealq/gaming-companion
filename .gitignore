@@ -3,5 +3,8 @@
 .env.*
 !.env.example
 
+# Git worktrees, shared by all agents
+.worktree/
+
 # Claude Code: per-machine settings. The rest of .claude/ (hooks, skills) is shared.
 .claude/settings.local.json

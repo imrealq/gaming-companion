@@ -62,6 +62,8 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 - Write commit messages in Conventional Commits 1.0.0 format: `<type>[(scope)][!]: <description>`, using one of feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
 - Do not add AI attribution to commits, such as a `Co-Authored-By` trailer for an agent or a "Generated with" line.
+- Make every change in its own worktree at `.worktree/<branch>`, on a branch named `<type>/<kebab-case-description>` with `<type>` from the list above: `git worktree add .worktree/feat/abc-xyz -b feat/abc-xyz main`.
+- Keep worktrees in `.worktree/` at the repo root, not in `.claude/` or another agent's directory, so every agent shares one location.
 - Never push to `main`. Push a feature branch and open a PR; a human reviewer merges it.
 
 ---
