@@ -4,8 +4,8 @@ These commands use real models and the network. They are never part of `pnpm tes
 Constitution VII).
 
 ```text
-pnpm --filter companion eval run [--questions eval/questions.json] [--only <id,...>]
-pnpm --filter companion eval compare <runA.json> <runB.json>
+pnpm --filter @gaming-companion/companion eval run [--questions eval/questions.json] [--only <id,...>]
+pnpm --filter @gaming-companion/companion eval compare <runA.json> <runB.json>
 ```
 
 ## `eval run`

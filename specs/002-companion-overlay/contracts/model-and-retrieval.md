@@ -31,7 +31,7 @@ The app imports only the public API defined in
 
 | App need | 001 API used |
 |----------|--------------|
-| Open the core | `createWikiCore({ retriever })`. Tests use `retriever: "fixture"`, and the app uses the default (`GC_RETRIEVER`, else `maintainer`). |
+| Open the core | `createWikiCore({ retriever })`. Tests use `createFixtureDb()` from `@gaming-companion/core/testing` with `retriever: "fixture"`. The app uses the core's default (`GC_RETRIEVER`, else `fixture` until 001 T047, then `maintainer`). |
 | Passage search | `core.retriever.search(query, { k: 5 })` → `SearchResponse`. The app uses `search()` instead of `invoke()` so it gets `degraded` directly. |
 | Page read | `core.pages.getPage(title)` → `GetPageResult` (`found` or `not_found` with `suggestions`) |
 | Missing data | `WikiCoreError` with `code: "no_data"`. The message already names `pnpm sync`, and the app maps it to `AskResult.kind = "no_wiki_data"`. |
@@ -39,10 +39,10 @@ The app imports only the public API defined in
 | Invalid query from the model | `WikiCoreError` with `code: "invalid_query"`, returned to the model as the tool result so it can fix the query. It is not shown to the player. |
 | Degraded search | `SearchResponse.degraded`. It is recorded in the Answer Attempt and is not shown on the card. |
 
-**Gap to raise with 001**: FR-016 requires each evaluation run to record a retrieval version, and the
-001 contract does not expose one yet. The proposal is a `readonly version: string` on
-`WikiRetriever`, for example `"fixture"` or `"maintainer@<git-sha>"`. Until that exists, the harness
-records the `retriever` option name together with the core package's git commit.
+**Retrieval version (FR-016)**: `core.retriever.version` (for example `"fixture-1"`), added to the 001
+contract. The harness records it as `retrievalVersion`.
+
+**Degraded search**: logged once per app session at `info` level, with no query text.
 
 ## Tools given to the answer model
 

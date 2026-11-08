@@ -13,7 +13,7 @@ A validated answer. It is exactly one of three variants, chosen by `type` (FR-00
 | Variant | Fields | Rules |
 |---------|--------|-------|
 | `craft` | `item`, `station: string \| null`, `directIngredients[] {name, qty}`, `rawMaterials[] {name, qty, source}`, `steps[]` | `qty` is a positive integer. `steps` has 1 to 4 short entries. `rawMaterials` holds only base resources when the wiki gives sub-recipes (FR-007). If it does not, `rawMaterials` copies `directIngredients` with `source` set to unknown. |
-| `mob` | `name`, `health: number \| null`, `damage: number \| null`, `tactics[]`, `drops[]` | `tactics` has 1 to 3 entries. `null` means the wiki gave no value, and the card shows "unknown". |
+| `mob` | `name`, `health: string \| null`, `damage: string \| null`, `tactics[]`, `drops[]` | `health` and `damage` are short texts (at most 60 characters), because DST values often depend on the target or the phase, for example "75 (player) / 150 (mobs)". `tactics` has 1 to 3 entries. `null` means the wiki gave no value, and the card shows "unknown". |
 | `generic` | `title`, `points[]`, `notFound: boolean` | `points` has 1 to 3 entries. `notFound: true` means the wiki has no answer (US2 scenario 6). |
 
 Every text field uses the question's language. Wiki proper nouns may keep their English spelling.
@@ -42,7 +42,7 @@ for development and evaluation (FR-013).
 |-------|------|---------|--------------|
 | `provider` | `"ollama-cloud"` | `"ollama-cloud"` | — |
 | `answerModel` | string | `gpt-oss:120b` (see research R3) | `GC_ANSWER_MODEL` |
-| `judgeModel` | string | `qwen3-coder:480b` | `GC_JUDGE_MODEL` |
+| `judgeModel` | string | `deepseek-v3.1:671b` (candidate, confirmed in spike S2) | `GC_JUDGE_MODEL` |
 | `apiKeyCiphertext` | base64 string \| absent | absent | `OLLAMA_API_KEY` (plaintext, never written to disk) |
 | `hotkey` | Electron accelerator | `CommandOrControl+Shift+Space` | — |
 | `promptVersion` | string | the prompt file's version tag | — |
@@ -98,13 +98,14 @@ At least 10 answerable and 5 unanswerable questions (SC-004).
 
 ## Answer Evaluation Run
 
-Saved as `apps/companion/eval/runs/<timestamp>-<answerModel>.json` (FR-016).
+Saved as `apps/companion/eval/runs/<timestamp>-<answerModel>.json` (FR-016). `:` and `/` in the model
+name are replaced by `-`, so `gpt-oss:120b` becomes `gpt-oss-120b`.
 
 | Field | Notes |
 |-------|-------|
 | `runId`, `startedAt` | |
-| `answerModel`, `judgeModel`, `promptVersion`, `retrievalVersion` | `retrievalVersion` comes from Shared Wiki Core. The run is refused if `judgeModel === answerModel` (FR-017). |
+| `answerModel`, `judgeModel`, `promptVersion`, `retrievalVersion` | `retrievalVersion` is `core.retriever.version` from Shared Wiki Core. The run is refused if `judgeModel === answerModel` (FR-017). |
 | `results[]` | `{ questionId, outcome, cardType, typeMatches, validWithoutFallback, grounded: boolean \| null, groundedReason, notFoundCorrect: boolean \| null, durationMs }` |
-| `totals` | `validCardRate` (SC-003), `groundedRate` over answerable questions (SC-005), `notFoundCorrect` over unanswerable questions (SC-006), `typeMatchRate` |
+| `totals` | `validCardRate` (SC-003), `groundedRate` over answerable questions (SC-005), `notFoundCorrect` over unanswerable questions (SC-006), `typeMatchRate`, and `durationMs` `p50` and `p95` (recorded only; the spec sets no answer-time target) |
 
 `compare(a, b)` returns per-question changes for each boolean field and the change in each total.

@@ -63,7 +63,9 @@ them. They do not block the design.
   `BaseChatModel` is already a narrow, swappable interface, so no extra wrapper type is needed
   (Constitution V).
 - **Default models** (configurable, FR-013): answer model `gpt-oss:120b`, judge model
-  `qwen3-coder:480b` (any model other than the answer model satisfies FR-017).
+  `deepseek-v3.1:671b`. Any model other than the answer model satisfies FR-017, but the judge should be a
+  general-purpose model, not a coding model. Spike S2 confirms that it is available on Ollama Cloud,
+  or picks another general-purpose model.
 - **Verify** (spike S2, needs a real key, outside the default tests): call each default model through
   `ChatOllama` with one bound tool and confirm that `tool_calls` come back parsed, that the
   `emit_card` arguments follow the schema in at least 9 of 10 tries, and that an invalid key returns
@@ -95,14 +97,22 @@ them. They do not block the design.
   ([001 contracts/retrieval.md](../001-shared-wiki-core/contracts/retrieval.md)). `createWikiCore()`
   returns a `WikiRetriever` (a `BaseRetriever`) and a `PageReader` (spec 001 FR-006). `search_wiki`
   and `get_page` are thin `tool()` wrappers that turn results into text with title, section, excerpt
-  and source link. Tests use `createWikiCore({ retriever: "fixture" })` and the core's fixture data.
+  and source link. Tests use `createFixtureDb()` and `FakeEmbedder` from `@gaming-companion/core/testing` with
+  `createWikiCore({ dataDir, retriever: "fixture", embedder })`, so they run against the real
+  fixture retriever. Error cases (`no_data`, `incompatible_data`, `invalid_query`, `degraded`) use a
+  small wrapper that throws or flags on demand.
+- **Page titles**: the core stores DST pages, so many titles end in `/DST` (for example
+  `Deerclops/DST`). The prompt tells the model that this suffix is the wiki's page naming and must
+  not appear on cards.
+- **Embeddings at query time**: the maintainer retriever embeds each query with the local Ollama
+  (001 research R5). If it is unreachable, results come back with `degraded: true`. The app logs
+  this once per session and keeps answering.
 - **Rationale**: FR-005 and Constitution I. The app has no retrieval logic of its own, so
   maintainer-owned ranking (Constitution III) is not touched here.
 - **Dependency**: The 001 plan and contract are drafted but not merged. Task generation for this
   feature can start from the draft, but the app may only start importing the core after the 001
-  contract and fixture implementation are merged (Constitution, Development Workflow). The 001
-  contract has no retrieval version for FR-016 yet. See
-  [contracts/model-and-retrieval.md](./contracts/model-and-retrieval.md).
+  contract and fixture implementation are merged (Constitution, Development Workflow). FR-016's
+  retrieval version is `core.retriever.version` (001 contract).
 
 ## R6. Vietnamese questions and English wiki queries
 
@@ -117,8 +127,9 @@ them. They do not block the design.
 
 ## R7. "Not found" answers and unknown values
 
-- **Decision**: `GenericCard` gets a required `notFound: boolean`. Mob `health` and `damage` and
-  craft `station` are nullable, and the renderer shows `null` as "unknown" in the question's
+- **Decision**: `GenericCard` gets a required `notFound: boolean`. Mob `health` and `damage` are short
+  texts, because DST values often depend on the target or the boss phase (Deerclops: "75 (player) /
+  150 (mobs)"). They and craft `station` are nullable, and the renderer shows `null` as "unknown" in the question's
   language. The prompt forbids guessing values.
 - **Rationale**: FR-009 and SC-006 need a field that can be checked without a judge. Keeping it on
   the generic card means every answer stays one of three card types, as the spec requires.
@@ -152,7 +163,7 @@ them. They do not block the design.
 
 ## R10. Answer evaluation
 
-- **Decision**: A separate command, `pnpm --filter companion eval`, outside `pnpm test` (FR-018). It
+- **Decision**: A separate command, `pnpm --filter @gaming-companion/companion eval`, outside `pnpm test` (FR-018). It
   runs the real answer loop over `eval/questions.json` and judges groundedness with
   `createLLMAsJudge` and the RAG groundedness prompt from `openevals`. The judge is a `ChatOllama`
   using the judge model. The command refuses to start if the judge model equals the answer model

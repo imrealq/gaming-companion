@@ -8,16 +8,18 @@
 - Shared Wiki Core merged, with its test retriever and fixture data (spec 001).
 - For the manual and evaluation steps: synced DST wiki data, an Ollama Cloud API key, a running
   `gnome-keyring` session, and Don't Starve Together in borderless or windowed mode.
+- Once the maintainer retriever is the default (001 T047): a local Ollama with `nomic-embed-text`
+  for query embeddings. Without it, search still works but in degraded (keyword-only) mode.
 
 ## 1. Offline automated tests (no network, no real model)
 
 ```bash
-pnpm --filter companion test      # Vitest, scripted model + core test retriever
+pnpm --filter @gaming-companion/companion test      # Vitest, scripted model + core test retriever
 pnpm lint && pnpm typecheck
 ```
 
 Expected: all tests pass with networking disabled (for example with `unshare -rn pnpm --filter
-companion test`). The tests cover:
+@gaming-companion/companion test`). The tests cover:
 
 | Area | Scenarios |
 |------|-----------|
@@ -31,7 +33,7 @@ companion test`). The tests cover:
 ## 2. Spikes that must pass before the dependent tasks (research R2, R3)
 
 ```bash
-OLLAMA_API_KEY=... pnpm --filter companion spike:tools   # S2: tool calls per default model
+OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion spike:tools   # S2: tool calls per default model
 ```
 
 Expected: valid `emit_card` calls in at least 9 of 10 tries for the answer model, and a 401 for a
@@ -42,7 +44,7 @@ S1 is manual and uses the steps in section 3. Record the result in research.md R
 ## 3. Manual overlay check (US1, US3, SC-001, SC-007)
 
 ```bash
-pnpm --filter companion start
+pnpm --filter @gaming-companion/companion start
 ```
 
 1. First launch, with no key set: the key screen shows the Ollama Cloud disclosure. Paste a key and
@@ -65,8 +67,8 @@ pnpm --filter companion start
 ## 4. Answer evaluation (US4, real models, costs Ollama usage)
 
 ```bash
-OLLAMA_API_KEY=... pnpm --filter companion eval run
-pnpm --filter companion eval compare eval/runs/<before>.json eval/runs/<after>.json
+OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion eval run
+pnpm --filter @gaming-companion/companion eval compare eval/runs/<before>.json eval/runs/<after>.json
 ```
 
 Expected: the run file records the models, prompt version and retrieval version. Targets are a valid

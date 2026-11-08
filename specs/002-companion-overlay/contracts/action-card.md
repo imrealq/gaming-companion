@@ -19,8 +19,8 @@ const CraftCard = z.object({
 const MobCard = z.object({
   type: z.literal("mob"),
   name: Text,
-  health: z.number().nonnegative().nullable(),
-  damage: z.number().nonnegative().nullable(),
+  health: Text.max(60).nullable(),   // short text, e.g. "4000" or "2000 (DS) / 4000"
+  damage: Text.max(60).nullable(),   // e.g. "75 (player) / 150 (mobs)"
   tactics: z.array(Text).min(1).max(3),
   drops: z.array(Text),
 });
@@ -51,7 +51,7 @@ export const ActionCard = z.discriminatedUnion("type", [CraftCard, MobCard, Gene
 | Card | Shows |
 |------|-------|
 | craft | item, station (or "unknown"), direct ingredients with quantities, raw materials with quantities and sources, numbered steps |
-| mob | name, health, damage (each value or "unknown"), tactics, drops |
+| mob | name, health, damage (each text as given, or "unknown"), tactics, drops |
 | generic | title and points. With `notFound: true`, it uses the not-found style and gives no follow-ups. |
 
 All cards show up to 2 follow-up suggestions, a dismiss control and a pin control.

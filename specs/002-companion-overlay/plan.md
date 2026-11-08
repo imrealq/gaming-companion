@@ -94,7 +94,7 @@ pnpm-workspace.yaml                # shared with 001: packages/*, apps/*
 packages/core/                     # spec 001 (dependency, not built here)
 
 apps/companion/
-├── package.json                   # name "companion"; scripts: start, build, dist, test, eval, spike:tools
+├── package.json                   # name "@gaming-companion/companion"; scripts: start, build, dist, test, eval, spike:tools
 ├── build.mjs                      # esbuild for main + preload + renderer
 ├── prompts/
 │   └── system.v1.txt              # versioned prompt; version recorded in eval runs
@@ -165,7 +165,7 @@ feature adds `apps/*` to it.
 |------|------------|
 | Overlay stacking, click-through or hotkey fails on the Wayland desktop | Spike S1 first. Fall back to native Wayland with `GlobalShortcutsPortal`. Exclusive fullscreen is already out of scope. |
 | Default Ollama Cloud model handles tool calls or the union schema poorly | Spike S2. The model is configurable. Type coercion and the single retry already handle common slips. |
-| The 001 contract changes before merge, or lacks a retrieval version (FR-016) | [contracts/model-and-retrieval.md](./contracts/model-and-retrieval.md) maps each app need to a 001 API and raises the version gap. Recheck the mapping when 001 merges. |
+| The 001 contract changes before merge | [contracts/model-and-retrieval.md](./contracts/model-and-retrieval.md) maps each app need to a 001 API, including `retriever.version` for FR-016. Recheck the mapping when 001 merges. |
 | Electron native module rebuild for the core's SQLite driver | Run `@electron/rebuild` on install, as the reference app did with `rebuild-native.mjs`. |
 
 ## Complexity Tracking
