@@ -7,7 +7,12 @@
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "pnpm -r --if-present test",
+    "sync": "tsx packages/core/src/cli/sync.ts",
+    "eval:retrieval": "tsx packages/core/src/cli/eval-retrieval.ts",
+    "eval:compare": "tsx packages/core/src/cli/eval-compare.ts",
+    "bench:search": "tsx packages/core/src/cli/bench-search.ts"
   },
   "lint-staged": {
     "*.{ts,tsx,mts,cts}": "eslint --fix --max-warnings=0"
@@ -20,6 +25,7 @@
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
     "lint-staged": "^17.6.0",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1"
   }

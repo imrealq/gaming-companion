@@ -28,21 +28,21 @@ maintainer, not by an agent (Constitution III). Agents MUST NOT implement them.
 
 **Purpose**: Turn the repo into a pnpm workspace with `packages/core`.
 
-- [ ] T001 Create `pnpm-workspace.yaml` with `packages: ["packages/*", "apps/*"]` (002 and 003 add apps later, so they do not touch this file), and create `packages/core/package.json`:
+- [X] T001 Create `pnpm-workspace.yaml` with `packages: ["packages/*", "apps/*"]` (002 and 003 add apps later, so they do not touch this file), and create `packages/core/package.json`:
   - name `@gaming-companion/core`, `"type": "module"`, `"private": true`
   - `"exports": { ".": "./src/index.ts", "./testing": "./src/testing/index.ts" }`
   - `"scripts": { "test": "vitest run" }`
-- [ ] T002 Add dependencies to `packages/core/package.json` with `pnpm --filter @gaming-companion/core add`, then commit the updated `pnpm-lock.yaml`:
+- [X] T002 Add dependencies to `packages/core/package.json` with `pnpm --filter @gaming-companion/core add`, then commit the updated `pnpm-lock.yaml`:
   - runtime: `better-sqlite3`, `sqlite-vec`, `@langchain/core`, `@langchain/textsplitters`, `@langchain/ollama`
   - dev: `@types/better-sqlite3`, `vitest`, `tsx`
-- [ ] T003 Add root `package.json` scripts, keeping the existing scripts unchanged:
+- [X] T003 Add root `package.json` scripts, keeping the existing scripts unchanged:
   - `test`: `pnpm -r --if-present test` (runs every workspace package, so 002 and 003 do not change this line)
   - `sync`: `tsx packages/core/src/cli/sync.ts`
   - `eval:retrieval`: `tsx packages/core/src/cli/eval-retrieval.ts`
   - `eval:compare`: `tsx packages/core/src/cli/eval-compare.ts`
   - `bench:search`: `tsx packages/core/src/cli/bench-search.ts`
-- [ ] T004 [P] Create `packages/core/vitest.config.ts` with `setupFiles: ["tests/setup.ts"]`. Create `packages/core/tests/setup.ts`, which replaces `globalThis.fetch` with a function that throws `"network disabled in tests"` (SC-006).
-- [ ] T005 [P] Check that `pnpm lint` and `pnpm typecheck` pass with the new files. Adjust root `tsconfig.json` `include`/`exclude` only if `packages/core` is not picked up.
+- [X] T004 [P] Create `packages/core/vitest.config.ts` with `setupFiles: ["tests/setup.ts"]`. Create `packages/core/tests/setup.ts`, which replaces `globalThis.fetch` with a function that throws `"network disabled in tests"` (SC-006).
+- [X] T005 [P] Check that `pnpm lint` and `pnpm typecheck` pass with the new files. Adjust root `tsconfig.json` `include`/`exclude` only if `packages/core` is not picked up.
 
 ---
 
@@ -52,34 +52,34 @@ maintainer, not by an agent (Constitution III). Agents MUST NOT implement them.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T006 [P] Create `WikiCoreError` in `packages/core/src/errors.ts`:
+- [X] T006 [P] Create `WikiCoreError` in `packages/core/src/errors.ts`:
   - `code: "invalid_query" | "no_data" | "incompatible_data"`
   - helpers `noData()` (message: "No wiki data found. Run `pnpm sync` first.") and `incompatibleData(reason)` (message ends: "Run `pnpm sync --rebuild`.")
-- [ ] T007 [P] Implement data dir resolution in `packages/core/src/paths.ts`:
+- [X] T007 [P] Implement data dir resolution in `packages/core/src/paths.ts`:
   - `GC_DATA_DIR`, else `$XDG_DATA_HOME/gaming-companion`, else `~/.local/share/gaming-companion`; on Windows `%LOCALAPPDATA%\gaming-companion`
   - `dbPath(dataDir, "dst")` → `<dataDir>/dst/wiki.db`; `stagingPath` → `wiki.db.staging`; `lockPath` → `sync.lock`
-- [ ] T008 Implement `openDb(path, { readonly })` in `packages/core/src/store/db.ts`:
+- [X] T008 Implement `openDb(path, { readonly })` in `packages/core/src/store/db.ts`:
   - opens `better-sqlite3` and loads `sqlite-vec` via `sqliteVec.load(db)`
   - `createSchema(db, { embeddingModel, embeddingDim })` creates schema v1 exactly as in data-model.md: `meta`, `pages`, `aliases`, `passages`, `passages_fts` (`fts5(title, section, text, tokenize='porter unicode61')` with `rowid = passage_id`), `passage_vectors` (`vec0(passage_id INTEGER PRIMARY KEY, embedding float[768])`), `skipped_pages` (`reason`: `other_game` | `shadowed`), `sync_runs` (with `pages_skipped`), `sync_failures`; `aliases.kind` is `redirect` | `dst_variant`
   - enables `foreign_keys = ON`, with ON DELETE CASCADE from `pages`
-- [ ] T009 Implement `assertReadable(db, expected)` in `packages/core/src/store/db.ts`. It throws:
+- [X] T009 Implement `assertReadable(db, expected)` in `packages/core/src/store/db.ts`. It throws:
   - `no_data` when the file is missing or `last_completed_sync_id` is absent;
   - `incompatible_data` when `schema_version`, `embedding_model` or `embedding_dim` differ, or when the DB cannot be opened.
-- [ ] T010 Implement store helpers in `packages/core/src/store/pages.ts` (reads and writes only, no search queries):
+- [X] T010 Implement store helpers in `packages/core/src/store/pages.ts` (reads and writes only, no search queries):
   - `upsertPage` writes the page row, its passages, FTS rows and optional vectors, all in one transaction. It replaces the page's old passages, FTS rows and vectors.
   - Also: `deletePage`, `setAliases`, `upsertSkipped` / `deleteSkipped`, `listRevisions()` → `Map<pageId, revisionId>` over both `pages` and `skipped_pages`, `getPageRow`, `findTitle(title)`.
   - `findTitle` matches case-insensitively on `pages.title`, then on `aliases.alias`.
-- [ ] T011 [P] Define the `Embedder` interface in `packages/core/src/embed/embedder.ts`, exactly as in contracts/retrieval.md. Create `FakeEmbedder` in `packages/core/src/embed/fake.ts`:
+- [X] T011 [P] Define the `Embedder` interface in `packages/core/src/embed/embedder.ts`, exactly as in contracts/retrieval.md. Create `FakeEmbedder` in `packages/core/src/embed/fake.ts`:
   - deterministic: hashes tokens into 768 dimensions and L2-normalizes
   - takes an `available` flag for C9
-- [ ] T012 [P] Implement `OllamaEmbedder` in `packages/core/src/embed/ollama.ts`, wrapping `OllamaEmbeddings`:
+- [X] T012 [P] Implement `OllamaEmbedder` in `packages/core/src/embed/ollama.ts`, wrapping `OllamaEmbeddings`:
   - defaults: base URL `http://127.0.0.1:11434`, model `nomic-embed-text`, dimension 768
   - prefixes `search_document: ` and `search_query: `
   - `numThread` from `GC_EMBED_THREADS` when set
   - `isAvailable()` pings `/api/tags` with a 1 s timeout and resolves false on failure
-- [ ] T013 [P] Add a fixture wiki set in `packages/core/src/testing/fixtures/wiki/`: about 8 DST pages (Boards, Log, Rope, Deerclops/DST, Spider/DST, Science Machine, Winter, Campfire) with sections, plus a redirect alias (`Board` → `Boards`) and a `dst_variant` alias (`Deerclops` → `Deerclops/DST`). Use small real excerpts in CC BY-SA, and add a `README.md` with attribution.
-- [ ] T014 Create `createFixtureDb()` in `packages/core/src/testing/index.ts`, and re-export `FakeEmbedder` from it (contracts/retrieval.md, "Test support"). It builds a temp `wiki.db` from the T013 fixtures, using `createSchema` + `upsertPage` + `FakeEmbedder`, sets `last_completed_sync_id`, and returns `{ dataDir, cleanup }`. Every core test that needs a DB uses it.
-- [ ] T015 Add tests in `packages/core/tests/store/db.test.ts` for the following. These come after T008–T010 because they need the fixture helper; write each case before you change its code later.
+- [X] T013 [P] Add a fixture wiki set in `packages/core/src/testing/fixtures/wiki/`: about 8 DST pages (Boards, Log, Rope, Deerclops/DST, Spider/DST, Science Machine, Winter, Campfire) with sections, plus a redirect alias (`Board` → `Boards`) and a `dst_variant` alias (`Deerclops` → `Deerclops/DST`). Use small real excerpts in CC BY-SA, and add a `README.md` with attribution.
+- [X] T014 Create `createFixtureDb()` in `packages/core/src/testing/index.ts`, and re-export `FakeEmbedder` from it (contracts/retrieval.md, "Test support"). It builds a temp `wiki.db` from the T013 fixtures, using `createSchema` + `upsertPage` + `FakeEmbedder`, sets `last_completed_sync_id`, and returns `{ dataDir, cleanup }`. Every core test that needs a DB uses it.
+- [X] T015 Add tests in `packages/core/tests/store/db.test.ts` for the following. These come after T008–T010 because they need the fixture helper; write each case before you change its code later.
   - schema creation
   - the `no_data` and `incompatible_data` paths of `assertReadable`, including a damaged file with random bytes
   - `upsertPage` replacing passages with no duplicates

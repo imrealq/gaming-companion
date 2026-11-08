@@ -1,0 +1,90 @@
+{
+  "pages": [
+    {
+      "pageId": 159562,
+      "title": "Boards",
+      "revisionId": 576033,
+      "revisionTime": "2026-10-30T03:50:31Z",
+      "sections": [
+        { "section": "", "text": "Boards are Refined Items crafted with 4 Logs, used in the construction of various items and structures. A Science Machine is required to prototype them. Boards are highly flammable and can be used as Fuel." },
+        { "section": "Usage", "text": "Boards stack up to 10, so carrying a stack of Boards holds more wood than two stacks of Logs. Boards cannot be used in recipes that require logs, such as Campfires." },
+        { "section": "Usage > Crafting", "text": "Boards are used to craft the Chest, the Sign, the Bird Trap and wooden Flooring. Two Boards and four Nitre make a Salt Lick." }
+      ]
+    },
+    {
+      "pageId": 37219,
+      "title": "Log",
+      "revisionId": 571002,
+      "revisionTime": "2026-10-12T08:14:02Z",
+      "sections": [
+        { "section": "", "text": "Logs are a resource obtained by chopping down trees with an Axe or a Luxury Axe. They are one of the most important resources, used as fuel and to craft Boards." },
+        { "section": "Usage", "text": "Logs fuel a Campfire or Fire Pit. Four Logs are refined into one Board in the Refine tab." }
+      ]
+    },
+    {
+      "pageId": 93904,
+      "title": "Rope",
+      "revisionId": 566120,
+      "revisionTime": "2026-09-28T19:40:11Z",
+      "sections": [
+        { "section": "", "text": "Rope is a Refined Item crafted from 3 Cut Grass. A Science Machine is required to prototype it." },
+        { "section": "Usage", "text": "Rope is used to craft the Bird Trap, the Straw Roll and the Siesta Lean-to, and it can be burned as fuel." }
+      ]
+    },
+    {
+      "pageId": 223896,
+      "title": "Deerclops/DST",
+      "revisionId": 574410,
+      "revisionTime": "2026-10-25T11:02:45Z",
+      "sections": [
+        { "section": "", "text": "Deerclops is a Giant that appears during Winter. In Don't Starve Together it has 4000 health and deals 75 damage to the player and nearby structures." },
+        { "section": "Behavior", "text": "Deerclops attacks in an area and freezes players near its target. It destroys structures as it walks towards the player base." },
+        { "section": "Drops", "text": "Deerclops drops a Deerclops Eyeball, which is used to craft the Eyebrella, plus Meat." }
+      ]
+    },
+    {
+      "pageId": 223220,
+      "title": "Spider/DST",
+      "revisionId": 569872,
+      "revisionTime": "2026-10-05T14:21:09Z",
+      "sections": [
+        { "section": "", "text": "Spiders are hostile Mobs that live in Spider Dens. In Don't Starve Together a Spider has 100 health and deals 20 damage." },
+        { "section": "Drops", "text": "Spiders drop Monster Meat, Silk and Spider Glands, which heal when used as a healing item." }
+      ]
+    },
+    {
+      "pageId": 158535,
+      "title": "Science Machine",
+      "revisionId": 572881,
+      "revisionTime": "2026-10-18T06:33:58Z",
+      "sections": [
+        { "section": "", "text": "The Science Machine is a Crafting Station found in the Science Tab. It costs 1 Gold Nugget, 4 Logs and 4 Rocks." },
+        { "section": "Usage", "text": "Standing near a Science Machine unlocks first-tier recipes such as Boards, Rope and the Spear. It is upgraded by the Alchemy Engine." }
+      ]
+    },
+    {
+      "pageId": 102087,
+      "title": "Winter",
+      "revisionId": 570556,
+      "revisionTime": "2026-10-09T22:10:40Z",
+      "sections": [
+        { "section": "", "text": "Winter is the second season in Don't Starve Together. It lasts 15 days by default. Temperatures drop and players can freeze without a heat source." },
+        { "section": "Bosses", "text": "Deerclops appears during Winter and attacks the player base." }
+      ]
+    },
+    {
+      "pageId": 165097,
+      "title": "Campfire",
+      "revisionId": 567301,
+      "revisionTime": "2026-09-30T09:47:16Z",
+      "sections": [
+        { "section": "", "text": "The Campfire is a Light Source crafted with 3 Cut Grass and 2 Logs. It provides light and warmth, and it burns out once its fuel runs out." },
+        { "section": "Fuel", "text": "Logs, Cut Grass, Boards and Rope can all be added as fuel to keep a Campfire burning." }
+      ]
+    }
+  ],
+  "aliases": [
+    { "alias": "Board", "target": "Boards", "kind": "redirect" },
+    { "alias": "Deerclops", "target": "Deerclops/DST", "kind": "dst_variant" }
+  ]
+}
