@@ -1,0 +1,12 @@
+{
+  "batchcomplete": true,
+  "continue": { "gapcontinue": "Deerclops", "continue": "gapcontinue||" },
+  "query": {
+    "pages": [
+      { "pageid": 141129, "ns": 0, "title": "Board", "lastrevid": 314208, "length": 20, "redirect": true },
+      { "pageid": 159562, "ns": 0, "title": "Boards", "lastrevid": 576033, "length": 10298,
+        "redirects": [{ "pageid": 141129, "ns": 0, "title": "Board" }] },
+      { "pageid": 50001, "ns": 0, "title": "Cutlass", "lastrevid": 400100, "length": 2100 }
+    ]
+  }
+}

@@ -98,8 +98,8 @@ export function setMeta(db: Db, key: string, value: string): void {
     .run(key, value);
 }
 
-/** Throws `no_data` or `incompatible_data` unless `db` holds a completed, compatible sync. */
-export function assertReadable(db: Db, expected: EmbeddingSpec): void {
+/** Throws `incompatible_data` when schema version, embedding model or dimension differ. */
+export function assertCompatible(db: Db, expected: EmbeddingSpec): void {
   let meta: Map<string, string>;
   try {
     const rows = db.prepare('SELECT key, value FROM meta').all() as { key: string; value: string }[];
@@ -117,7 +117,12 @@ export function assertReadable(db: Db, expected: EmbeddingSpec): void {
   if (meta.get('embedding_dim') !== String(expected.embeddingDim)) {
     throw incompatibleData(`embedding dimension ${meta.get('embedding_dim')}, expected ${expected.embeddingDim}`);
   }
-  if (!meta.has('last_completed_sync_id')) throw noData();
+}
+
+/** Throws `no_data` or `incompatible_data` unless `db` holds a completed, compatible sync. */
+export function assertReadable(db: Db, expected: EmbeddingSpec): void {
+  assertCompatible(db, expected);
+  if (getMeta(db, 'last_completed_sync_id') === undefined) throw noData();
 }
 
 /** Opens `path` read-only and checks it; a missing file is `no_data`, a damaged one `incompatible_data`. */

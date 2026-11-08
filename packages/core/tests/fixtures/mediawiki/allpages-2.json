@@ -1,0 +1,12 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "pages": [
+      { "pageid": 30001, "ns": 0, "title": "Deerclops", "lastrevid": 500001, "length": 30120 },
+      { "pageid": 223896, "ns": 0, "title": "Deerclops/DST", "lastrevid": 574410, "length": 25004 },
+      { "pageid": 30002, "ns": 0, "title": "Spider", "lastrevid": 500002, "length": 12000 },
+      { "pageid": 223220, "ns": 0, "title": "Spider/DST", "lastrevid": 569872, "length": 312 },
+      { "pageid": 60001, "ns": 0, "title": "Wilson", "lastrevid": 560001, "length": 9000 }
+    ]
+  }
+}

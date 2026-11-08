@@ -98,33 +98,33 @@ re-run processes 0 pages, and an interrupted run resumes with no duplicate passa
 
 ### Tests for User Story 1 ⚠️ (write first, must fail)
 
-- [ ] T016 [P] [US1] Record MediaWiki fixture responses in `packages/core/tests/fixtures/mediawiki/`. They should include:
+- [X] T016 [P] [US1] Record MediaWiki fixture responses in `packages/core/tests/fixtures/mediawiki/`. They should include:
   - `generator=allpages&prop=info` pages, with continuation
   - `prop=revisions` batches
   - a redirect, a 429 with `Retry-After`, and a 500
   - DST selection cases (research R1): an `X` + `X/DST` pair with `X/DST` over 500 bytes, an `X/DST` stub of 500 bytes or less, a page with `{{Exclusivity|…|Don't Starve Together}}`, a Shipwrecked-only page with `{{Exclusivity|Shipwrecked}}`, and a page without an exclusivity marker
-- [ ] T017 [P] [US1] Test the wikitext converter in `packages/core/tests/source/wikitext.test.ts`:
+- [X] T017 [P] [US1] Test the wikitext converter in `packages/core/tests/source/wikitext.test.ts`:
   - template params become `name: value` lines, e.g. `ingredient1: Log`
   - `[[A|B]]` → `B`
   - `[[File:..]]` and `[[Category:..]]` are removed
   - tags and bold/italic markup are stripped
   - `{{Quotes|…}}`, `{{Navbutton|…}}` and navbox templates produce no text
   - `parseExclusivity(wikitext)` returns the game list from `{{Exclusivity|…}}`, or `null` when there is no marker
-- [ ] T018 [P] [US1] Test passage splitting in `packages/core/tests/sync/passages.test.ts`:
+- [X] T018 [P] [US1] Test passage splitting in `packages/core/tests/sync/passages.test.ts`:
   - split on `==` headings, giving the section path `Usage > Crafting` (and `""` for the lead)
   - long sections are split to ≤ 1,200 characters with 150 overlap
   - ordinals are stable
-- [ ] T019 [P] [US1] Test the MediaWiki client in `packages/core/tests/source/mediawiki.test.ts`, using an injected fetch:
+- [X] T019 [P] [US1] Test the MediaWiki client in `packages/core/tests/source/mediawiki.test.ts`, using an injected fetch:
   - pagination
   - batches of 50 page IDs
   - retry on 429/5xx/network errors with backoff (1 s base, 30 s cap, 8 attempts; fake timers) that honors `Retry-After`
   - `User-Agent` is `gaming-companion-v2/<version>`
   - at most 4 requests in flight
-- [ ] T020 [P] [US1] Test the lock in `packages/core/tests/sync/lock.test.ts`:
+- [X] T020 [P] [US1] Test the lock in `packages/core/tests/sync/lock.test.ts`:
   - a second acquire while the PID is alive throws `"Another sync is running (pid N)"`
   - a stale PID lock is replaced with a warning
   - release removes the file
-- [ ] T021 [US1] Write sync integration tests in `packages/core/tests/sync/sync.test.ts`:
+- [X] T021 [US1] Write sync integration tests in `packages/core/tests/sync/sync.test.ts`:
   - the first run reports added/updated/removed/failed counts
   - a re-run processes 0 pages (SC-002)
   - a changed `lastrevid` causes 1 update
@@ -145,18 +145,18 @@ re-run processes 0 pages, and an interrupted run resumes with no duplicate passa
 
 ### Implementation for User Story 1
 
-- [ ] T022 [P] [US1] Define the `WikiSource` interface in `packages/core/src/source/wiki-source.ts`:
+- [X] T022 [P] [US1] Define the `WikiSource` interface in `packages/core/src/source/wiki-source.ts`:
   - `listPages()` → `{pageId, title, lastRevId, length, isRedirect, redirectTarget?}[]`
   - `fetchPages(pageIds)` → `{pageId, title, revisionId, revisionTime, wikitext, url}[]`
-- [ ] T023 [US1] Implement `MediaWikiSource` in `packages/core/src/source/mediawiki.ts` for `https://dontstarve.wiki.gg/api.php`, as in research.md R1/R2:
+- [X] T023 [US1] Implement `MediaWikiSource` in `packages/core/src/source/mediawiki.ts` for `https://dontstarve.wiki.gg/api.php`, as in research.md R1/R2:
   - `generator=allpages&gapnamespace=0&gaplimit=500&prop=info`
   - redirects resolved via `prop=redirects`
   - `prop=revisions&rvprop=ids|timestamp|content&rvslots=main&formatversion=2` in batches of 50
   - retry, concurrency and `User-Agent` behavior as tested in T019
-- [ ] T024 [P] [US1] Implement `wikitextToText` and `parseExclusivity` in `packages/core/src/source/wikitext.ts` (passes T017).
-- [ ] T025 [P] [US1] Implement `splitPassages(title, text)` in `packages/core/src/sync/passages.ts` using `RecursiveCharacterTextSplitter` (chunkSize 1200, overlap 150) per section (passes T018).
-- [ ] T026 [P] [US1] Implement `acquireLock(path)` and `release()` in `packages/core/src/sync/lock.ts`, using `open(..., 'wx')` with the PID and start time, and stale detection via `process.kill(pid, 0)` (passes T020).
-- [ ] T027 [US1] Implement `runSync({ dataDir, source, embedder, rebuild, limit, onProgress })` in `packages/core/src/sync/sync.ts`:
+- [X] T024 [P] [US1] Implement `wikitextToText` and `parseExclusivity` in `packages/core/src/source/wikitext.ts` (passes T017).
+- [X] T025 [P] [US1] Implement `splitPassages(title, text)` in `packages/core/src/sync/passages.ts` using `RecursiveCharacterTextSplitter` (chunkSize 1200, overlap 150) per section (passes T018).
+- [X] T026 [P] [US1] Implement `acquireLock(path)` and `release()` in `packages/core/src/sync/lock.ts`, using `open(..., 'wx')` with the PID and start time, and stale detection via `process.kill(pid, 0)` (passes T020).
+- [X] T027 [US1] Implement `runSync({ dataDir, source, embedder, rebuild, limit, onProgress })` in `packages/core/src/sync/sync.ts`:
   1. acquire the lock;
   2. open or resume staging. Resume an existing `wiki.db.staging`; otherwise `VACUUM INTO` from `wiki.db`, or create an empty DB; `--rebuild` deletes staging and starts empty;
   3. insert or resume the `sync_runs` row with status `running`;
@@ -169,7 +169,7 @@ re-run processes 0 pages, and an interrupted run resumes with no duplicate passa
   10. release the lock in `finally`.
 
   Passes T021.
-- [ ] T028 [US1] Implement the CLI in `packages/core/src/cli/sync.ts`, following contracts/cli.md:
+- [X] T028 [US1] Implement the CLI in `packages/core/src/cli/sync.ts`, following contracts/cli.md:
   - parse `--rebuild` and `--limit <n>`
   - progress goes to stderr; the summary goes to stdout, in the documented format
   - exit codes: 0 completed, 1 unexpected error, 2 completed_with_errors, 3 lock held

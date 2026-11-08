@@ -1,0 +1,14 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "pages": [
+      { "pageid": 159562, "ns": 0, "title": "Boards", "revisions": [{ "revid": 576033, "parentid": 565259,
+        "timestamp": "2026-10-30T03:50:31Z", "slots": { "main": { "contentmodel": "wikitext", "contentformat": "text/x-wiki",
+        "content": "{{Object Infobox\n|ingredient1 = Log\n|multiplier1 = 4\n}}\n{{Exclusivity|Don't Starve|Shipwrecked|Don't Starve Together}}\n'''Boards''' are [[Refined]] [[Items]] crafted with 4 [[Log]]s.\n== Usage ==\nBoards make a [[Chest]]." } } }] },
+      { "pageid": 50001, "ns": 0, "title": "Cutlass", "revisions": [{ "revid": 400100, "parentid": 400000,
+        "timestamp": "2025-01-02T10:00:00Z", "slots": { "main": { "contentmodel": "wikitext", "contentformat": "text/x-wiki",
+        "content": "{{Exclusivity|Shipwrecked}}\nThe '''Cutlass''' is a weapon." } } }] },
+      { "pageid": 99999, "ns": 0, "title": "Gone Page", "missing": true }
+    ]
+  }
+}
