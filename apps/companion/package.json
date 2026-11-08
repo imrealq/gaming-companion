@@ -28,5 +28,24 @@
     "better-sqlite3": "^13.0.3",
     "sqlite-vec": "^0.1.9",
     "zod": "^4.6.7"
+  },
+  "build": {
+    "appId": "com.gamingcompanion.companion",
+    "productName": "GamingCompanion",
+    "executableName": "gaming-companion",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "package.json"
+    ],
+    "asar": false,
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game"
+    }
   }
 }

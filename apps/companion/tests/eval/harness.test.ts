@@ -81,6 +81,13 @@ describe('runEval', () => {
     expect(typeof saved.startedAt).toBe('string');
   });
 
+  it('records the core retriever version as retrievalVersion (FR-016)', async () => {
+    const { options } = setup();
+    const { run } = await runEval({ ...options, retrievalVersion: t.core.retriever.version });
+    expect(run.retrievalVersion).toBe(t.core.retriever.version);
+    expect(run.retrievalVersion).toMatch(/^fixture-/);
+  });
+
   it('refuses a judge equal to the answer model before any model call', async () => {
     const { provider, judge, options } = setup();
     await expect(runEval({ ...options, judgeModel: 'gpt-oss:120b' })).rejects.toThrow(/judge model must differ/i);

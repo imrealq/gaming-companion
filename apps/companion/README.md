@@ -1,0 +1,88 @@
+# Companion overlay (`@gaming-companion/companion`)
+
+An Electron overlay for Don't Starve Together. A global hotkey opens a question box over the game,
+and the answer comes back as a craft, mob or generic card built only from the synced wiki
+(Shared Wiki Core, `packages/core`). The model is Ollama Cloud, called with your own API key.
+
+Full validation steps live in [quickstart.md](../../specs/002-companion-overlay/quickstart.md).
+This file only covers how to run things.
+
+## Run
+
+```bash
+pnpm install                                      # from the repo root
+pnpm sync                                         # wiki data, once (spec 001)
+pnpm --filter @gaming-companion/companion start   # build, then electron --ozone-platform=x11 .
+```
+
+The default hotkey is `CommandOrControl+Shift+Space` (Ctrl+Shift+Space on Linux). Esc or the
+hotkey hides the overlay. **Pin** keeps a card on screen while the game takes every click outside it.
+
+### Without a key: the scripted model
+
+```bash
+GC_SCRIPTED_MODEL=tests/fixtures/scripted-craft.json pnpm --filter @gaming-companion/companion start
+```
+
+`GC_SCRIPTED_MODEL` points at a JSON list of model turns
+(`[{ "content"?: string, "tool_calls"?: [{ "name", "args" }] }]`). Every question replays the
+whole list, so the overlay can be checked without Ollama Cloud. The key screen is skipped.
+
+## API key
+
+On first launch the key screen explains that your questions and wiki excerpts are sent to Ollama
+Cloud. The key is checked with a one-token request, encrypted with Electron `safeStorage` and
+saved in `settings.json` with mode `0600`. It is never logged and never sent to the renderer.
+
+- On Linux a keyring is required (`gnome-keyring` or KWallet). If Electron falls back to
+  `basic_text`, the app refuses to save the key.
+- `OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion start` uses a key from the
+  environment instead. It is never written to disk. This is also the easiest way to try an
+  invalid key (quickstart section 3, step 7).
+
+## `settings.json`
+
+The file is in Electron `userData`, for example `~/.config/@gaming-companion/companion/settings.json`.
+Logs go to `logs/companion.log` in the same directory.
+
+| Field | Default | Env override |
+|-------|---------|--------------|
+| `answerModel` | `gpt-oss:120b` | `GC_ANSWER_MODEL` |
+| `judgeModel` | `deepseek-v3.1:671b` (evaluation only) | `GC_JUDGE_MODEL` |
+| `hotkey` | `CommandOrControl+Shift+Space` | — |
+| `apiKeyCiphertext` | absent | `OLLAMA_API_KEY` (plaintext, never stored) |
+| `disclosureAccepted` | `false` | — |
+
+Edit `hotkey` and restart if the app reports that the hotkey is taken.
+
+## Tests and evaluation
+
+```bash
+pnpm --filter @gaming-companion/companion test     # offline: scripted model, fixture wiki, no network
+OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion eval run [--only <id,...>]
+pnpm --filter @gaming-companion/companion eval compare eval/runs/<a>.json eval/runs/<b>.json
+OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion spike:tools [model ...]
+```
+
+`eval run` refuses to start (exit code 2) without a key, with a judge model equal to the answer
+model, or without wiki data. Runs are saved in `eval/runs/`. Commit a run before and after every
+prompt or model change.
+
+## Package
+
+```bash
+pnpm --filter @gaming-companion/companion dist     # release/GamingCompanion-<version>.AppImage
+```
+
+asar is turned off. sqlite-vec finds its `.so` with `require.resolve`, and SQLite cannot load an
+extension from inside an asar archive. better-sqlite3 v13 is an N-API module, so the same binary
+loads in Node (tests) and Electron, and no rebuild step is needed.
+
+## Limits
+
+- **XWayland only.** The app runs Electron with `--ozone-platform=x11`. The main process also sets
+  this switch on Linux, for the AppImage. Under native Wayland, always-on-top, click-through and
+  focus return are unreliable.
+- **No exclusive fullscreen.** Use borderless or windowed mode in the game.
+- Tested on Ubuntu only. macOS needs `setVisibleOnAllWorkspaces` and may need the Accessibility
+  permission. See research R2.

@@ -185,3 +185,15 @@ them. They do not block the design.
   [quickstart.md](./quickstart.md), because it depends on the compositor and the game.
 - **Rationale**: Constitution VII. Playwright for Electron cannot check stacking over another app,
   which is the behavior most at risk.
+
+## R12. Native modules and packaging (found during implementation)
+
+- **better-sqlite3 v13 is an N-API module.** The same prebuilt binary loads in Node and in
+  Electron 45 (checked with `ELECTRON_RUN_AS_NODE`), so the planned `electron-rebuild`
+  `postinstall` (T002) is dropped. Rebuilding in place would also have broken the Node tests,
+  because pnpm shares one copy of the module.
+- **asar is off in the AppImage.** sqlite-vec finds `vec0.so` with `require.resolve`, which
+  returns a path inside `app.asar` that SQLite cannot open, and `asarUnpack` does not change that
+  path. With `asar: false`, `vec_version()` loads from the packaged `node_modules`.
+- The app lists `better-sqlite3` and `sqlite-vec` as its own dependencies, so the bundled
+  `dist/main.cjs` can resolve them and electron-builder packages them.

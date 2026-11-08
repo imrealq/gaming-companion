@@ -36,6 +36,7 @@ the renderer open the key screen (US3 scenario 3).
 | `overlay:hide` | — | Hide the window, make it click-through and return focus to the previous application |
 | `overlay:pin` | `{ rect: { x, y, width, height } }` | Keep the window visible. Only `rect` takes input, and the game receives everything else (FR-003). |
 | `overlay:unpin` | — | Back to the input state |
+| `overlay:cardHover` | `boolean` | While pinned, `true` when the pointer enters the card and `false` when it leaves. Main turns click-through off only while the pointer is over the card (FR-003). |
 
 ## Events (main → renderer)
 
