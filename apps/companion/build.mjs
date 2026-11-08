@@ -11,7 +11,7 @@ const external = ['electron', 'better-sqlite3', 'sqlite-vec'];
 await Promise.all([
   build({ entryPoints: ['src/main/index.ts'], outfile: `${outdir}/main.cjs`, bundle: true, platform: 'node', format: 'cjs', target: 'node22', external }),
   build({ entryPoints: ['src/preload/bridge.ts'], outfile: `${outdir}/preload.cjs`, bundle: true, platform: 'node', format: 'cjs', target: 'node22', external: ['electron'] }),
-  build({ entryPoints: ['src/renderer/main.ts'], outfile: `${outdir}/renderer.js`, bundle: true, platform: 'browser', format: 'esm', target: 'chrome140' }),
+  build({ entryPoints: ['src/renderer/main.ts'], outfile: `${outdir}/renderer.js`, bundle: true, platform: 'browser', format: 'iife', target: 'chrome140' }),
 ]);
 
 fs.copyFileSync('src/renderer/index.html', `${outdir}/index.html`);

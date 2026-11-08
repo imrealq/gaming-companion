@@ -1,0 +1,23 @@
+[
+  { "tool_calls": [{ "name": "search_wiki", "args": { "query": "spear" } }] },
+  { "tool_calls": [{ "name": "get_page", "args": { "title": "Spear" } }] },
+  {
+    "tool_calls": [{
+      "name": "emit_card",
+      "args": {
+        "card": {
+          "type": "craft",
+          "item": "Spear",
+          "station": "Science Machine",
+          "directIngredients": [{ "name": "Rope", "qty": 1 }, { "name": "Flint", "qty": 1 }, { "name": "Twigs", "qty": 2 }],
+          "rawMaterials": [
+            { "name": "Cut Grass", "qty": 3, "source": "Hái từ Grass Tuft" },
+            { "name": "Flint", "qty": 1, "source": "Nhặt trên mặt đất" },
+            { "name": "Twigs", "qty": 2, "source": "Hái từ Sapling" }
+          ],
+          "steps": ["Dựng Science Machine", "Làm Rope từ 3 Cut Grass", "Chế tạo Spear ở tab Fight"]
+        }
+      }
+    }]
+  }
+]

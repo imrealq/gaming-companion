@@ -1,0 +1,200 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ActionCard } from '../../src/answer/card-schema.js';
+import { startApp } from '../../src/renderer/main.js';
+import type { AppState, AskResult, Rect } from '../../src/shared/ipc-types.js';
+
+const card: ActionCard = {
+  type: 'craft', item: 'Spear', station: 'Science Machine',
+  directIngredients: [{ name: 'Rope', qty: 1 }], rawMaterials: [{ name: 'Cut Grass', qty: 3, source: 'Grass Tuft' }], steps: ['Craft it'],
+};
+const ready: AppState = { keyState: 'valid', hasWikiData: true, syncCommand: 'pnpm sync', hotkey: 'Ctrl+Shift+Space', hotkeyError: null, disclosureAccepted: true };
+
+function deferred<T>() {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
+let root: HTMLElement;
+let api: ReturnType<typeof fakeApi>;
+
+function fakeApi(state: AppState = ready) {
+  const listeners = { shown: [] as (() => void)[], toggle: [] as (() => void)[] };
+  const pending = new Map<string, (r: AskResult) => void>();
+  const ask = vi.fn<(requestId: string, question: string) => Promise<AskResult>>((requestId) => {
+    const d = deferred<AskResult>();
+    pending.set(requestId, d.resolve);
+    return d.promise;
+  });
+  return {
+    pending,
+    shown: () => listeners.shown.forEach(f => f()),
+    toggleHide: () => listeners.toggle.forEach(f => f()),
+    appState: vi.fn(() => Promise.resolve(state)),
+    saveKey: vi.fn(() => Promise.resolve({ keyState: 'valid' as const, message: null })),
+    acceptDisclosure: vi.fn(() => Promise.resolve()),
+    ask,
+    cancel: vi.fn(() => Promise.resolve()),
+    hide: vi.fn(),
+    pin: vi.fn<(rect: Rect) => void>(),
+    unpin: vi.fn(),
+    cardHover: vi.fn(),
+    onShown: (cb: () => void) => listeners.shown.push(cb),
+    onToggleHide: (cb: () => void) => listeners.toggle.push(cb),
+  };
+}
+
+const flush = () => new Promise(r => setTimeout(r, 0));
+const input = () => root.querySelector<HTMLInputElement>('input.question')!;
+function submit(text: string) {
+  input().value = text;
+  input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+}
+const lastId = () => api.ask.mock.calls.at(-1)![0];
+async function answer(result: Partial<AskResult> & { status: AskResult['status'] }) {
+  const id = lastId();
+  api.pending.get(id)!({ requestId: id, ...result } as AskResult);
+  await flush();
+}
+
+beforeEach(async () => {
+  document.body.innerHTML = '<div id="root"></div>';
+  root = document.getElementById('root')!;
+  api = fakeApi();
+  await startApp(root, api);
+  api.shown();
+});
+
+describe('overlay state machine', () => {
+  it('US1-1: overlay:shown shows and focuses the question box', () => {
+    expect(input()).not.toBeNull();
+    expect(document.activeElement).toBe(input());
+  });
+
+  it('US1-2: Esc hides the overlay', () => {
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(api.hide).toHaveBeenCalled();
+    expect(root.querySelector('input.question')).toBeNull();
+  });
+
+  it('the hotkey while shown hides the overlay', () => {
+    api.toggleHide();
+    expect(api.hide).toHaveBeenCalled();
+  });
+
+  it('US1-3: shows processing before ask is called', () => {
+    let processingAtCall = false;
+    api.ask.mockImplementationOnce((requestId: string) => {
+      processingAtCall = root.querySelector('.processing') !== null;
+      const d = deferred<AskResult>();
+      api.pending.set(requestId, d.resolve);
+      return d.promise;
+    });
+    submit('Làm Spear cần gì?');
+    expect(processingAtCall).toBe(true);
+  });
+
+  it('shows the card, and ignores stale results', async () => {
+    submit('Làm Spear cần gì?');
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    expect(root.querySelector('.card')?.textContent).toContain('Spear');
+    submit('again');
+    await answer({ status: 'stale' });
+    expect(root.querySelector('.processing')).not.toBeNull();
+  });
+
+  it('a new submit while processing uses a new requestId', () => {
+    submit('one');
+    submit('two');
+    const ids = api.ask.mock.calls.map(c => c[0]);
+    expect(ids).toHaveLength(2);
+    expect(ids[0]).not.toBe(ids[1]);
+  });
+
+  it('a late result for a replaced request is ignored', async () => {
+    submit('one');
+    const first = lastId();
+    submit('two');
+    api.pending.get(first)!({ status: 'ok', requestId: first, card, followUps: [], usedFallback: false });
+    await flush();
+    expect(root.querySelector('.card')).toBeNull();
+  });
+
+  it('shows errors with a retry that re-sends the same question', async () => {
+    submit('Deerclops bao nhiêu máu?');
+    await answer({ status: 'error', kind: 'network', message: 'Could not reach Ollama Cloud.', retryable: true });
+    expect(root.querySelector('.error')?.textContent).toContain('Could not reach Ollama Cloud.');
+    root.querySelector<HTMLButtonElement>('[data-action="retry"]')!.click();
+    expect(api.ask.mock.calls.at(-1)![1]).toBe('Deerclops bao nhiêu máu?');
+    expect(api.ask.mock.calls[0]![0]).not.toBe(api.ask.mock.calls[1]![0]);
+  });
+
+  it('no_wiki_data shows the sync command', async () => {
+    submit('q');
+    await answer({ status: 'error', kind: 'no_wiki_data', message: 'No wiki data found. Run `pnpm sync` first.', retryable: false });
+    expect(root.textContent).toContain('pnpm sync');
+  });
+
+  it('auth errors open the key screen', async () => {
+    submit('q');
+    await answer({ status: 'error', kind: 'auth', message: 'Ollama Cloud rejected the API key.', retryable: true });
+    expect(root.querySelector('.setup')).not.toBeNull();
+    expect(root.querySelector('[data-action="replace"]')).not.toBeNull();
+  });
+
+  it('US1-4: pin sends the card rect, and US1-5: dismiss hides', async () => {
+    submit('q');
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    root.querySelector<HTMLButtonElement>('[data-action="pin"]')!.click();
+    expect(Object.keys(api.pin.mock.calls[0]![0]).sort()).toEqual(['height', 'width', 'x', 'y']);
+    root.querySelector('.card')!.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(api.cardHover).toHaveBeenCalledWith(true);
+    root.querySelector<HTMLButtonElement>('[data-action="dismiss"]')!.click();
+    expect(api.hide).toHaveBeenCalled();
+    expect(root.querySelector('.card')).toBeNull();
+  });
+
+  it('US5-2: follow-ups render and submit a new question', async () => {
+    submit('Làm Spear cần gì?');
+    await answer({ status: 'ok', card, followUps: ['Kiếm Cut Grass ở đâu?'], usedFallback: false });
+    const button = root.querySelector<HTMLButtonElement>('[data-follow-up]')!;
+    expect(button.textContent).toBe('Kiếm Cut Grass ở đâu?');
+    const before = lastId();
+    button.click();
+    expect(api.ask.mock.calls.at(-1)![1]).toBe('Kiếm Cut Grass ở đâu?');
+    expect(lastId()).not.toBe(before);
+  });
+
+  it('a not-found card shows no follow-ups', async () => {
+    submit('q');
+    await answer({ status: 'ok', card: { type: 'generic', title: 'Not found', points: ['x'], notFound: true }, followUps: ['x?'], usedFallback: false });
+    expect(root.querySelector('[data-follow-up]')).toBeNull();
+  });
+});
+
+describe('startup', () => {
+  it('shows the key screen until the key is valid and the disclosure accepted', async () => {
+    document.body.innerHTML = '<div id="root"></div>';
+    root = document.getElementById('root')!;
+    api = fakeApi({ ...ready, keyState: 'missing', disclosureAccepted: false });
+    await startApp(root, api);
+    expect(root.querySelector('.setup')).not.toBeNull();
+    root.querySelector('input')!.value = 'sk-1';
+    root.querySelector<HTMLButtonElement>('[data-action="save"]')!.click();
+    await flush();
+    expect(api.acceptDisclosure).toHaveBeenCalled();
+    expect(api.saveKey).toHaveBeenCalledWith('sk-1');
+    expect(root.querySelector('input.question')).not.toBeNull();
+  });
+
+  it('shows the hotkey error banner and opens the overlay', async () => {
+    document.body.innerHTML = '<div id="root"></div>';
+    root = document.getElementById('root')!;
+    api = fakeApi({ ...ready, hotkeyError: 'Ctrl+Shift+Space is taken. Change "hotkey" in settings.json.' });
+    await startApp(root, api);
+    expect(root.querySelector('.banner')?.textContent).toContain('settings.json');
+    expect(root.querySelector('input.question')).not.toBeNull();
+  });
+});

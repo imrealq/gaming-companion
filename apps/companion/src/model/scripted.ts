@@ -70,3 +70,17 @@ export function createScriptedProvider(
     checkKey: () => Promise.resolve(options.keyCheck ?? 'valid'),
   };
 }
+
+interface JsonTurn {
+  content?: string;
+  tool_calls?: { name: string; args: Record<string, unknown> }[];
+}
+
+/** Turns for the GC_SCRIPTED_MODEL dev switch: `[{ content?, tool_calls?: [{ name, args }] }]`. */
+export function turnsFromJson(json: unknown): AIMessage[] {
+  if (!Array.isArray(json)) throw new Error('A scripted model file must hold a JSON array of turns.');
+  return (json as JsonTurn[]).map((turn, i) => new AIMessage({
+    content: turn.content ?? '',
+    tool_calls: (turn.tool_calls ?? []).map((c, j) => ({ id: `scripted-${i}-${j}`, name: c.name, args: c.args, type: 'tool_call' as const })),
+  }));
+}

@@ -5,6 +5,8 @@ import { classifyProviderError } from '../model/errors.js';
 import type { ModelProvider } from '../model/provider.js';
 import type { AskResult } from '../shared/ipc-types.js';
 import { runAnswerLoop } from './answer-loop.js';
+import { suggestFollowUps } from './follow-ups.js';
+import { detectLang } from './lang.js';
 
 export interface AskServiceOptions {
   provider: ModelProvider;
@@ -43,7 +45,7 @@ export function createAskService({ provider, answerModel, core, prompt, logger, 
           degradedLogged = true;
           logger.info('wiki search is degraded (keyword-only) in this session');
         }
-        return { status: 'ok', requestId, card: attempt.card, followUps: [], usedFallback: attempt.outcome === 'fallback' };
+        return { status: 'ok', requestId, card: attempt.card, followUps: suggestFollowUps(attempt.card, detectLang(question)), usedFallback: attempt.outcome === 'fallback' };
       }
       catch (err) {
         if (isStale()) return { status: 'stale', requestId };

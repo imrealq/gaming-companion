@@ -33,7 +33,8 @@ function field(label: string, value: string): HTMLElement {
   return node;
 }
 
-export function renderCard(card: ActionCard, lang: Lang): HTMLElement {
+/** Follow-up buttons carry `data-follow-up`; the overlay submits their text (US5). */
+export function renderCard(card: ActionCard, lang: Lang, followUps: string[] = []): HTMLElement {
   const t = LABELS[lang];
   const root = el('article', `card card--${card.type}`);
   if (card.type === 'generic' && card.notFound) root.classList.add('card--not-found');
@@ -67,6 +68,16 @@ export function renderCard(card: ActionCard, lang: Lang): HTMLElement {
     case 'generic':
       root.append(el('h2', 'card__title', card.title), list('ul', card.points));
       break;
+  }
+  const notFound = card.type === 'generic' && card.notFound;
+  if (followUps.length > 0 && !notFound) {
+    const box = el('div', 'follow-ups');
+    for (const text of followUps.slice(0, 2)) {
+      const button = el('button', undefined, text);
+      button.dataset.followUp = text;
+      box.append(button);
+    }
+    root.append(box);
   }
   root.append(actions);
   return root;
