@@ -12,3 +12,7 @@ dist/
 
 # Claude Code: per-machine settings. The rest of .claude/ (hooks, skills) is shared.
 .claude/settings.local.json
+
+# Companion app build output
+apps/companion/dist/
+apps/companion/release/

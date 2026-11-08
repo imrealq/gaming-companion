@@ -1,0 +1,48 @@
+// contracts/ipc.md. The API key never crosses this boundary except inside saveKey.
+import type { ActionCard } from '../answer/card-schema.js';
+
+export type KeyState = 'missing' | 'checking' | 'valid' | 'invalid' | 'no_credit' | 'unreachable' | 'no_keyring';
+
+export type AskErrorKind = 'timeout' | 'network' | 'auth' | 'no_credit' | 'no_wiki_data';
+
+export type AskResult
+  = | { status: 'ok'; requestId: string; card: ActionCard; followUps: string[]; usedFallback: boolean }
+    | { status: 'error'; requestId: string; kind: AskErrorKind; message: string; retryable: boolean }
+    | { status: 'stale'; requestId: string };
+
+export interface AppState {
+  keyState: KeyState;
+  hasWikiData: boolean;
+  syncCommand: string;
+  hotkey: string;
+  hotkeyError: string | null;
+  disclosureAccepted: boolean;
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface CompanionApi {
+  appState(): Promise<AppState>;
+  saveKey(apiKey: string): Promise<{ keyState: KeyState; message: string | null }>;
+  acceptDisclosure(): Promise<void>;
+  ask(requestId: string, question: string): Promise<AskResult>;
+  cancel(requestId: string): Promise<void>;
+  hide(): void;
+  pin(rect: Rect): void;
+  unpin(): void;
+  /** Pinned state: the pointer entered (true) or left (false) the card (FR-003). */
+  cardHover(inside: boolean): void;
+  onShown(callback: () => void): void;
+  onToggleHide(callback: () => void): void;
+}
+
+declare global {
+  interface Window {
+    companion: CompanionApi;
+  }
+}

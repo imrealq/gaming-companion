@@ -1,0 +1,70 @@
+// Research R4: tool loop with a 4-round budget, one retry for an invalid card, then a fallback.
+import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
+import { HumanMessage, SystemMessage, ToolMessage, type BaseMessage } from '@langchain/core/messages';
+import type { StructuredToolInterface } from '@langchain/core/tools';
+import type { WikiCore } from '@gaming-companion/core';
+import { fallbackCard, parseCard } from './card-schema.js';
+import { detectLang } from './lang.js';
+import { createWikiTools } from './tools.js';
+import type { AnswerAttempt } from './types.js';
+
+export const MAX_TOOL_ROUNDS = 4;
+
+export interface AnswerLoopInput {
+  model: BaseChatModel;
+  core: Pick<WikiCore, 'retriever' | 'pages'>;
+  prompt: { text: string };
+  question: string;
+  signal: AbortSignal;
+}
+
+export type LoopResult = Omit<AnswerAttempt, 'requestId' | 'durationMs'>;
+
+/** Throws provider and core errors (and AbortError); the caller classifies them. */
+export async function runAnswerLoop({ model, core, prompt, question, signal }: AnswerLoopInput): Promise<LoopResult> {
+  const collector = { passages: [], degraded: false };
+  const { searchWiki, getPage, emitCard } = createWikiTools(core, collector);
+  const allTools = [searchWiki, getPage, emitCard];
+  const lookup = new Map<string, StructuredToolInterface>([[searchWiki.name, searchWiki], [getPage.name, getPage]]);
+
+  const messages: BaseMessage[] = [new SystemMessage(prompt.text), new HumanMessage(question)];
+  let toolRounds = 0;
+  let retried = false;
+
+  const done = (result: Pick<LoopResult, 'card' | 'outcome'>): LoopResult => ({
+    question, passagesUsed: collector.passages, toolRounds, degraded: collector.degraded, ...result,
+  });
+  const fallback = () => done({ card: fallbackCard(detectLang(question)), outcome: 'fallback' });
+
+  for (;;) {
+    signal.throwIfAborted();
+    const budgetSpent = toolRounds >= MAX_TOOL_ROUNDS;
+    const bound = model.bindTools!(budgetSpent ? [emitCard] : allTools);
+    const reply = await bound.invoke(messages, { signal });
+    messages.push(reply);
+
+    const calls = reply.tool_calls ?? [];
+    if (calls.length === 0) return fallback();
+
+    const emit = calls.find(c => c.name === emitCard.name);
+    if (emit) {
+      const parsed = parseCard((emit.args as { card?: unknown }).card);
+      if (parsed.ok) return done({ card: parsed.card, outcome: retried ? 'card_after_retry' : 'card' });
+      if (retried) return fallback();
+      retried = true;
+      messages.push(new ToolMessage({
+        tool_call_id: emit.id ?? '',
+        content: `Invalid card:\n${parsed.error}\nCall emit_card again with a corrected card.`,
+      }));
+      continue;
+    }
+
+    if (budgetSpent) return fallback();
+    for (const c of calls) {
+      const t = lookup.get(c.name);
+      const content = t ? await t.invoke(c.args, { signal }) as string : `Unknown tool "${c.name}".`;
+      messages.push(new ToolMessage({ tool_call_id: c.id ?? '', content }));
+    }
+    toolRounds++;
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@gaming-companion/companion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "pnpm build && electron --ozone-platform=x11 .",
+    "dist": "pnpm build && electron-builder --linux AppImage",
+    "test": "vitest run",
+    "eval": "tsx eval/cli.ts",
+    "spike:tools": "tsx spikes/tool-calls.ts"
+  },
+  "devDependencies": {
+    "electron": "^45.2.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "openevals": "^0.2.3",
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "@gaming-companion/core": "workspace:*",
+    "@langchain/core": "^1.3.5",
+    "@langchain/ollama": "^1.3.0",
+    "better-sqlite3": "^13.0.3",
+    "sqlite-vec": "^0.1.9",
+    "zod": "^4.6.7"
+  }
+}

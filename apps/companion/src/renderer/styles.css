@@ -1,0 +1,85 @@
+:root {
+  --bg: rgba(24, 20, 16, 0.94);
+  --fg: #f3ead8;
+  --muted: #b9ab90;
+  --accent: #e0a040;
+  --error: #e06a50;
+  --border: rgba(224, 160, 64, 0.45);
+  color-scheme: dark;
+}
+
+html, body {
+  margin: 0;
+  background: transparent;
+  color: var(--fg);
+  font: 15px/1.45 system-ui, sans-serif;
+  overflow: hidden;
+}
+
+#root {
+  position: absolute;
+  top: 12vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel, .card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+input, button {
+  font: inherit;
+  color: inherit;
+}
+
+.question {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+
+button {
+  background: rgba(224, 160, 64, 0.18);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+button:hover { background: rgba(224, 160, 64, 0.32); }
+
+.processing { color: var(--muted); }
+.processing::after { content: " …"; }
+
+.error { border-color: var(--error); }
+.error p { margin: 0 0 8px; }
+.banner { border-color: var(--error); color: var(--fg); }
+
+.card__title { margin: 0 0 6px; font-size: 18px; color: var(--accent); }
+.card__section h3 { margin: 8px 0 2px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.card ul, .card ol { margin: 0; padding-left: 20px; }
+.card__field { margin: 2px 0; }
+.card__label { color: var(--muted); }
+.card__actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
+.card--not-found { border-style: dashed; border-color: var(--muted); }
+.card--not-found .card__title { color: var(--muted); }
+
+.follow-ups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+.setup h2 { margin: 0 0 8px; font-size: 18px; color: var(--accent); }
+.setup p { margin: 0 0 8px; }
+.setup .row { display: flex; gap: 6px; margin-top: 8px; }
+.setup .status { color: var(--muted); }
+.setup .status--error { color: var(--error); }
