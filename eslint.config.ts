@@ -9,7 +9,7 @@ const evalOnlyImports = ['openevals', '@langchain/classic', '@langchain/communit
 }));
 
 export default defineConfig(
-  globalIgnores(['dist/', '.worktree/']),
+  globalIgnores(['dist/', '.worktree/', 'apps/companion/dist/', 'apps/companion/release/']),
   {
     files: ['**/*.{ts,tsx,mts,cts}'],
     extends: [

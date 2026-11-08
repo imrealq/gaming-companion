@@ -1,0 +1,19 @@
+[
+  { "id": "craft-spear-vi", "question": "Làm Spear cần gì?", "expectedType": "craft", "answerable": true, "notes": "1 Rope, 1 Flint, 2 Twigs at a Science Machine; raw: 3 Cut Grass, 1 Flint, 2 Twigs" },
+  { "id": "craft-log-suit-en", "question": "How do I make a Log Suit?", "expectedType": "craft", "answerable": true, "notes": "8 Logs and 2 Rope at a Science Machine; raw includes 6 Cut Grass" },
+  { "id": "craft-campfire-vi", "question": "Làm Campfire như thế nào?", "expectedType": "craft", "answerable": true, "notes": "Cut Grass and Logs, no station" },
+  { "id": "craft-science-machine-vi", "question": "Cần gì để làm Science Machine?", "expectedType": "craft", "answerable": true, "notes": "Gold Nugget, Logs, Rocks" },
+  { "id": "craft-boards-en", "question": "What do I need to craft Boards?", "expectedType": "craft", "answerable": true, "notes": "4 Logs at an Alchemy Engine" },
+  { "id": "mob-deerclops-vi", "question": "Deerclops bao nhiêu máu?", "expectedType": "mob", "answerable": true, "notes": "Health and damage as the DST page gives them, with conditions" },
+  { "id": "mob-spider-en", "question": "How do I fight Spiders and what do they drop?", "expectedType": "mob", "answerable": true, "notes": "Drops Monster Meat, Silk, Spider Gland" },
+  { "id": "mob-beefalo-vi", "question": "Đánh Beefalo thế nào và nó rơi ra gì?", "expectedType": "mob", "answerable": true, "notes": "Meat, Beefalo Wool, Beefalo Horn" },
+  { "id": "mob-hound-en", "question": "How much damage does a Hound do?", "expectedType": "mob", "answerable": true },
+  { "id": "generic-winter-vi", "question": "Làm sao để sống sót qua mùa đông?", "expectedType": "generic", "answerable": true, "notes": "Heat sources, warm clothing, food stock" },
+  { "id": "generic-sanity-en", "question": "How do I restore Sanity?", "expectedType": "generic", "answerable": true, "notes": "Picking flowers, sleeping, certain foods and items" },
+  { "id": "generic-pig-king-vi", "question": "Pig King dùng để làm gì?", "expectedType": "generic", "answerable": true, "notes": "Trades Gold Nuggets for meat and other items" },
+  { "id": "none-warp-drive-en", "question": "How do I build a warp drive in DST?", "expectedType": "generic", "answerable": false, "notes": "No such item" },
+  { "id": "none-master-sword-en", "question": "Where do I find the Master Sword?", "expectedType": "generic", "answerable": false, "notes": "Item from another game" },
+  { "id": "none-creeper-vi", "question": "Creeper trong DST có bao nhiêu máu?", "expectedType": "generic", "answerable": false, "notes": "Mob from another game" },
+  { "id": "none-fly-vi", "question": "Làm sao để nhân vật bay lên trời bằng cánh?", "expectedType": "generic", "answerable": false, "notes": "No flying mechanic in DST" },
+  { "id": "none-diamond-pickaxe-en", "question": "What is the recipe for a Diamond Pickaxe?", "expectedType": "generic", "answerable": false, "notes": "Item from another game" }
+]
