@@ -53,4 +53,5 @@ variants) against the synced DB. It prints p50, p95 and the share of queries und
 
 ## `pnpm test`
 
-Runs the default offline suite (vitest). It needs no network, no Ollama and no synced DB.
+Runs `pnpm -r --if-present test`, so every workspace package's offline suite runs: `packages/core`
+now, and `apps/*` later. It needs no network, no Ollama and no synced DB.

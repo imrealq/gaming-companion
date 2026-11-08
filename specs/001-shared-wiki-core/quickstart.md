@@ -22,7 +22,7 @@ This covers:
   interruption after batch N followed by a resume (0 duplicate passages), a removed page, a
   redirect, and 429 then success;
 - the lock held by a second sync;
-- contract tests C1–C11 for the `fixture` retriever;
+- contract tests C1–C12 for the `fixture` retriever;
 - evaluation metrics against hand-calculated values, an invalid question, and the compare diff.
 
 ## 2. First real sync (US1)
@@ -50,12 +50,12 @@ complete `wiki.db`.
 ## 4. Contract from a caller (US2)
 
 ```ts
-const core = createWikiCore({ retriever: "fixture" });
+const core = createWikiCore();   // "fixture" is the default until T047
 await core.retriever.search("how to make boards", { k: 5 });  // results with title/section/url/rank
 await core.pages.getPage("boards");                           // { status: "found", ... }
 ```
 
-When the maintainer's implementation is ready, run with `GC_RETRIEVER=maintainer`. The caller code
+When the maintainer's implementation is ready, T047 makes it the default, and the caller code
 stays the same (SC-007).
 
 ## 5. Evaluation (US3)

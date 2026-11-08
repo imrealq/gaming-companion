@@ -74,7 +74,9 @@ the maintainer (Constitution III).
   The converter:
   - turns template parameters into `name: value` lines (infobox recipes such as
     `ingredient1 = Log` stay searchable);
-  - unwraps links (`[[A|B]]` → `B`) and removes file/category links, tags and formatting.
+  - unwraps links (`[[A|B]]` → `B`) and removes file/category links, tags and formatting;
+  - drops decorative templates that add noise to search: `Quotes` (character quotes),
+    `Navbutton`, `Navbox` and other navbox templates.
 
   Passages are produced by splitting on section headings (`==`…`==`), then splitting long sections
   with `RecursiveCharacterTextSplitter` from `@langchain/textsplitters` (about 1,200 characters with
@@ -169,13 +171,23 @@ the maintainer (Constitution III).
   - `PageReader`: `getPage(title)` → page, `not_found` with suggestions, or an error.
 
   Implementations are chosen by `createWikiCore({ retriever: "fixture" | "maintainer" })`, so
-  callers never import a concrete class (SC-007).
+  callers never import a concrete class (SC-007). The default is `"fixture"` until the maintainer
+  retriever works (T047 switches it), so 002 and 003 run without extra configuration.
+  - Every implementation has a `version` string, recorded in evaluation runs (FR-014; also 002
+    FR-016).
+  - Limits (`MAX_QUERY_LENGTH`, `MAX_K`, `PAGE_CONTENT_LIMIT`) are exported, so 002 and 003 can
+    mirror them in their schemas.
+  - `@gaming-companion/core/testing` exports `createFixtureDb()` and `FakeEmbedder`, so 002 and
+    003 can test against the real fixture retriever. This is a seam that tests in two packages
+    need (Constitution V).
 - **Rationale**: Required by Constitution VI. Both 002 (LangChain chains) and 003 (MCP tools) can
   use it directly.
 - **Maintainer-owned**: the `"maintainer"` retriever, meaning the BM25 query, vector query, RRF and
   ranking. Scaffolding gives it an open `WikiStore` handle and an `Embedder`, and nothing else.
-- **Test implementation**: `FixtureRetriever` returns passages whose text contains every query
-  term, in stored order with no scoring, so it does no ranking work for the maintainer.
+- **Test implementation**: `FixtureRetriever` drops English stopwords, then returns passages whose
+  text contains every remaining query term, in stored order with no scoring. So it does no ranking
+  work for the maintainer. Without the stopword step, a natural query like "how to craft boards"
+  would match nothing.
 - **Close-title suggestions for `not_found`**: these use an FTS5 prefix match on the titles table
   with ordinary `ORDER BY title`, which is lookup plumbing and not ranking. Exact matching is
   case-insensitive and also checks redirect aliases.

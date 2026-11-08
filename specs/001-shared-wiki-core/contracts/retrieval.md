@@ -14,7 +14,8 @@ import type { Document } from "@langchain/core/documents";
 export interface WikiCoreOptions {
   game?: "dst";                         // default "dst"
   dataDir?: string;                     // default: see data-model.md; env GC_DATA_DIR
-  retriever?: "fixture" | "maintainer"; // default from env GC_RETRIEVER, else "maintainer"
+  retriever?: "fixture" | "maintainer"; // default from env GC_RETRIEVER, else "fixture"
+                                        // (T047 switches the default to "maintainer")
   embedder?: Embedder;                  // default: Ollama (research R5); tests pass a fake
 }
 export function createWikiCore(options?: WikiCoreOptions): WikiCore;
@@ -46,6 +47,9 @@ export interface SearchResponse {
 }
 
 export abstract class WikiRetriever extends BaseRetriever {
+  /** Identifies the retrieval logic, e.g. "fixture-1" or "maintainer-3". Bumped by the
+   *  implementation whenever its results can change. Recorded in evaluation runs. */
+  abstract readonly version: string;
   /** Throws WikiCoreError("invalid_query" | "no_data" | "incompatible_data"). */
   abstract search(query: string, options?: { k?: number }): Promise<SearchResponse>;
   // _getRelevantDocuments(query) is implemented once in the base class by calling search():
@@ -73,6 +77,11 @@ export interface PageReader {
   getPage(title: string): Promise<GetPageResult>;
 }
 
+// ---- Limits (exported so callers can mirror them in their own schemas) ----
+export const MAX_QUERY_LENGTH = 500;      // after trim
+export const MAX_K = 50;
+export const PAGE_CONTENT_LIMIT = 20_000; // characters
+
 // ---- Errors ----
 export type WikiCoreErrorCode = "invalid_query" | "no_data" | "incompatible_data";
 export class WikiCoreError extends Error {
@@ -99,17 +108,32 @@ export interface Embedder {
 | C2 | fixture DB | `search(q, { k: 3 })` | `results.length ≤ 3` |
 | C3 | any DB | `search("   ")`, a 501-character query, or `k` of 0 or 51 | throws `invalid_query` |
 | C4 | no DB / unfinished sync | any call | throws `no_data`; the message contains `pnpm sync` |
-| C5 | wrong `schema_version` or embedding model | any call | throws `incompatible_data` |
+| C5 | wrong `schema_version` or embedding model, or a damaged file (random bytes) | any call | throws `incompatible_data` |
 | C6 | fixture DB | `getPage("science machine")`, in any letter case | `found`, with the canonical title "Science Machine" |
 | C7 | fixture DB with aliases | `getPage("Board")` (redirect) or `getPage("Deerclops")` (base of `Deerclops/DST`) | `found` with the target page (`Boards`, `Deerclops/DST`) and `resolvedFrom` set |
 | C8 | fixture DB | `getPage("Boardz")` | `not_found`; `suggestions` contains "Boards" |
 | C9 | embedder unavailable | `search(q)` | still returns keyword results and `degraded: true` (maintainer impl only; the fixture impl always returns `false`) |
 | C10 | any impl | `retriever.invoke(q)` | returns the same passages as `search(q)` as `Document[]` |
 | C11 | networking disabled | the whole suite | passes (SC-006) |
+| C12 | any impl | read `retriever.version` | a non-empty string, the same across calls |
 
 ## Implementations
 
 | name | owner | notes |
 |------|-------|-------|
-| `fixture` | agent | Returns passages that contain every query term, in stored order, with no scoring. It exists so that 002 and 003 can start work (FR-010). |
-| `maintainer` | **maintainer** | BM25 over `passages_fts`, KNN over `passage_vectors`, RRF fusion and final ranking (FR-008, FR-009). Scaffolding provides `packages/core/src/retrieval/maintainer/index.ts`; until it is written, this stub throws `not implemented` and the contract tests for it are skipped. |
+| `fixture` | agent | This is the spec's "test implementation" (FR-010), and the default until T047. It lowercases the query, drops a fixed English stopword list (`a`, `an`, `the`, `how`, `what`, `where`, `when`, `why`, `who`, `which`, `do`, `does`, `did`, `i`, `you`, `to`, `in`, `on`, `of`, `for`, `with`, `is`, `are`, `can`, `get`), and returns passages whose text contains every remaining term as a substring, in `passage_id` order, with no scoring. `version` is `"fixture-1"`. It exists so that 002 and 003 can start work; result quality is not a goal. |
+| `maintainer` | **maintainer** | BM25 over `passages_fts`, KNN over `passage_vectors`, RRF fusion and final ranking (FR-008, FR-009). Scaffolding provides `packages/core/src/retrieval/maintainer/index.ts`; until it is written, this stub throws `not implemented` and the contract tests for it are skipped. The maintainer sets and bumps its `version`. |
+
+## Test support: `@gaming-companion/core/testing`
+
+A second, small entry point for other packages' tests (002, 003). It is not used at runtime.
+
+```ts
+export function createFixtureDb(): { dataDir: string; cleanup(): void };
+export class FakeEmbedder implements Embedder { constructor(options?: { available?: boolean }) }
+```
+
+- `createFixtureDb()` writes a complete `wiki.db` into a new temp `dataDir`, built from the
+  bundled fixture wiki: about 8 DST pages, including `Boards`, `Deerclops/DST` and `Science
+  Machine`, with a `redirect` alias (`Board`) and a `dst_variant` alias (`Deerclops`).
+- Typical use: `createWikiCore({ dataDir, retriever: "fixture", embedder: new FakeEmbedder() })`.

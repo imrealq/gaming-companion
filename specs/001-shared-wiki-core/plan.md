@@ -98,7 +98,7 @@ specs/001-shared-wiki-core/
 ├── data-model.md        # Phase 1: SQLite schema, sync state machine, eval files
 ├── quickstart.md        # Phase 1: validation steps
 ├── contracts/
-│   ├── retrieval.md     # TypeScript API for 002/003 and contract tests C1–C11
+│   ├── retrieval.md     # TypeScript API for 002/003 and contract tests C1–C12
 │   └── cli.md           # sync / eval / bench commands
 └── tasks.md             # Phase 2 (/speckit-tasks)
 ```
@@ -106,10 +106,10 @@ specs/001-shared-wiki-core/
 ### Source Code (repository root)
 
 ```text
-pnpm-workspace.yaml            # new: packages/*
-package.json                   # add scripts: test, sync, eval:retrieval, eval:compare, bench:search
+pnpm-workspace.yaml            # new: packages/*, apps/* (002 and 003 add their apps there)
+package.json                   # add scripts: test (pnpm -r), sync, eval:retrieval, eval:compare, bench:search
 packages/core/
-├── package.json               # @gaming-companion/core, exports src/index.ts
+├── package.json               # @gaming-companion/core; exports "." and "./testing"; script test
 ├── src/
 │   ├── index.ts               # public API: exactly what contracts/retrieval.md lists
 │   ├── core.ts                # createWikiCore, data dir resolution, open/reopen DB
@@ -135,6 +135,9 @@ packages/core/
 │   │   ├── fixture.ts         # FixtureRetriever (no scoring)
 │   │   └── maintainer/        # [MAINTAINER] BM25, KNN, RRF, ranking
 │   │       └── index.ts       # stub that throws "not implemented"
+│   ├── testing/               # public test support (contracts/retrieval.md)
+│   │   ├── index.ts           # createFixtureDb, FakeEmbedder
+│   │   └── fixtures/wiki/     # bundled DST fixture pages (CC BY-SA)
 │   └── cli/
 │       ├── sync.ts
 │       ├── eval-retrieval.ts
@@ -146,8 +149,8 @@ packages/core/
 │   └── runs/                  # committed run files
 └── tests/
     ├── setup.ts               # blocks fetch
-    ├── fixtures/              # MediaWiki JSON responses, small wiki set
-    ├── contract/              # C1–C11, parameterized by implementation
+    ├── fixtures/              # MediaWiki JSON responses
+    ├── contract/              # C1–C12, parameterized by implementation
     ├── sync/                  # first run, re-run, resume, removal, redirect, retry, lock
     ├── source/                # mediawiki client, wikitext conversion
     └── eval/                  # metrics vs hand-calculated values, compare

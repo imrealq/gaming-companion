@@ -10,7 +10,7 @@ description: "Task list for Shared Wiki Core"
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/retrieval.md, contracts/cli.md, quickstart.md
 
 **Tests**: The spec requires tests. Each user story has an Independent Test, and FR-015 and
-SC-006 require an offline default suite. The contract suite (C1–C11) is defined in
+SC-006 require an offline default suite. The contract suite (C1–C12) is defined in
 contracts/retrieval.md. Within each story, write the tests first and confirm that they fail.
 
 **Organization**: Tasks are grouped by user story. Tasks marked **[MAINTAINER]** are written by the
@@ -28,14 +28,15 @@ maintainer, not by an agent (Constitution III). Agents MUST NOT implement them.
 
 **Purpose**: Turn the repo into a pnpm workspace with `packages/core`.
 
-- [ ] T001 Create `pnpm-workspace.yaml` with `packages: ["packages/*"]`, and create `packages/core/package.json`:
+- [ ] T001 Create `pnpm-workspace.yaml` with `packages: ["packages/*", "apps/*"]` (002 and 003 add apps later, so they do not touch this file), and create `packages/core/package.json`:
   - name `@gaming-companion/core`, `"type": "module"`, `"private": true`
-  - `"exports": { ".": "./src/index.ts" }`
+  - `"exports": { ".": "./src/index.ts", "./testing": "./src/testing/index.ts" }`
+  - `"scripts": { "test": "vitest run" }`
 - [ ] T002 Add dependencies to `packages/core/package.json` with `pnpm --filter @gaming-companion/core add`, then commit the updated `pnpm-lock.yaml`:
   - runtime: `better-sqlite3`, `sqlite-vec`, `@langchain/core`, `@langchain/textsplitters`, `@langchain/ollama`
   - dev: `@types/better-sqlite3`, `vitest`, `tsx`
 - [ ] T003 Add root `package.json` scripts, keeping the existing scripts unchanged:
-  - `test`: `vitest run --root packages/core`
+  - `test`: `pnpm -r --if-present test` (runs every workspace package, so 002 and 003 do not change this line)
   - `sync`: `tsx packages/core/src/cli/sync.ts`
   - `eval:retrieval`: `tsx packages/core/src/cli/eval-retrieval.ts`
   - `eval:compare`: `tsx packages/core/src/cli/eval-compare.ts`
@@ -76,11 +77,11 @@ maintainer, not by an agent (Constitution III). Agents MUST NOT implement them.
   - prefixes `search_document: ` and `search_query: `
   - `numThread` from `GC_EMBED_THREADS` when set
   - `isAvailable()` pings `/api/tags` with a 1 s timeout and resolves false on failure
-- [ ] T013 Create the test helper `packages/core/tests/helpers/fixture-db.ts`. It builds a temp `wiki.db` from `packages/core/tests/fixtures/wiki/*.json`, using `createSchema` + `upsertPage` + `FakeEmbedder`, and sets `last_completed_sync_id`.
-- [ ] T014 [P] Add a fixture wiki set in `packages/core/tests/fixtures/wiki/`: about 8 DST pages (Boards, Log, Rope, Deerclops/DST, Spider/DST, Science Machine, Winter, Campfire) with sections, plus a redirect alias (`Board` → `Boards`) and a `dst_variant` alias (`Deerclops` → `Deerclops/DST`). Use small real excerpts in CC BY-SA, and add a `README.md` with attribution.
-- [ ] T015 Add tests in `packages/core/tests/store/db.test.ts` for:
+- [ ] T013 [P] Add a fixture wiki set in `packages/core/src/testing/fixtures/wiki/`: about 8 DST pages (Boards, Log, Rope, Deerclops/DST, Spider/DST, Science Machine, Winter, Campfire) with sections, plus a redirect alias (`Board` → `Boards`) and a `dst_variant` alias (`Deerclops` → `Deerclops/DST`). Use small real excerpts in CC BY-SA, and add a `README.md` with attribution.
+- [ ] T014 Create `createFixtureDb()` in `packages/core/src/testing/index.ts`, and re-export `FakeEmbedder` from it (contracts/retrieval.md, "Test support"). It builds a temp `wiki.db` from the T013 fixtures, using `createSchema` + `upsertPage` + `FakeEmbedder`, sets `last_completed_sync_id`, and returns `{ dataDir, cleanup }`. Every core test that needs a DB uses it.
+- [ ] T015 Add tests in `packages/core/tests/store/db.test.ts` for the following. These come after T008–T010 because they need the fixture helper; write each case before you change its code later.
   - schema creation
-  - the `no_data` and `incompatible_data` paths of `assertReadable`
+  - the `no_data` and `incompatible_data` paths of `assertReadable`, including a damaged file with random bytes
   - `upsertPage` replacing passages with no duplicates
 
 **Checkpoint**: Foundation ready. US1 and US2 can now proceed in parallel.
@@ -107,6 +108,7 @@ re-run processes 0 pages, and an interrupted run resumes with no duplicate passa
   - `[[A|B]]` → `B`
   - `[[File:..]]` and `[[Category:..]]` are removed
   - tags and bold/italic markup are stripped
+  - `{{Quotes|…}}`, `{{Navbutton|…}}` and navbox templates produce no text
   - `parseExclusivity(wikitext)` returns the game list from `{{Exclusivity|…}}`, or `null` when there is no marker
 - [ ] T018 [P] [US1] Test passage splitting in `packages/core/tests/sync/passages.test.ts`:
   - split on `==` headings, giving the section path `Usage > Crafting` (and `""` for the lead)
@@ -181,13 +183,13 @@ re-run processes 0 pages, and an interrupted run resumes with no duplicate passa
 **Goal**: 002 and 003 can import `createWikiCore` and use `retriever.search` / `pages.getPage`
 against the fixture implementation.
 
-**Independent Test**: Contract suite C1–C11 passes for `fixture`. Swapping the implementation by
+**Independent Test**: Contract suite C1–C12 passes for `fixture`. Swapping the implementation by
 config needs no caller changes.
 
 ### Tests for User Story 2 ⚠️ (write first, must fail)
 
 - [ ] T029 [US2] Write the parameterized contract suite in `packages/core/tests/contract/retrieval.contract.test.ts`:
-  - covers C1–C11 from contracts/retrieval.md, using `fixture-db.ts`
+  - covers C1–C12 from contracts/retrieval.md, using `createFixtureDb()` from `src/testing`
   - runs for each name in `["fixture", "maintainer"]`, skipping `maintainer` while its stub throws `not implemented`
   - C9 runs only for `maintainer`
   - C3 boundaries: `query` after trim is 1–500 characters; `k` is an integer from 1 to 50, default 5
@@ -201,16 +203,20 @@ config needs no caller changes.
 ### Implementation for User Story 2
 
 - [ ] T031 [US2] Implement the abstract `WikiRetriever extends BaseRetriever` in `packages/core/src/retrieval/wiki-retriever.ts`:
+  - abstract `readonly version: string`
+  - limits from `packages/core/src/limits.ts` (`MAX_QUERY_LENGTH = 500`, `MAX_K = 50`, `PAGE_CONTENT_LIMIT = 20_000`)
   - shared `validateQuery` / `validateK` that throw `invalid_query`
   - `_getRelevantDocuments` calls `search()` and maps results to `Document` (`pageContent = excerpt`, `metadata = PassageMetadata & { degraded }`)
   - `lc_namespace` set
 - [ ] T032 [US2] Implement `FixtureRetriever` in `packages/core/src/retrieval/fixture.ts`:
-  - returns passages whose text contains every lowercased query term, in `passage_id` order, with no scoring
+  - lowercases the query and drops the stopwords listed in contracts/retrieval.md (`a`, `an`, `the`, `how`, `what`, `where`, `when`, `why`, `who`, `which`, `do`, `does`, `did`, `i`, `you`, `to`, `in`, `on`, `of`, `for`, `with`, `is`, `are`, `can`, `get`)
+  - returns passages whose text contains every remaining term as a substring, in `passage_id` order, with no scoring
+  - `version = "fixture-1"`
   - ranks are 1…n; `degraded: false`
   - excerpts are ≤ 1,200 characters
 - [ ] T033 [US2] Create the maintainer stub `packages/core/src/retrieval/maintainer/index.ts`:
   - `MaintainerRetriever extends WikiRetriever`, constructed with `{ db, embedder }`
-  - `search()` throws `new Error("not implemented")`
+  - `version = "maintainer-0"`; `search()` throws `new Error("not implemented")`
   - a header comment points to Phase 6 and Constitution III
 - [ ] T034 [US2] Implement `PageReader` in `packages/core/src/retrieval/page-reader.ts`:
   - uses `findTitle`
@@ -218,12 +224,12 @@ config needs no caller changes.
   - truncation at 20,000 characters
   - passes T030
 - [ ] T035 [US2] Implement `createWikiCore(options)` in `packages/core/src/core.ts`:
-  - resolves `dataDir`, `game` (default `dst`) and `retriever` (option, else `GC_RETRIEVER`, else `"maintainer"`)
+  - resolves `dataDir`, `game` (default `dst`) and `retriever` (option, else `GC_RETRIEVER`, else `"fixture"`)
   - embedder defaults to `OllamaEmbedder`
   - opens the DB read-only and runs `assertReadable` lazily on the first call
   - reopens when the inode or mtime of `wiki.db` has changed (research R6)
   - `close()`
-- [ ] T036 [US2] Export exactly the public API from contracts/retrieval.md in `packages/core/src/index.ts`. Add a test in `packages/core/tests/contract/public-api.test.ts` that asserts the export names.
+- [ ] T036 [US2] Export exactly the public API from contracts/retrieval.md in `packages/core/src/index.ts`, including the limit constants. Add a test in `packages/core/tests/contract/public-api.test.ts` that asserts the export names of both `.` and `./testing`.
 
 **Checkpoint**: The contract suite passes for `fixture`. This is the merge point that unblocks 002 and 003 (Constitution: core contracts first).
 
@@ -260,7 +266,7 @@ the changed questions.
 - [ ] T041 [US3] Implement `packages/core/src/cli/eval-retrieval.ts`:
   - flags `--label` (required), `--k` (default 5) and `--retriever`
   - marks questions with missing expected pages as `invalid`
-  - writes `packages/core/eval/runs/<ISO-time>-<label>.json` with the fields from data-model.md: `label`, `createdAt`, `retriever`, `k`, `embeddingModel`, `dbSyncId`, `questionSetHash`, `metrics`, `questions[]`
+  - writes `packages/core/eval/runs/<ISO-time>-<label>.json` with the fields from data-model.md: `label`, `createdAt`, `retriever`, `retrieverVersion`, `coreCommit`, `k`, `embeddingModel`, `dbSyncId`, `questionSetHash`, `metrics`, `questions[]`
   - prints the summary from contracts/cli.md; exit 0
 - [ ] T042 [US3] Implement `packages/core/src/cli/eval-compare.ts`, which prints the output of `diffRuns` as described in contracts/cli.md.
 - [ ] T043 [US3] Run `pnpm eval:retrieval --label baseline-fixture --retriever fixture` against the real synced DB and commit the run file to `packages/core/eval/runs/`.
@@ -277,7 +283,7 @@ they may only answer questions or review them if the maintainer asks.
 - [ ] T044 [P] [US2] [MAINTAINER] Write the BM25 keyword query over `passages_fts` in `packages/core/src/retrieval/maintainer/keyword.ts`.
 - [ ] T045 [P] [US2] [MAINTAINER] Write the KNN vector query over `passage_vectors` using `embedder.embedQuery`, in `packages/core/src/retrieval/maintainer/vector.ts`.
 - [ ] T046 [US2] [MAINTAINER] Write RRF fusion and final ranking in `packages/core/src/retrieval/maintainer/fusion.ts`.
-- [ ] T047 [US2] [MAINTAINER] Wire up `MaintainerRetriever.search()` in `packages/core/src/retrieval/maintainer/index.ts`. When `embedder.isAvailable()` is false, fall back to keyword-only with `degraded: true` (C9). Unskip the `maintainer` contract tests.
+- [ ] T047 [US2] [MAINTAINER] Wire up `MaintainerRetriever.search()` in `packages/core/src/retrieval/maintainer/index.ts`. When `embedder.isAvailable()` is false, fall back to keyword-only with `degraded: true` (C9). Set `version` (for example `"maintainer-1"`) and bump it whenever results can change. Unskip the `maintainer` contract tests, including C9 and a keyword search with networking disabled (FR-011). Switch the default retriever in `packages/core/src/core.ts` from `"fixture"` to `"maintainer"`.
 - [ ] T048 [US3] [MAINTAINER] Run `pnpm eval:retrieval --label v1-maintainer` and `pnpm eval:compare` against `baseline-fixture`. Record whether SC-005 is met (recall@5 ≥ 0.80, MRR ≥ 0.60) in `packages/core/eval/runs/README.md`.
 
 ---
@@ -304,7 +310,7 @@ they may only answer questions or review them if the maintainer asks.
 ### User Story Dependencies
 
 - **US1**: needs only Foundational. It does not use the retriever.
-- **US2**: needs only Foundational. Tests use `fixture-db.ts`, not real sync.
+- **US2**: needs only Foundational. Tests use `createFixtureDb()`, not real sync.
 - **US3**: needs US2 for running evaluations. T043 needs data synced by US1.
 - **Phase 6**: needs US2 (stub and contract suite) and US3 (evaluation for before/after results, Constitution IV).
 
@@ -316,7 +322,7 @@ library code before the CLI.
 ## Parallel Opportunities
 
 - Phase 1: T004 ∥ T005, after T001–T003.
-- Phase 2: T006 ∥ T007 ∥ T011 ∥ T012 ∥ T014; then T008 → T009 → T010 → T013 → T015.
+- Phase 2: T006 ∥ T007 ∥ T011 ∥ T012 ∥ T013; then T008 → T009 → T010 → T014 → T015.
 - US1 and US2 can be built in parallel by different agents once Phase 2 is done.
 - Phase 6: T044 ∥ T045 (maintainer).
 

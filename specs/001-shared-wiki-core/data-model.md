@@ -150,7 +150,7 @@ Only pages selected by the DST rule are stored here (research R1).
 
 | field | meaning |
 |-------|---------|
-| `label`, `createdAt`, `retriever`, `k`, `embeddingModel`, `dbSyncId`, `questionSetHash` | identify the run |
+| `label`, `createdAt`, `retriever`, `retrieverVersion`, `coreCommit`, `k`, `embeddingModel`, `dbSyncId`, `questionSetHash` | identify the run; `retrieverVersion` is `retriever.version`, and `coreCommit` is `git rev-parse --short HEAD`, or `"unknown"` |
 | `metrics` | `{ recallAtK, mrr, validCount, invalidCount }` |
 | `questions[]` | `{ id, status: "ok"\|"invalid", recallAtK, reciprocalRank, firstRelevantRank \| null, topPages[] }` |
 
