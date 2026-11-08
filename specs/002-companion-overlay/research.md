@@ -34,6 +34,22 @@ them. They do not block the design.
   fires while the game has focus, the overlay draws above the game, the game receives clicks outside
   the card, and Esc returns focus to the game. If the hotkey fails under XWayland, try native
   Wayland with `GlobalShortcutsPortal` and record the result here.
+- **Default hotkey**: `CommandOrControl+Shift+Space`. Electron maps it to Ctrl+Shift+Space on
+  Linux and Windows and to Cmd+Shift+Space on macOS, so one setting works on all three.
+  - On the maintainer's GNOME (checked 2026-11-08) no system binding uses it. Super+Space switches
+    the input source (Unikey) and Alt+Space opens the window menu.
+  - Avoid these keys:
+    - Ctrl+Space, Super+Space and Ctrl+Option+Space: they switch input sources.
+    - Alt+Space: it opens the window menu on GNOME and Windows, and PowerToys Run.
+    - Cmd+Space and Cmd+Option+Space: Spotlight and Finder search.
+    - Shift+Tab and Shift+`: the Steam and Discord overlays.
+    - F1–F12 alone and single keys: the game would lose them.
+  - Known cost: while the app runs, it takes Ctrl+Shift+Space from other apps (in VS Code it is the
+    parameter-hints shortcut). The player can change `hotkey` in `settings.json` (FR-001).
+- **Platforms tested in this release**: Ubuntu only.
+- **For a later macOS release**: the window needs
+  `setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })` to show over fullscreen spaces,
+  and the hotkey may need the Accessibility permission. Windows needs no extra window options.
 - **Alternatives considered**: Native Wayland with the portal (hotkey works, but stacking and
   click-through depend on the compositor); a tray-only app (fails US1).
 

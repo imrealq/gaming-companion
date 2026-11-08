@@ -44,7 +44,7 @@ for development and evaluation (FR-013).
 | `answerModel` | string | `gpt-oss:120b` (see research R3) | `GC_ANSWER_MODEL` |
 | `judgeModel` | string | `qwen3-coder:480b` | `GC_JUDGE_MODEL` |
 | `apiKeyCiphertext` | base64 string \| absent | absent | `OLLAMA_API_KEY` (plaintext, never written to disk) |
-| `hotkey` | Electron accelerator | `Ctrl+Shift+Space` | — |
+| `hotkey` | Electron accelerator | `CommandOrControl+Shift+Space` | — |
 | `promptVersion` | string | the prompt file's version tag | — |
 
 **Validation**: `answerModel` and `judgeModel` must be non-empty. `hotkey` must parse as an
