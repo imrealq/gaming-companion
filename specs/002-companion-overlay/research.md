@@ -1,0 +1,160 @@
+# Research: Companion Overlay App
+
+**Feature**: [spec.md](./spec.md) | **Plan**: [plan.md](./plan.md) | **Date**: 2026-11-08
+
+Each entry records a decision, why it was made and what else was considered. Items marked
+**Verify** must be confirmed by a short spike before the first implementation task that depends on
+them. They do not block the design.
+
+## R1. Desktop shell
+
+- **Decision**: Electron, with a frameless, transparent, always-on-top `BrowserWindow`, a
+  `contextIsolation` preload bridge and no Node access in the renderer. Main and preload are bundled
+  with esbuild. The renderer is plain TypeScript and CSS with no UI framework.
+- **Rationale**: `imrealq/4fun-gaming-companion` already proves this window setup works over a game
+  (`apps/overlay/src-shell/window.ts`). The UI is one input, three card layouts and a settings form,
+  so a framework adds weight without solving a problem.
+- **Alternatives considered**: Tauri (smaller binary, but Rust shell and a second language, and the
+  shared core is Node/SQLite); React or Svelte in the renderer (not needed for this UI size).
+
+## R2. Wayland, global hotkey and click-through on the maintainer's machine
+
+- **Context**: The maintainer runs Ubuntu 26.04 in a Wayland session. Under native Wayland,
+  Electron's `alwaysOnTop`, `setIgnoreMouseEvents` and focus return are not reliable, and
+  `globalShortcut` needs the `GlobalShortcutsPortal` feature. It fails silently when the accelerator
+  is taken.
+- **Decision**: Run Electron through XWayland (`--ozone-platform=x11`) in this release. Register the
+  hotkey with `globalShortcut.register` and treat a `false` return, or no event after registration,
+  as a conflict (FR-001 edge case). Hidden and pinned states use `setIgnoreMouseEvents(true,
+  { forward: true })` everywhere except the card's own rectangle.
+- **Rationale**: This is the configuration the reference app shipped with. Most Linux games,
+  including Don't Starve Together through Steam, run as X11 clients, so X11 stacking and key grabs
+  behave as expected.
+- **Verify** (spike S1): On the maintainer's machine with DST in borderless mode, confirm the hotkey
+  fires while the game has focus, the overlay draws above the game, the game receives clicks outside
+  the card, and Esc returns focus to the game. If the hotkey fails under XWayland, try native
+  Wayland with `GlobalShortcutsPortal` and record the result here.
+- **Alternatives considered**: Native Wayland with the portal (hotkey works, but stacking and
+  click-through depend on the compositor); a tray-only app (fails US1).
+
+## R3. Model provider and Ollama Cloud access
+
+- **Decision**: Use `ChatOllama` from `@langchain/ollama`, with `baseUrl: "https://ollama.com"` and
+  an `Authorization: Bearer <key>` header. The app depends on LangChain's `BaseChatModel` and
+  `bindTools`. A small `ModelProvider` factory builds the chat model from `ModelConfiguration` and is
+  the only module that knows about Ollama (FR-010).
+- **Rationale**: Constitution VI allows `@langchain/ollama` and the provider integration in the app.
+  `BaseChatModel` is already a narrow, swappable interface, so no extra wrapper type is needed
+  (Constitution V).
+- **Default models** (configurable, FR-013): answer model `gpt-oss:120b`, judge model
+  `qwen3-coder:480b` (any model other than the answer model satisfies FR-017).
+- **Verify** (spike S2, needs a real key, outside the default tests): call each default model through
+  `ChatOllama` with one bound tool and confirm that `tool_calls` come back parsed, that the
+  `emit_card` arguments follow the schema in at least 9 of 10 tries, and that an invalid key returns
+  HTTP 401. Record the models tested and the results here. The spec lists this as a planning
+  assumption, and the default model changes if a model fails it.
+- **Alternatives considered**: The `ollama` npm client directly (loses the shared LangChain
+  interfaces used by evaluation); the OpenAI-compatible endpoint through `@langchain/openai` (an
+  extra package that Constitution VI does not list).
+
+## R4. Answer loop and structured output
+
+- **Decision**: A hand-written loop over `model.bindTools([search_wiki, get_page, emit_card])` with
+  at most 4 tool rounds. `emit_card` is the only way to finish. Its arguments are validated with the
+  zod `ActionCard` schema. If validation fails once, the error goes back as a tool message and the
+  model gets one more try. If it fails again, the app shows the fallback card (FR-008). When the tool
+  budget runs out, one last call offers only `emit_card`. The loop records every passage that
+  `search_wiki` and `get_page` return, for evaluation (FR-015).
+- **Rationale**: This follows `packages/core/src/agent/agent.ts` in the reference app, which already
+  handles plain-text replies, invalid cards and budget exhaustion. A visible loop in about 100 lines
+  is easier to test with a scripted fake model than an agent framework, and it gives exact control
+  over the single-retry rule.
+- **Alternatives considered**: `createAgent` with `responseFormat` from `langchain` (its retry policy
+  is less direct, and the loop is hidden); Ollama's `format` JSON-schema output after retrieval (adds
+  a second call style, and support on cloud models is unverified).
+
+## R5. Retrieval through Shared Wiki Core
+
+- **Decision**: The app imports only the public contract of `@gaming-companion/core`
+  ([001 contracts/retrieval.md](../001-shared-wiki-core/contracts/retrieval.md)). `createWikiCore()`
+  returns a `WikiRetriever` (a `BaseRetriever`) and a `PageReader` (spec 001 FR-006). `search_wiki`
+  and `get_page` are thin `tool()` wrappers that turn results into text with title, section, excerpt
+  and source link. Tests use `createWikiCore({ retriever: "fixture" })` and the core's fixture data.
+- **Rationale**: FR-005 and Constitution I. The app has no retrieval logic of its own, so
+  maintainer-owned ranking (Constitution III) is not touched here.
+- **Dependency**: The 001 plan and contract are drafted but not merged. Task generation for this
+  feature can start from the draft, but the app may only start importing the core after the 001
+  contract and fixture implementation are merged (Constitution, Development Workflow). The 001
+  contract has no retrieval version for FR-016 yet. See
+  [contracts/model-and-retrieval.md](./contracts/model-and-retrieval.md).
+
+## R6. Vietnamese questions and English wiki queries
+
+- **Decision**: The system prompt tells the model to write `search_wiki` queries in the wiki's
+  language (English) and to write card text in the question's language. The tool description says
+  the same. There is no separate translation step.
+- **Rationale**: The reference app worked this way and the model already reads the question. A
+  separate translation call adds latency and another failure point.
+- **Test**: A scripted fake model cannot prove that a real model translates queries. The fake tests
+  check that the prompt and tool description contain the rule. The answer evaluation set includes
+  Vietnamese questions to measure the real behavior.
+
+## R7. "Not found" answers and unknown values
+
+- **Decision**: `GenericCard` gets a required `notFound: boolean`. Mob `health` and `damage` and
+  craft `station` are nullable, and the renderer shows `null` as "unknown" in the question's
+  language. The prompt forbids guessing values.
+- **Rationale**: FR-009 and SC-006 need a field that can be checked without a judge. Keeping it on
+  the generic card means every answer stays one of three card types, as the spec requires.
+- **Alternatives considered**: A fourth `not_found` card type (contradicts FR-006); finding
+  "not found" phrases in free text (unreliable across languages).
+
+## R8. Cancelling and timing out requests
+
+- **Decision**: Each question gets a request id and an `AbortController`. A new question aborts the
+  previous controller, and the main process drops any result whose id is not the latest. The
+  controller also aborts after 40 s, and the renderer then shows the timeout card with a retry
+  action. The signal is passed to every LangChain `invoke` call.
+- **Rationale**: These are the spec's edge cases for a new question during a running request and for
+  requests over 40 seconds. Dropping stale ids still works if a provider ignores the abort signal.
+
+## R9. API key storage
+
+- **Decision**: Encrypt the key with Electron `safeStorage` and store the ciphertext in
+  `settings.json` under `userData`, with file mode `0600`. On Linux, if
+  `safeStorage.getSelectedStorageBackend()` returns `basic_text`, or encryption is not available, the
+  app does not save the key. It explains that a keyring is needed and accepts `OLLAMA_API_KEY` from
+  the environment instead. The key never enters logs, error text or IPC responses. The renderer only
+  receives `hasKey: boolean`.
+- **Rationale**: FR-011 and the constitution's secrets rule. The reference app's plaintext fallback
+  is not "secure storage", so it is dropped. `gnome-keyring` is installed on the maintainer's
+  machine.
+- **Key check**: When a key is saved, the app sends a one-token chat request to the configured model.
+  A 401 means the key is invalid. A 402, 403 or 429 with a credit or quota message means the key has
+  no credit. Network errors stay separate from key errors (US3 scenario 3).
+- **Alternatives considered**: `keytar` (archived); plaintext with `0600` (does not meet FR-011).
+
+## R10. Answer evaluation
+
+- **Decision**: A separate command, `pnpm --filter companion eval`, outside `pnpm test` (FR-018). It
+  runs the real answer loop over `eval/questions.json` and judges groundedness with
+  `createLLMAsJudge` and the RAG groundedness prompt from `openevals`. The judge is a `ChatOllama`
+  using the judge model. The command refuses to start if the judge model equals the answer model
+  (FR-017). The judge receives the recorded passages as context and the card JSON as output. Not-found
+  questions are scored without a judge: they pass when the card has `notFound: true`. Each run is
+  saved as JSON under `eval/runs/`. `eval compare <a> <b>` prints per-question and overall changes.
+- **Rationale**: Constitution IV and VI. `openevals` is limited to evaluation code by an ESLint
+  `no-restricted-imports` rule on `src/**`. The harness is tested with a fake answer model and a fake
+  judge.
+- **Alternatives considered**: A hand-written judge prompt (`openevals` already provides a reviewed
+  groundedness prompt); LangSmith datasets (adds an account and a network dependency).
+
+## R11. Tests
+
+- **Decision**: Vitest for everything. The main-process logic (answer loop, card validation, ask
+  service, settings, key check) is tested with a scripted fake `BaseChatModel`, the core's test
+  retriever and an in-memory secret store. Card rendering and renderer state are tested with Vitest
+  and `happy-dom`. OS-level behavior (stacking, click-through, focus, hotkey) is checked by hand with
+  [quickstart.md](./quickstart.md), because it depends on the compositor and the game.
+- **Rationale**: Constitution VII. Playwright for Electron cannot check stacking over another app,
+  which is the behavior most at risk.
