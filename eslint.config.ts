@@ -39,4 +39,11 @@ export default defineConfig(
       }],
     },
   },
+  {
+    // stdout is reserved for MCP protocol messages (003 research R1).
+    files: ['apps/mcp/src/**'],
+    rules: {
+      'no-console': ['error', { allow: ['error'] }],
+    },
+  },
 );
