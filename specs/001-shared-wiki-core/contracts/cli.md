@@ -15,7 +15,7 @@ Syncs the wiki into `<dataDir>/dst/wiki.db` (FR-001…FR-005).
 
 ```text
 Sync #12 completed_with_errors in 14m02s
-  added 3214  updated 0  removed 0  failed 2  vectors missing 0
+  added 2124  updated 0  removed 0  skipped 1156  failed 2  vectors missing 0
   failed: "Some Page" (HTTP 500 after 8 attempts), "Other Page" (timeout)
 ```
 

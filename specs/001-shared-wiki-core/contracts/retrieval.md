@@ -100,8 +100,8 @@ export interface Embedder {
 | C3 | any DB | `search("   ")`, a 501-character query, or `k` of 0 or 51 | throws `invalid_query` |
 | C4 | no DB / unfinished sync | any call | throws `no_data`; the message contains `pnpm sync` |
 | C5 | wrong `schema_version` or embedding model | any call | throws `incompatible_data` |
-| C6 | fixture DB | `getPage("boards")`, in any letter case | `found`, with the canonical title "Boards" |
-| C7 | fixture DB with alias | `getPage(<redirect title>)` | `found`, with `resolvedFrom` set |
+| C6 | fixture DB | `getPage("science machine")`, in any letter case | `found`, with the canonical title "Science Machine" |
+| C7 | fixture DB with aliases | `getPage("Board")` (redirect) or `getPage("Deerclops")` (base of `Deerclops/DST`) | `found` with the target page (`Boards`, `Deerclops/DST`) and `resolvedFrom` set |
 | C8 | fixture DB | `getPage("Boardz")` | `not_found`; `suggestions` contains "Boards" |
 | C9 | embedder unavailable | `search(q)` | still returns keyword results and `degraded: true` (maintainer impl only; the fixture impl always returns `false`) |
 | C10 | any impl | `retriever.invoke(q)` | returns the same passages as `search(q)` as `Document[]` |

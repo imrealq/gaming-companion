@@ -9,17 +9,39 @@ the maintainer (Constitution III).
 ## R1. Wiki source and reuse terms
 
 - **Decision**: Use the Don't Starve Wiki on wiki.gg (`https://dontstarve.wiki.gg`, MediaWiki 1.43,
-  `api.php`), main namespace (ns 0) only. Every stored page and every search result carries its
-  source URL (`https://dontstarve.wiki.gg/wiki/<Title>`).
+  `api.php`), main namespace (ns 0) only, and **only pages that apply to Don't Starve Together**
+  (rule below). Every stored page and every search result carries its source URL
+  (`https://dontstarve.wiki.gg/wiki/<Title>`).
+- **DST page selection** (decided by `selectDstPages`, applied to every non-redirect ns 0 page):
+  1. A title ending in `/DST` is **kept**. These pages hold the DST version of a topic, for example
+     `Deerclops/DST`.
+  2. A base page `X` is **shadowed** when `X/DST` exists and that page's `length` is over 500
+     bytes. Its content is not fetched. The title `X` is stored as an alias of `X/DST`, so
+     `getPage("Deerclops")` returns the DST version. The base page usually describes the
+     single-player game, where stats differ (Deerclops has 2,000 health in DS and 4,000 in DST).
+  3. Otherwise, if the page contains `{{Exclusivity|…}}`, it is kept only when the list includes
+     `Don't Starve Together`. Pages exclusive to Shipwrecked, Hamlet or DS Adventure Mode are
+     **excluded**.
+  4. Otherwise, the page has no exclusivity marker and is **kept** (for example `Wilson`, or
+     general mechanics pages).
+- **Measured on 2026-11-08**:
+  - 3,280 non-redirect articles in total.
+  - 516 kept by the `/DST` suffix, 1,064 by an exclusivity list that includes DST, and 544 with no
+    marker. That gives **about 2,124 kept pages**.
+  - 642 excluded as other-game only, and 514 shadowed by a `/DST` page.
 - **Rationale**: This is the community's active wiki (the v1 repo already moved to it from Fandom).
-  On 2026-11-08 `siteinfo` reported 3,280 articles and about 3.0M words, small enough to sync in
-  full, so v1's "core pages + lazy fetch" split is not needed. Content is licensed **CC BY-SA 4.0**:
-  local copying and derived passages are allowed with attribution and share-alike. Attribution is
-  met by keeping the source link on every result and page. The data file is a local cache and is
-  not redistributed by this project.
-- **Alternatives considered**: Fandom DST wiki (outdated since the community moved, and blocked by
-  Cloudflare for non-browser clients); a DST-only subset using the category plus the `/DST` suffix
-  as in v1 (misses shared pages such as "Boards", which apply to every game).
+  The DST set is small enough to sync in full, so v1's "core pages + lazy fetch" split is not
+  needed. Excluding other games' pages avoids answers with wrong numbers or with items that DST
+  does not have.
+- **License**: content is licensed **CC BY-SA 4.0**. Local copying and derived passages are allowed
+  with attribution and share-alike. Attribution is met by keeping the source link on every result
+  and page. The data file is a local cache and is not redistributed by this project.
+- **Alternatives considered**:
+  - Fandom DST wiki (outdated since the community moved, and blocked by Cloudflare for
+    non-browser clients).
+  - Categories (`Don't Starve Together`, `DST-Specific Pages`) plus the `/DST` suffix, as in v1.
+    Tagging is incomplete: `Wilson`, `Rope` and `Campfire` carry no DST category.
+  - All 3,280 pages, which mixes in DS-only stats and other games' items.
 - **Request etiquette**: send a descriptive `User-Agent` (`gaming-companion-v2/<version>`, with no
   personal contact data), use at most 4 requests in parallel, retry 429/5xx/network errors with
   exponential backoff (1 s base, 30 s cap, 8 attempts) and honor `Retry-After`.
@@ -28,15 +50,20 @@ the maintainer (Constitution III).
 
 - **Decision**:
   1. Enumerate with `generator=allpages&gapnamespace=0&gaplimit=500&prop=info`. This returns
-     `pageid`, `title`, `lastrevid` and the `redirect` flag for every page in about 10 requests.
-  2. Compare `lastrevid` with the stored revision. New or changed pages are fetched; stored pages
-     missing from the listing are removed.
+     `pageid`, `title`, `lastrevid`, `length` and the `redirect` flag for every page in about 10
+     requests. Shadowed pages (R1 rule 2) are decided from this listing alone.
+  2. Compare `lastrevid` with the stored revision in `pages` or `skipped_pages`. Only new or changed
+     pages are fetched. Stored pages missing from the listing are removed, and so are pages that
+     have become shadowed.
   3. Fetch content in batches of 50 page IDs with
-     `prop=revisions&rvprop=ids|timestamp|content&rvslots=main&formatversion=2`.
+     `prop=revisions&rvprop=ids|timestamp|content&rvslots=main&formatversion=2`. Then apply R1 rule
+     3. Excluded pages are written to `skipped_pages` with their revision, so an unchanged excluded
+     page is never fetched again (SC-002). If a kept page later becomes excluded, it is removed from
+     `pages`.
   4. Redirects: `prop=redirects` (or `redirects=1` on a lookup) maps a redirect title to its target.
      Redirect titles are stored as aliases of the target page, not as pages.
 - **Rationale**: Revision IDs make "unchanged → 0 pages re-processed" exact (SC-002). Batching keeps
-  a full first sync to about 70 content requests.
+  a full first sync to about 50 content requests.
 - **Alternatives considered**: `list=recentchanges` (only reaches back about 30 days, so it cannot
   replace a full listing); `action=parse` per page as in v1 (one request per page, and v1 stored
   `Date.now()` as the revision, which breaks change detection).
@@ -81,7 +108,7 @@ the maintainer (Constitution III).
   The model name and dimension are stored in `meta`; a mismatch counts as incompatible data and
   needs a new sync.
 - **Rationale**: Retrieval must run on the user's machine (II), and the reference machine has no
-  GPU. At about 13k passages, a small model embeds the full wiki in tens of minutes on CPU, and a
+  GPU. At about 9k passages, a small model embeds the DST set in tens of minutes on CPU, and a
   single query in well under 1 s (fits SC-001). Queries reach the core in English: 003 tells the
   host to translate, and 002's app does the same through its LLM. So a multilingual model is not
   needed yet.
@@ -102,7 +129,7 @@ the maintainer (Constitution III).
     passed as `numThread` to `OllamaEmbeddings`. Unset means Ollama's default.
   - Sync sends embeddings in batches of 32 passages, one batch at a time, so only one embedding
     request is in flight.
-  - Expected first-sync embedding time is 15–40 minutes. This is an estimate; the real time is
+  - Expected first-sync embedding time is 10–30 minutes. This is an estimate; the real time is
     measured and recorded during this release (see the Assumptions in spec.md).
 
 ## R6. Atomic and resumable sync

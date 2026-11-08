@@ -31,7 +31,7 @@ This covers:
 pnpm sync
 ```
 
-**Expected**: the exit code is 0 or 2, and the summary shows `added ≈ 3,200` with failures listed
+**Expected**: the exit code is 0 or 2, and the summary shows `added ≈ 2,100` and `skipped ≈ 1,150` with failures listed
 by title. `wiki.db` exists and `wiki.db.staging` does not.
 
 ## 3. Re-sync and interruption (SC-002, SC-003)

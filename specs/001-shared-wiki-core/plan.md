@@ -10,7 +10,7 @@ This feature builds `packages/core`, the shared local core that both 002 (the ov
 (the MCP server) use. It has three parts:
 
 1. **Sync**: a manually run command that copies the Don't Starve Wiki (`dontstarve.wiki.gg`, CC
-   BY-SA 4.0, about 3,280 articles) into one SQLite file. Change detection uses revision IDs, and
+   BY-SA 4.0), keeping only the about 2,100 pages that apply to DST, into one SQLite file. Change detection uses revision IDs, and
    writes go to a staging copy that is renamed atomically when the run finishes.
 2. **Retrieval**: one retrieval contract (a `BaseRetriever` subclass plus a `PageReader`) with a
    fixture implementation available immediately. The FTS5 and `sqlite-vec` indexes are filled at
@@ -45,7 +45,7 @@ OS-specific code beyond resolving the data directory.
 
 **Performance Goals**:
 
-- SC-001: p95 search under 2 s over the full wiki (about 13k passages).
+- SC-001: p95 search under 2 s over the full DST set (about 9k passages).
 - Sync throughput is measured and recorded, but has no target.
 
 **Constraints**:
@@ -58,7 +58,7 @@ OS-specific code beyond resolving the data directory.
 **Scale/Scope**:
 
 - One game and one wiki source.
-- About 3,300 pages, about 13k passages, a DB of roughly 100–200 MB.
+- About 2,100 DST pages (of 3,280), about 9k passages, a DB of roughly 70–150 MB.
 - At least 30 evaluation questions.
 
 No open clarifications remain. Every unknown is resolved in [research.md](research.md) (R1–R10).

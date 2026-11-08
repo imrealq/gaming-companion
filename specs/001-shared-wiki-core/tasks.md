@@ -59,14 +59,14 @@ maintainer, not by an agent (Constitution III). Agents MUST NOT implement them.
   - `dbPath(dataDir, "dst")` → `<dataDir>/dst/wiki.db`; `stagingPath` → `wiki.db.staging`; `lockPath` → `sync.lock`
 - [ ] T008 Implement `openDb(path, { readonly })` in `packages/core/src/store/db.ts`:
   - opens `better-sqlite3` and loads `sqlite-vec` via `sqliteVec.load(db)`
-  - `createSchema(db, { embeddingModel, embeddingDim })` creates schema v1 exactly as in data-model.md: `meta`, `pages`, `aliases`, `passages`, `passages_fts` (`fts5(title, section, text, tokenize='porter unicode61')` with `rowid = passage_id`), `passage_vectors` (`vec0(passage_id INTEGER PRIMARY KEY, embedding float[768])`), `sync_runs`, `sync_failures`
+  - `createSchema(db, { embeddingModel, embeddingDim })` creates schema v1 exactly as in data-model.md: `meta`, `pages`, `aliases`, `passages`, `passages_fts` (`fts5(title, section, text, tokenize='porter unicode61')` with `rowid = passage_id`), `passage_vectors` (`vec0(passage_id INTEGER PRIMARY KEY, embedding float[768])`), `skipped_pages` (`reason`: `other_game` | `shadowed`), `sync_runs` (with `pages_skipped`), `sync_failures`; `aliases.kind` is `redirect` | `dst_variant`
   - enables `foreign_keys = ON`, with ON DELETE CASCADE from `pages`
 - [ ] T009 Implement `assertReadable(db, expected)` in `packages/core/src/store/db.ts`. It throws:
   - `no_data` when the file is missing or `last_completed_sync_id` is absent;
   - `incompatible_data` when `schema_version`, `embedding_model` or `embedding_dim` differ, or when the DB cannot be opened.
 - [ ] T010 Implement store helpers in `packages/core/src/store/pages.ts` (reads and writes only, no search queries):
   - `upsertPage` writes the page row, its passages, FTS rows and optional vectors, all in one transaction. It replaces the page's old passages, FTS rows and vectors.
-  - Also: `deletePage`, `setAliases`, `listRevisions()` → `Map<pageId, revisionId>`, `getPageRow`, `findTitle(title)`.
+  - Also: `deletePage`, `setAliases`, `upsertSkipped` / `deleteSkipped`, `listRevisions()` → `Map<pageId, revisionId>` over both `pages` and `skipped_pages`, `getPageRow`, `findTitle(title)`.
   - `findTitle` matches case-insensitively on `pages.title`, then on `aliases.alias`.
 - [ ] T011 [P] Define the `Embedder` interface in `packages/core/src/embed/embedder.ts`, exactly as in contracts/retrieval.md. Create `FakeEmbedder` in `packages/core/src/embed/fake.ts`:
   - deterministic: hashes tokens into 768 dimensions and L2-normalizes
@@ -77,7 +77,7 @@ maintainer, not by an agent (Constitution III). Agents MUST NOT implement them.
   - `numThread` from `GC_EMBED_THREADS` when set
   - `isAvailable()` pings `/api/tags` with a 1 s timeout and resolves false on failure
 - [ ] T013 Create the test helper `packages/core/tests/helpers/fixture-db.ts`. It builds a temp `wiki.db` from `packages/core/tests/fixtures/wiki/*.json`, using `createSchema` + `upsertPage` + `FakeEmbedder`, and sets `last_completed_sync_id`.
-- [ ] T014 [P] Add a fixture wiki set in `packages/core/tests/fixtures/wiki/`: about 8 pages (Boards, Log, Rope, Deerclops, Spider, Science Machine, Winter, Campfire) with sections, plus at least one redirect alias (`Board` → `Boards`). Use small real excerpts in CC BY-SA, and add a `README.md` with attribution.
+- [ ] T014 [P] Add a fixture wiki set in `packages/core/tests/fixtures/wiki/`: about 8 DST pages (Boards, Log, Rope, Deerclops/DST, Spider/DST, Science Machine, Winter, Campfire) with sections, plus a redirect alias (`Board` → `Boards`) and a `dst_variant` alias (`Deerclops` → `Deerclops/DST`). Use small real excerpts in CC BY-SA, and add a `README.md` with attribution.
 - [ ] T015 Add tests in `packages/core/tests/store/db.test.ts` for:
   - schema creation
   - the `no_data` and `incompatible_data` paths of `assertReadable`
@@ -101,11 +101,13 @@ re-run processes 0 pages, and an interrupted run resumes with no duplicate passa
   - `generator=allpages&prop=info` pages, with continuation
   - `prop=revisions` batches
   - a redirect, a 429 with `Retry-After`, and a 500
+  - DST selection cases (research R1): an `X` + `X/DST` pair with `X/DST` over 500 bytes, an `X/DST` stub of 500 bytes or less, a page with `{{Exclusivity|…|Don't Starve Together}}`, a Shipwrecked-only page with `{{Exclusivity|Shipwrecked}}`, and a page without an exclusivity marker
 - [ ] T017 [P] [US1] Test the wikitext converter in `packages/core/tests/source/wikitext.test.ts`:
   - template params become `name: value` lines, e.g. `ingredient1: Log`
   - `[[A|B]]` → `B`
   - `[[File:..]]` and `[[Category:..]]` are removed
   - tags and bold/italic markup are stripped
+  - `parseExclusivity(wikitext)` returns the game list from `{{Exclusivity|…}}`, or `null` when there is no marker
 - [ ] T018 [P] [US1] Test passage splitting in `packages/core/tests/sync/passages.test.ts`:
   - split on `==` headings, giving the section path `Usage > Crafting` (and `""` for the lead)
   - long sections are split to ≤ 1,200 characters with 150 overlap
@@ -126,6 +128,15 @@ re-run processes 0 pages, and an interrupted run resumes with no duplicate passa
   - a changed `lastrevid` causes 1 update
   - a page missing upstream is removed and leaves search
   - a redirect is stored as an alias
+  - DST selection (research R1):
+    - `X/DST` is kept;
+    - `X` is not fetched and becomes a `dst_variant` alias of `X/DST`;
+    - an `X/DST` stub (≤ 500 bytes) does not shadow `X`;
+    - an exclusivity list with DST is kept; one without DST goes to `skipped_pages` as `other_game`;
+    - a page with no marker is kept;
+    - a re-run does not re-fetch unchanged skipped pages;
+    - a kept page that becomes Shipwrecked-only is removed from `pages`
+  - the summary reports a skipped count
   - an interruption after batch N (thrown from the fake source), then a re-run, resumes from staging with 0 duplicate `(page_id, ordinal)` rows (SC-003)
   - `wiki.db` is unchanged until publish
   - an unavailable embedder gives `completed_with_errors` with `vectors_missing > 0`, and the next run fills in the vectors
@@ -133,25 +144,25 @@ re-run processes 0 pages, and an interrupted run resumes with no duplicate passa
 ### Implementation for User Story 1
 
 - [ ] T022 [P] [US1] Define the `WikiSource` interface in `packages/core/src/source/wiki-source.ts`:
-  - `listPages()` → `{pageId, title, lastRevId, isRedirect, redirectTarget?}[]`
+  - `listPages()` → `{pageId, title, lastRevId, length, isRedirect, redirectTarget?}[]`
   - `fetchPages(pageIds)` → `{pageId, title, revisionId, revisionTime, wikitext, url}[]`
 - [ ] T023 [US1] Implement `MediaWikiSource` in `packages/core/src/source/mediawiki.ts` for `https://dontstarve.wiki.gg/api.php`, as in research.md R1/R2:
   - `generator=allpages&gapnamespace=0&gaplimit=500&prop=info`
   - redirects resolved via `prop=redirects`
   - `prop=revisions&rvprop=ids|timestamp|content&rvslots=main&formatversion=2` in batches of 50
   - retry, concurrency and `User-Agent` behavior as tested in T019
-- [ ] T024 [P] [US1] Implement `wikitextToText` in `packages/core/src/source/wikitext.ts` (passes T017).
+- [ ] T024 [P] [US1] Implement `wikitextToText` and `parseExclusivity` in `packages/core/src/source/wikitext.ts` (passes T017).
 - [ ] T025 [P] [US1] Implement `splitPassages(title, text)` in `packages/core/src/sync/passages.ts` using `RecursiveCharacterTextSplitter` (chunkSize 1200, overlap 150) per section (passes T018).
 - [ ] T026 [P] [US1] Implement `acquireLock(path)` and `release()` in `packages/core/src/sync/lock.ts`, using `open(..., 'wx')` with the PID and start time, and stale detection via `process.kill(pid, 0)` (passes T020).
 - [ ] T027 [US1] Implement `runSync({ dataDir, source, embedder, rebuild, limit, onProgress })` in `packages/core/src/sync/sync.ts`:
   1. acquire the lock;
   2. open or resume staging. Resume an existing `wiki.db.staging`; otherwise `VACUUM INTO` from `wiki.db`, or create an empty DB; `--rebuild` deletes staging and starts empty;
   3. insert or resume the `sync_runs` row with status `running`;
-  4. diff `listPages()` against `listRevisions()`;
-  5. fetch in batches → convert → split → embed in batches of 32 (one request in flight); each batch is one transaction;
-  6. delete removed pages and write aliases;
+  4. diff `listPages()` against `listRevisions()`. Mark shadowed base pages from the listing alone (`X/DST` exists with `length` > 500): store them in `skipped_pages` as `shadowed` and remove them from `pages` if present;
+  5. fetch in batches. For each page, apply the exclusivity rule (research R1 rules 3–4): an excluded page goes to `skipped_pages` as `other_game`; a kept page is converted, split and embedded in batches of 32 (one request in flight). Each batch is one transaction;
+  6. delete removed pages, and write `redirect` and `dst_variant` aliases;
   7. record `sync_failures`;
-  8. set `status` (`completed` / `completed_with_errors`), the counts and `last_completed_sync_id`;
+  8. set `status` (`completed` / `completed_with_errors`), the counts (including `pages_skipped`) and `last_completed_sync_id`;
   9. run `PRAGMA integrity_check`, then `rename(staging, wiki.db)`;
   10. release the lock in `finally`.
 
@@ -243,7 +254,7 @@ the changed questions.
 - [ ] T039 [P] [US3] Implement pure functions in `packages/core/eval/metrics.ts`: `pageRanks`, `recallAtK`, `reciprocalRank`, `summarize`, `diffRuns` (pass T037, T038).
 - [ ] T040 [P] [US3] Write at least 30 questions in `packages/core/eval/retrieval-questions.json` (SC-004), using the schema `{id, query, expectedPages[], tags?}`:
   - `id` is unique and kebab-case
-  - `expectedPages` has at least one entry and holds canonical titles
+  - `expectedPages` has at least one entry and holds canonical titles of stored DST pages (for example `Deerclops/DST`, not `Deerclops`)
   - cover crafting, mobs, bosses, seasons, characters, food and structures
   - include a validator test in `packages/core/tests/eval/questions.test.ts`
 - [ ] T041 [US3] Implement `packages/core/src/cli/eval-retrieval.ts`:

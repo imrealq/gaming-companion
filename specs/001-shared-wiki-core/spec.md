@@ -123,6 +123,7 @@ The maintainer runs an evaluation set and compares results between retrieval ver
 - The reference machine has 8 CPU cores, 14 GB RAM and no dedicated GPU. Sync duration is measured in this release.
 - The first wiki source is one Don't Starve Together community wiki, chosen during planning. Reuse terms are reviewed during planning.
 - The wiki's main language is English.
+- Sync keeps only pages that apply to Don't Starve Together. Pages exclusive to other games (Don't Starve single-player, Shipwrecked, Hamlet) are skipped, and when a page has a DST version, the DST version is used. The selection rule is defined in the plan.
 - SC-001, SC-004 and SC-005 are starting targets and may change with a documented reason.
 - Out of scope: reranking, background workers or queues, multiple games and multiple wiki sources.
 - This feature adapts ideas from `imrealq/4fun-gaming-companion`, including its wiki client, where they fit this specification.

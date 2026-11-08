@@ -39,12 +39,24 @@ The store is one SQLite file per game, `<dataDir>/<game>/wiki.db`, where `game` 
 | `synced_at` | TEXT NOT NULL | ISO-8601, when this row was written (FR-005) |
 | `sync_id` | INTEGER NOT NULL | FK → `sync_runs.id` |
 
-### `aliases` — redirects
+Only pages selected by the DST rule are stored here (research R1).
+
+### `aliases` — redirects and shadowed base titles
 
 | column | type | rule |
 |--------|------|------|
-| `alias` | TEXT PK | redirect title |
+| `alias` | TEXT PK | redirect title, or the base title `X` of a kept `X/DST` page |
 | `page_id` | INTEGER NOT NULL | FK → `pages`, ON DELETE CASCADE |
+| `kind` | TEXT NOT NULL | `redirect` \| `dst_variant` |
+
+### `skipped_pages` — pages not stored
+
+| column | type | rule |
+|--------|------|------|
+| `page_id` | INTEGER PK | MediaWiki `pageid` |
+| `title` | TEXT NOT NULL | |
+| `revision_id` | INTEGER NOT NULL | `lastrevid` when the page was classified; an unchanged revision is not re-fetched |
+| `reason` | TEXT NOT NULL | `other_game` (exclusivity without DST) \| `shadowed` (an `X/DST` page exists) |
 
 ### `passages` — Passage
 
@@ -80,6 +92,7 @@ The store is one SQLite file per game, `<dataDir>/<game>/wiki.db`, where `game` 
 | `started_at` / `finished_at` | TEXT | `finished_at` is NULL while the run is running |
 | `status` | TEXT | see the state machine below |
 | `pages_added` / `pages_updated` / `pages_removed` / `pages_failed` | INTEGER | FR-004 |
+| `pages_skipped` | INTEGER | rows in `skipped_pages` after this run |
 | `vectors_missing` | INTEGER | passages that have no vector after this run |
 
 ### `sync_failures`
@@ -149,5 +162,5 @@ and matches questions by `id`.
 ```text
 sync_runs 1──* pages 1──* passages 1──0..1 passage_vectors
                  │                 └──1 passages_fts row
-                 └──* aliases
+                 └──* aliases          skipped_pages (standalone)
 ```
