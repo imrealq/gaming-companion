@@ -188,12 +188,12 @@ config needs no caller changes.
 
 ### Tests for User Story 2 ⚠️ (write first, must fail)
 
-- [ ] T029 [US2] Write the parameterized contract suite in `packages/core/tests/contract/retrieval.contract.test.ts`:
+- [X] T029 [US2] Write the parameterized contract suite in `packages/core/tests/contract/retrieval.contract.test.ts`:
   - covers C1–C12 from contracts/retrieval.md, using `createFixtureDb()` from `src/testing`
   - runs for each name in `["fixture", "maintainer"]`, skipping `maintainer` while its stub throws `not implemented`
   - C9 runs only for `maintainer`
   - C3 boundaries: `query` after trim is 1–500 characters; `k` is an integer from 1 to 50, default 5
-- [ ] T030 [P] [US2] Write page reader tests in `packages/core/tests/contract/page-reader.test.ts`:
+- [X] T030 [P] [US2] Write page reader tests in `packages/core/tests/contract/page-reader.test.ts`:
   - case-insensitive match
   - alias → `resolvedFrom`
   - `not_found` with ≤ 5 `suggestions`
@@ -202,34 +202,34 @@ config needs no caller changes.
 
 ### Implementation for User Story 2
 
-- [ ] T031 [US2] Implement the abstract `WikiRetriever extends BaseRetriever` in `packages/core/src/retrieval/wiki-retriever.ts`:
+- [X] T031 [US2] Implement the abstract `WikiRetriever extends BaseRetriever` in `packages/core/src/retrieval/wiki-retriever.ts`:
   - abstract `readonly version: string`
   - limits from `packages/core/src/limits.ts` (`MAX_QUERY_LENGTH = 500`, `MAX_K = 50`, `PAGE_CONTENT_LIMIT = 20_000`)
   - shared `validateQuery` / `validateK` that throw `invalid_query`
   - `_getRelevantDocuments` calls `search()` and maps results to `Document` (`pageContent = excerpt`, `metadata = PassageMetadata & { degraded }`)
   - `lc_namespace` set
-- [ ] T032 [US2] Implement `FixtureRetriever` in `packages/core/src/retrieval/fixture.ts`:
+- [X] T032 [US2] Implement `FixtureRetriever` in `packages/core/src/retrieval/fixture.ts`:
   - lowercases the query and drops the stopwords listed in contracts/retrieval.md (`a`, `an`, `the`, `how`, `what`, `where`, `when`, `why`, `who`, `which`, `do`, `does`, `did`, `i`, `you`, `to`, `in`, `on`, `of`, `for`, `with`, `is`, `are`, `can`, `get`)
   - returns passages whose text contains every remaining term as a substring, in `passage_id` order, with no scoring
   - `version = "fixture-1"`
   - ranks are 1…n; `degraded: false`
   - excerpts are ≤ 1,200 characters
-- [ ] T033 [US2] Create the maintainer stub `packages/core/src/retrieval/maintainer/index.ts`:
+- [X] T033 [US2] Create the maintainer stub `packages/core/src/retrieval/maintainer/index.ts`:
   - `MaintainerRetriever extends WikiRetriever`, constructed with `{ db, embedder }`
   - `version = "maintainer-0"`; `search()` throws `new Error("not implemented")`
   - a header comment points to Phase 6 and Constitution III
-- [ ] T034 [US2] Implement `PageReader` in `packages/core/src/retrieval/page-reader.ts`:
+- [X] T034 [US2] Implement `PageReader` in `packages/core/src/retrieval/page-reader.ts`:
   - uses `findTitle`
   - suggestions via an FTS5 prefix match on titles with `ORDER BY title LIMIT 5` (lookup only, not ranking; research R8)
   - truncation at 20,000 characters
   - passes T030
-- [ ] T035 [US2] Implement `createWikiCore(options)` in `packages/core/src/core.ts`:
+- [X] T035 [US2] Implement `createWikiCore(options)` in `packages/core/src/core.ts`:
   - resolves `dataDir`, `game` (default `dst`) and `retriever` (option, else `GC_RETRIEVER`, else `"fixture"`)
   - embedder defaults to `OllamaEmbedder`
   - opens the DB read-only and runs `assertReadable` lazily on the first call
   - reopens when the inode or mtime of `wiki.db` has changed (research R6)
   - `close()`
-- [ ] T036 [US2] Export exactly the public API from contracts/retrieval.md in `packages/core/src/index.ts`, including the limit constants. Add a test in `packages/core/tests/contract/public-api.test.ts` that asserts the export names of both `.` and `./testing`.
+- [X] T036 [US2] Export exactly the public API from contracts/retrieval.md in `packages/core/src/index.ts`, including the limit constants. Add a test in `packages/core/tests/contract/public-api.test.ts` that asserts the export names of both `.` and `./testing`.
 
 **Checkpoint**: The contract suite passes for `fixture`. This is the merge point that unblocks 002 and 003 (Constitution: core contracts first).
 

@@ -18,7 +18,7 @@ export function hashEmbed(text: string, dimension = DIMENSION): number[] {
 }
 
 export class FakeEmbedder implements Embedder {
-  readonly model = 'fake-hash';
+  readonly model: string = 'fake-hash';
   readonly dimension = DIMENSION;
   private readonly available: boolean;
 
