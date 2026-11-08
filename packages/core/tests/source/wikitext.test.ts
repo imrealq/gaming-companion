@@ -23,6 +23,11 @@ describe('wikitextToText', () => {
       .toBe('Boards are flat and useful.');
   });
 
+  it('splits <tabber> tabs instead of leaving separators', () => {
+    expect(wikitextToText('{{Infobox\n|recipe = <tabber>Normal=4 Logs|-|Woodie=2 Logs</tabber>\n}}'))
+      .toBe('recipe: Normal=4 Logs\nWoodie=2 Logs');
+  });
+
   it('decodes common HTML entities', () => {
     expect(wikitextToText('Cut Stone &times;4 &amp; Rope&nbsp;x2')).toBe('Cut Stone ×4 & Rope x2');
   });

@@ -1,9 +1,9 @@
 {
   "label": "baseline-fixture",
-  "createdAt": "2026-11-08T17:23:36.704Z",
+  "createdAt": "2026-11-08T17:32:34.110Z",
   "retriever": "fixture",
   "retrieverVersion": "fixture-1",
-  "coreCommit": "e1b81a6",
+  "coreCommit": "3d71403",
   "k": 5,
   "embeddingModel": "nomic-embed-text",
   "dbSyncId": 1,

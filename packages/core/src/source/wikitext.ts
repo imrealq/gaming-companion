@@ -56,6 +56,7 @@ export function wikitextToText(wikitext: string): string {
   let text = wikitext.replace(/<!--[\s\S]*?-->/g, '');
   text = text.replace(/<ref[^>]*\/>/gi, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '');
   text = text.replace(/<gallery[^>]*>[\s\S]*?<\/gallery>/gi, '');
+  text = text.replace(/\|-\|/g, '\n'); // <tabber> tab separators
   text = text.replace(/<br\s*\/?>/gi, ' ');
   // Icons in headings are decorative: `== {{Pic32|Prototype}} Tips ==`.
   text = text.replace(/^(=+.*=+)\s*$/gm, line => line.replace(/\{\{\s*pic[^{}]*\}\}/gi, ''));

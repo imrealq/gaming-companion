@@ -290,8 +290,8 @@ they may only answer questions or review them if the maintainer asks.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T049 [P] Implement `packages/core/src/cli/bench-search.ts`, following contracts/cli.md: 200 queries, printing p50, p95 and the share of queries under 2 s (SC-001). Record the result and the measured first-sync duration in `packages/core/eval/runs/README.md`.
-- [ ] T050 [P] Write `packages/core/README.md`. It covers:
+- [X] T049 [P] Implement `packages/core/src/cli/bench-search.ts`, following contracts/cli.md: 200 queries, printing p50, p95 and the share of queries under 2 s (SC-001). Record the result and the measured first-sync duration in `packages/core/eval/runs/README.md`.
+- [X] T050 [P] Write `packages/core/README.md`. It covers:
   - the public API and the env vars (`GC_DATA_DIR`, `GC_RETRIEVER`, `GC_EMBED_THREADS`)
   - the Ollama prerequisite (`ollama pull nomic-embed-text`)
   - CC BY-SA 4.0 attribution for wiki content
