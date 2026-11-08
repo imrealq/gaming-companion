@@ -68,7 +68,7 @@ Returned with `isError: true` and one `text` block. It has no structured content
 
 | Tool | Field | Rule |
 |------|-------|------|
-| `search_wiki` | `query` | string, `trim().min(1)`; max length is enforced by the core (500) |
+| `search_wiki` | `query` | string, `trim().min(1).max(MAX_QUERY_LENGTH)` (500, imported from the core) |
 | `search_wiki` | `k` | integer, `min(1).max(10)`, default `5` |
 | `get_wiki_page` | `title` | string, `trim().min(1)` |
 

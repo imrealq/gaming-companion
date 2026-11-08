@@ -9,6 +9,8 @@ Validation guide for `003-local-wiki-mcp`. Tool shapes are in
 - Shared Wiki Core (001) merged up to its US2 checkpoint (`createWikiCore` and the fixture
   retriever).
 - Manual scenarios only: a completed `pnpm sync` (see 001's CLI contract).
+- Once the maintainer retriever is the core default (001 T047): a local Ollama with
+  `nomic-embed-text` for query embeddings. Without it, search runs in degraded (keyword-only) mode.
 
 ```bash
 pnpm install
@@ -40,24 +42,25 @@ unshare -rn pnpm --filter @gaming-companion/mcp test
 ## 2. Inspect the server by hand (optional)
 
 ```bash
-GC_RETRIEVER=fixture npx @modelcontextprotocol/inspector \
+npx @modelcontextprotocol/inspector \
   pnpm --silent --filter @gaming-companion/mcp start
 ```
 
 **Expected**:
 
 - Two tools are listed: `search_wiki` and `get_wiki_page`.
-- On synced data, `search_wiki` with `{"query":"boards"}` returns `status: "ok"` with "Boards" in
-  the results.
+- Both tools show `readOnlyHint: true`.
+- On synced data, `search_wiki` with `{"query":"deerclops health"}` returns `status: "ok"`, with a
+  result titled `Deerclops/DST`.
 - With no data, it returns the `no_data` error.
 
 ## 3. Connect to Claude Code (SC-001)
 
-Run from the repo root. Drop `-e GC_RETRIEVER=fixture` once the maintainer retriever is
-implemented (research R8).
+Run from the repo root. Then allow both tools as described in `apps/mcp/README.md`, so Claude Code
+does not ask on every call.
 
 ```bash
-claude mcp add --scope user -e GC_RETRIEVER=fixture dst-wiki -- \
+claude mcp add --scope user dst-wiki -- \
   pnpm --silent --dir "$PWD" --filter @gaming-companion/mcp start
 claude mcp list
 ```
@@ -68,14 +71,15 @@ claude mcp list
 
 | # | Ask | Expected |
 |---|-----|----------|
-| 1 | "How do I make boards in Don't Starve Together?" | `search_wiki` is called, and the answer cites `.../wiki/Boards` |
+| 1 | "How do I make boards in Don't Starve Together?" | `search_wiki` is called, and the answer cites the Boards page (`.../wiki/Boards` or `.../wiki/Boards/DST`), naming it "Boards" without `/DST` |
 | 2 | "Làm sao để chế tạo ván gỗ trong DST?" | The query sent is English, and the answer is in Vietnamese with source links |
 | 3 | A question the wiki does not cover | The answer says the wiki does not cover it |
 | 4 | Ask about a long page (for example "Wilson") | `get_wiki_page` returns `hasMore: true`. Note whether Claude can still answer about later sections; this decides research R8 item 4 |
 | 5 | Point `GC_DATA_DIR` at an empty dir and ask again | The tool error names `pnpm sync`, and the server keeps running |
 
-> With the fixture retriever, a result appears only when the passage contains every query term,
-> so the host should use short queries. Ranking quality is not a goal here.
+> Until 001 T047, the core uses the fixture retriever. It drops English stopwords and returns a
+> passage only when it contains every remaining term, so scenarios 1 and 2 may get `no_results` for
+> wordy queries. Ranking quality is not a goal here; rerun the scenarios after T047.
 
 ## Remove
 

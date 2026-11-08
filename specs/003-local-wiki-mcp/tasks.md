@@ -29,12 +29,9 @@ fallback. Re-check them at T001.
 
 | # | Item | Current fallback in these tasks | If 001 changes |
 |---|------|---------------------------------|----------------|
-| 3 | `MAX_QUERY_LENGTH` is not exported by `@gaming-companion/core` | zod checks only `trim().min(1)`; the core rejects queries over 500 characters with `invalid_query` (T013) | Add `.max(MAX_QUERY_LENGTH)` to the `query` schema in `apps/mcp/src/search-wiki.ts` and a test in T009 |
 | 4 | Page paging (`offset`) is not in the core contract | `get_wiki_page` returns `hasMore = page.truncated` and no `offset` (T014) | Decide after quickstart scenario 4 (T021); any change starts in 001 |
-| 5 | No public fixture-DB helper in the core | Protocol tests use a fake `WikiCore` (T008); the stdio test uses an empty data dir (T017) | Add one test against the real `FixtureRetriever` in `apps/mcp/tests/fixture-core.test.ts` |
-| 7 | Root `test` script runs only `packages/core` (001 T003) | T006 changes it to run every workspace package | 002 edits the same line; resolve the conflict when merging |
 
-Items 1 (`WikiCoreError` codes), 2 (`GC_DATA_DIR`) and 6 (`apps/mcp` location) are resolved in 001.
+Items 1 (`WikiCoreError` codes), 2 (`GC_DATA_DIR`), 3 (`MAX_QUERY_LENGTH`), 5 (`@gaming-companion/core/testing`), 6 (`apps/*` in the workspace) and 7 (root `test` = `pnpm -r`) are resolved in 001.
 
 ---
 
@@ -43,10 +40,10 @@ Items 1 (`WikiCoreError` codes), 2 (`GC_DATA_DIR`) and 6 (`apps/mcp` location) a
 **Purpose**: Create the `apps/mcp` workspace app on top of merged 001.
 
 - [ ] T001 Check the gate, then create the worktree:
-  - On `main`, confirm that 001 is merged up to its US2 checkpoint. `packages/core/src/index.ts` must export `createWikiCore`, `WikiCore`, `WikiRetriever`, `SearchResponse`, `GetPageResult`, `WikiPageView` and `WikiCoreError`.
+  - On `main`, confirm that 001 is merged up to its US2 checkpoint. `packages/core/src/index.ts` must export `createWikiCore`, `WikiCore`, `WikiRetriever`, `SearchResponse`, `GetPageResult`, `WikiPageView`, `WikiCoreError` and `MAX_QUERY_LENGTH`, and `@gaming-companion/core/testing` must export `createFixtureDb` and `FakeEmbedder`.
   - Re-check the Open Coordination Items table above against `packages/core/src/index.ts`, and update this file if any item changed.
   - Run `git worktree add .worktree/feat/local-wiki-mcp -b feat/local-wiki-mcp main`. Do all later tasks in that worktree.
-- [ ] T002 Add `"apps/*"` to `packages` in `pnpm-workspace.yaml`, keeping `"packages/*"`. Create `apps/mcp/package.json`:
+- [ ] T002 Confirm that `pnpm-workspace.yaml` already lists `"apps/*"` (001 T001); do not change it. Create `apps/mcp/package.json`:
   - name `@gaming-companion/mcp`, `"type": "module"`, `"private": true`
   - scripts `"start": "tsx src/main.ts"` and `"test": "vitest run"`
   - dependency `"@gaming-companion/core": "workspace:*"`
@@ -55,7 +52,7 @@ Items 1 (`WikiCoreError` codes), 2 (`GC_DATA_DIR`) and 6 (`apps/mcp` location) a
   - dev: `vitest`, `tsx`, at the same versions as `packages/core/package.json`
 - [ ] T004 [P] Create `apps/mcp/vitest.config.ts` with `setupFiles: ["tests/setup.ts"]`. Create `apps/mcp/tests/setup.ts`, which replaces `globalThis.fetch` with a function that throws `"network disabled in tests"`, as in `packages/core/tests/setup.ts` (FR-007, SC-004).
 - [ ] T005 [P] In `eslint.config.ts`, add an override for `apps/mcp/src/**` that sets `no-console` to `["error", { allow: ["error"] }]`. stdout is reserved for MCP protocol messages (research R1). Keep all other rules unchanged.
-- [ ] T006 In the root `package.json`, change `test` from `vitest run --root packages/core` to `pnpm -r --if-present test`. Confirm that `pnpm test` runs both `packages/core` and `apps/mcp` (Open Coordination Item 7).
+- [ ] T006 Confirm that the root `test` script is `pnpm -r --if-present test` (001 T003), without changing it, and that `pnpm test` runs both `packages/core` and `apps/mcp`.
 
 ---
 
@@ -109,6 +106,7 @@ MCP client then gets:
   - A core response with `degraded: true` produces `degraded: true`.
   - With `k` omitted, the core receives `{ k: 5 }`. With `k: 10`, it receives `{ k: 10 }`.
   - `section: ""` (the lead section) is passed through as `""`.
+  - A `query` of `MAX_QUERY_LENGTH + 1` characters returns `isError: true` without calling the core.
 - [ ] T010 [P] [US1] Write `apps/mcp/tests/get-wiki-page.test.ts`, covering acceptance scenario 2 and the long-page edge case:
   - A `found` page produces `status: "found"` with `title`, `url`, `content`, `hasMore: false` and no `resolvedFrom`.
   - `truncated: true` produces `hasMore: true`.
@@ -124,19 +122,23 @@ MCP client then gets:
 - [ ] T012 [P] [US1] Write `apps/mcp/tests/tools.test.ts`, covering acceptance scenario 3 and FR-004:
   - `tools/list` returns exactly `search_wiki` and `get_wiki_page`, each with an `inputSchema` and an `outputSchema`.
   - The `search_wiki` description contains "English", "only from the returned", "url" (cite), "player's language" and "degraded", matching rules 1–4 in contracts/mcp-tools.md.
+  - The `search_wiki` description also contains "/DST" (rule 5).
   - The `get_wiki_page` description contains "hasMore" and "search_wiki".
+  - Both tools have `annotations` with `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` and `openWorldHint: false`.
 
 ### Implementation for User Story 1
 
 - [ ] T013 [P] [US1] Implement `apps/mcp/src/search-wiki.ts`. It exports `registerSearchWiki(server, core)`, which calls `server.registerTool("search_wiki", …)`:
   - The description is copied verbatim from contracts/mcp-tools.md.
-  - Input: `query: z.string().trim().min(1)` and `k: z.number().int().min(1).max(10).default(5)`. Do not add a max length (Open Coordination Item 3).
+  - Input: `query: z.string().trim().min(1).max(MAX_QUERY_LENGTH)` (imported from `@gaming-companion/core`) and `k: z.number().int().min(1).max(10).default(5)`.
+  - Annotations and title as in contracts/mcp-tools.md ("Annotations").
   - The output schema matches the Search Tool Response in data-model.md: `status` enum `["ok", "no_results"]`; `results` of `{ rank, title, section, excerpt, url }`.
   - Call `core.retriever.search(query, { k })` and map each `SearchResult` to `{ rank: metadata.rank, title: metadata.title, section: metadata.section, excerpt, url: metadata.url }`. Do not reorder, filter or rescore (Constitution III).
   - Return `okResult(...)`, or `errorResult(err)` on any throw.
 - [ ] T014 [P] [US1] Implement `apps/mcp/src/get-wiki-page.ts`. It exports `registerGetWikiPage(server, core)`, which calls `server.registerTool("get_wiki_page", …)`:
   - The description is copied verbatim from contracts/mcp-tools.md.
   - Input: `title: z.string().trim().min(1)`. There is no `offset` (Open Coordination Item 4).
+  - Annotations and title as in contracts/mcp-tools.md ("Annotations").
   - The output schema has `status` enum `["found", "not_found"]` plus optional `title`, `url`, `content`, `hasMore`, `resolvedFrom` and `suggestions`.
   - Call `core.pages.getPage(title)`:
     - `found` maps to `{ status: "found", title: page.title, url: page.url, content: page.content, hasMore: page.truncated }`, plus `resolvedFrom` only when it is set.
@@ -158,9 +160,12 @@ MCP client then gets:
   - Assert that `search_wiki { query: "boards" }` returns `isError: true` with text containing `pnpm sync`.
   - Assert that a second `tools/list` still succeeds.
   - Close the client and remove the temp dir in `afterAll`.
+  - Also write `apps/mcp/tests/fixture-core.test.ts`: `createServer(createWikiCore({ dataDir, retriever: "fixture", embedder: new FakeEmbedder() }))` with `dataDir` from `createFixtureDb()` (`@gaming-companion/core/testing`), over `InMemoryTransport`. `search_wiki { query: "how to craft boards" }` returns `status: "ok"` with a result whose title contains `Boards` (stopwords dropped). `get_wiki_page { title: "Deerclops" }` returns `found` with title `Deerclops/DST` and `resolvedFrom: "Deerclops"`.
 - [ ] T018 [P] [US1] Write `apps/mcp/README.md` (SC-001):
   - prerequisites and `pnpm sync`
-  - the `claude mcp add --scope user -e GC_RETRIEVER=fixture dst-wiki -- pnpm --silent --dir <repo> --filter @gaming-companion/mcp start` command from quickstart.md, with a note to drop `GC_RETRIEVER=fixture` once the maintainer retriever is implemented
+  - the `claude mcp add --scope user dst-wiki -- pnpm --silent --dir <repo> --filter @gaming-companion/mcp start` command from quickstart.md
+  - how to allow both tools once: add `mcp__dst-wiki__search_wiki` and `mcp__dst-wiki__get_wiki_page` to `permissions.allow` in `~/.claude/settings.json`
+  - a note that until 001 T047 the core uses the fixture retriever, so short queries work best, and that the maintainer retriever needs a local Ollama with `nomic-embed-text`
   - `claude mcp list` to verify, and `claude mcp remove --scope user dst-wiki`
   - a link to `specs/003-local-wiki-mcp/contracts/mcp-tools.md`
 

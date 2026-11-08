@@ -13,13 +13,15 @@ Field meanings are in [../data-model.md](../data-model.md).
 > Search the Don't Starve Together wiki and return ranked passages.
 >
 > 1. The wiki is in English. Translate the player's question into a short English query that uses
->    in-game names (for example "how to craft boards"), even if the player wrote in another
->    language.
+>    in-game names (for example "craft boards"), even if the player wrote in another language.
 > 2. Answer only from the returned passages, or from pages read with `get_wiki_page`. If they do
 >    not contain the answer, tell the player the wiki does not cover it. Do not fill gaps from
 >    memory.
 > 3. Cite the `url` of each page you use, and reply in the player's language.
 > 4. If `degraded` is true, results come from keyword search only and may miss relevant pages.
+> 5. A title ending in `/DST` (for example `Deerclops/DST`) is the wiki's page for the Don't Starve
+>    Together version. Pass it unchanged to `get_wiki_page`, but drop the suffix when you name the
+>    topic to the player.
 
 **Input schema**
 
@@ -27,15 +29,14 @@ Field meanings are in [../data-model.md](../data-model.md).
 {
   "type": "object",
   "properties": {
-    "query": { "type": "string", "minLength": 1 },
+    "query": { "type": "string", "minLength": 1, "maxLength": 500 },
     "k": { "type": "integer", "minimum": 1, "maximum": 10, "default": 5 }
   },
   "required": ["query"]
 }
 ```
 
-Queries longer than 500 characters are rejected by the core (`invalid_query`). If 001 exports
-`MAX_QUERY_LENGTH`, add it as `maxLength` (research R8 item 3).
+`maxLength` is `MAX_QUERY_LENGTH` from `@gaming-companion/core`, not a copied number.
 
 **Output schema**
 
@@ -65,20 +66,20 @@ Queries longer than 500 characters are rejected by the core (`invalid_query`). I
 }
 ```
 
-**Example**: input `{ "query": "how to craft boards" }`
+**Example**: input `{ "query": "deerclops health" }`
 
 ```json
 {
   "status": "ok",
-  "query": "how to craft boards",
+  "query": "deerclops health",
   "degraded": false,
   "results": [
     {
       "rank": 1,
-      "title": "Boards",
-      "section": "Crafting",
-      "excerpt": "Boards are a Refined item crafted from 4 Logs...",
-      "url": "https://dontstarve.wiki.gg/wiki/Boards"
+      "title": "Deerclops/DST",
+      "section": "",
+      "excerpt": "Deerclops is a Giant Boss Monster... Health: 4000...",
+      "url": "https://dontstarve.wiki.gg/wiki/Deerclops/DST"
     }
   ]
 }
@@ -110,11 +111,11 @@ Queries longer than 500 characters are rejected by the core (`invalid_query`). I
 ```json
 {
   "status": "found",
-  "title": "Boards",
-  "url": "https://dontstarve.wiki.gg/wiki/Boards",
-  "content": "Boards are a Refined item...",
+  "title": "Deerclops/DST",
+  "url": "https://dontstarve.wiki.gg/wiki/Deerclops/DST",
+  "content": "Deerclops is a Giant Boss Monster...",
   "hasMore": false,
-  "resolvedFrom": "Board"
+  "resolvedFrom": "Deerclops"
 }
 ```
 
@@ -129,6 +130,13 @@ Queries longer than 500 characters are rejected by the core (`invalid_query`). I
 In the zod output schema, `status` is an enum `["found", "not_found"]`, and the other fields are
 optional per shape. This is because the SDK's `outputSchema` takes an object shape. A test
 asserts each shape exactly.
+
+## Annotations
+
+Both tools set `annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }`, and a `title` (`"Search DST wiki"`, `"Read DST wiki page"`). They only
+read local data. The README also shows how to allow both tools once in Claude Code
+(`"permissions": { "allow": ["mcp__dst-wiki__search_wiki", "mcp__dst-wiki__get_wiki_page"] }` in
+`~/.claude/settings.json`), so the player is not asked on every call.
 
 ## Errors
 

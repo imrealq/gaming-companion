@@ -74,10 +74,10 @@ Open coordination items with 001 are collected in R8.
   the player that the wiki does not cover the topic. `WikiCoreError` messages pass through
   unchanged, so the sync command names stay in 001. The process never crashes on a tool error.
 - **Validation**:
-  - The zod schema checks only `query` non-empty after trim and `k` within 1–10. That `k` cap is
+  - The zod schema checks `query` non-empty after trim and at most `MAX_QUERY_LENGTH` (imported
+    from the core, so 003 does not repeat the number), and `k` within 1–10. That `k` cap is
     stricter than the core's 1–50.
-  - The core enforces the 500-character query limit (001 C3). 003 does not repeat that number.
-    The core's `invalid_query` error is mapped like any other `WikiCoreError` (see R8 item 3).
+  - The core's `invalid_query` error is still mapped like any other `WikiCoreError`.
 
 ## R6. Response size limits
 
@@ -118,26 +118,28 @@ The plan for 003 was first drafted before 001's contract was final. Status after
 |---|------|--------|---------------|
 | 1 | Typed errors `no_data`, `incompatible_data`, `invalid_query` | **Resolved in 001** (`WikiCoreError`, T006) | Map by `err instanceof WikiCoreError` |
 | 2 | Data dir from an env var | **Resolved in 001** (`GC_DATA_DIR`, T007) | The stdio smoke test sets `GC_DATA_DIR` to an empty temp dir |
-| 3 | Export `MAX_QUERY_LENGTH` | **Open, optional.** 001 enforces 500 but does not export it | Without it, the zod schema has no `maxLength`; the core still rejects long queries. If 001 exports it, add `.max(MAX_QUERY_LENGTH)` (one line) |
+| 3 | Export `MAX_QUERY_LENGTH` | **Resolved in 001** (contract "Limits") | The zod `query` schema uses `.max(MAX_QUERY_LENGTH)` |
 | 4 | Page paging (`offset`) | **Open, deferred.** 001 truncates at 20,000 with `truncated` | 003 exposes `hasMore` only. Revisit after manual scenario 4 in quickstart |
-| 5 | Public fixture-DB helper (e.g. `@gaming-companion/core/testing`) | **Open, optional.** 001's `tests/helpers/fixture-db.ts` is internal | Protocol tests use a fake `WikiCore`. If 001 exports the helper, add one test against the real `FixtureRetriever` |
-| 6 | Package location | **Resolved.** 001's plan reserves `apps/mcp` | 003 adds `apps/*` to `pnpm-workspace.yaml` |
-| 7 | Root `test` script runs only `packages/core` | **Open.** 001 T003 sets `vitest run --root packages/core` | 003 changes it to run every workspace package. 002 will touch the same line, so resolve the conflict at merge |
+| 5 | Public fixture-DB helper | **Resolved in 001** (`@gaming-companion/core/testing`: `createFixtureDb`, `FakeEmbedder`) | Protocol tests keep the fake `WikiCore` for exact outcomes, and one test runs against the real `FixtureRetriever` |
+| 6 | Package location | **Resolved.** 001's plan reserves `apps/mcp`, and 001 T001 already lists `apps/*` in `pnpm-workspace.yaml` | 003 does not change `pnpm-workspace.yaml` |
+| 7 | Root `test` script | **Resolved in 001.** T003 sets `pnpm -r --if-present test` | 003 only adds its own `test` script in `apps/mcp/package.json` |
 
-The default retriever is `"maintainer"`, and its stub throws `not implemented` until Phase 6 of
-001. Until then, the Claude Code setup in quickstart sets `GC_RETRIEVER=fixture`.
+The core's default retriever is `"fixture"` until 001 T047 switches it to `"maintainer"`, so the
+Claude Code setup needs no `GC_RETRIEVER`. The fixture retriever drops English stopwords and needs
+every remaining term in a passage, so answers are only as good as short, exact queries allow until
+the maintainer retriever exists.
 
 ## R9. Claude Code registration (SC-001)
 
 - **Decision**: Document one command:
 
   ```bash
-  claude mcp add --scope user -e GC_RETRIEVER=fixture dst-wiki -- \
+  claude mcp add --scope user dst-wiki -- \
     pnpm --silent --dir <repo> --filter @gaming-companion/mcp start
   ```
 
   - `start` runs `tsx src/main.ts`, and `--silent` keeps pnpm's own output off stdout.
-  - Drop `-e GC_RETRIEVER=fixture` once the maintainer retriever is implemented.
+  - No `GC_RETRIEVER` is needed: the core picks its default (research R8).
 - **Rationale**:
   - User scope makes the server available in every Claude Code session on the machine.
   - There is no build step during development (001 R10).

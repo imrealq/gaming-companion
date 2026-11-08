@@ -39,9 +39,9 @@ smoke test against the real core (fixture retriever, empty `GC_DATA_DIR`); `fetc
 
 **Scale/Scope**: One host, one transport, one game, two tools, one local user
 
-All unknowns are resolved in [research.md](research.md). Open coordination items with 001
-(optional `MAX_QUERY_LENGTH` export, deferred page paging, optional fixture-DB helper, root `test`
-script) are tracked in research R8 and do not block this plan.
+All unknowns are resolved in [research.md](research.md). Coordination items with 001 are tracked in research R8.
+All are resolved in 001's contract except page paging, which is deferred and does not block this
+plan.
 
 ## Constitution Check
 
@@ -79,8 +79,8 @@ specs/003-local-wiki-mcp/
 ### Source Code (repository root)
 
 ```text
-pnpm-workspace.yaml            # add "apps/*" next to 001's "packages/*"
-package.json                   # root test script also runs apps/mcp (research R8 item 7)
+pnpm-workspace.yaml            # from 001, already lists "apps/*"; not changed
+package.json                   # from 001, root test is pnpm -r; not changed
 packages/core/                 # From 001; not changed by this feature
 apps/mcp/
 ├── package.json               # @gaming-companion/mcp; scripts: start, test
