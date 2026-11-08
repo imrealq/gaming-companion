@@ -1,0 +1,371 @@
+[
+  {
+    "id": "craft-boards",
+    "query": "how to make boards",
+    "expectedPages": [
+      "Boards/DST"
+    ],
+    "tags": [
+      "crafting"
+    ]
+  },
+  {
+    "id": "craft-rope",
+    "query": "what is rope crafted from",
+    "expectedPages": [
+      "Rope/DST"
+    ],
+    "tags": [
+      "crafting"
+    ]
+  },
+  {
+    "id": "craft-science-machine",
+    "query": "science machine recipe",
+    "expectedPages": [
+      "Science Machine/DST"
+    ],
+    "tags": [
+      "crafting",
+      "structures"
+    ]
+  },
+  {
+    "id": "craft-alchemy-engine",
+    "query": "how do I build an alchemy engine",
+    "expectedPages": [
+      "Alchemy Engine/DST"
+    ],
+    "tags": [
+      "crafting",
+      "structures"
+    ]
+  },
+  {
+    "id": "craft-backpack",
+    "query": "how many slots does a backpack have",
+    "expectedPages": [
+      "Backpack/DST"
+    ],
+    "tags": [
+      "crafting"
+    ]
+  },
+  {
+    "id": "craft-log-suit",
+    "query": "log suit armor durability",
+    "expectedPages": [
+      "Log Suit/DST"
+    ],
+    "tags": [
+      "crafting",
+      "armor"
+    ]
+  },
+  {
+    "id": "craft-football-helmet",
+    "query": "football helmet ingredients",
+    "expectedPages": [
+      "Football Helmet/DST"
+    ],
+    "tags": [
+      "crafting",
+      "armor"
+    ]
+  },
+  {
+    "id": "craft-spear",
+    "query": "spear damage",
+    "expectedPages": [
+      "Spear/DST"
+    ],
+    "tags": [
+      "crafting",
+      "weapons"
+    ]
+  },
+  {
+    "id": "tool-pickaxe",
+    "query": "what tool mines boulders",
+    "expectedPages": [
+      "Pickaxe/DST"
+    ],
+    "tags": [
+      "crafting",
+      "tools"
+    ]
+  },
+  {
+    "id": "mob-spider",
+    "query": "what do spiders drop",
+    "expectedPages": [
+      "Spider/DST"
+    ],
+    "tags": [
+      "mobs"
+    ]
+  },
+  {
+    "id": "mob-beefalo",
+    "query": "how to tame a beefalo",
+    "expectedPages": [
+      "Beefalo/DST"
+    ],
+    "tags": [
+      "mobs"
+    ]
+  },
+  {
+    "id": "mob-pig",
+    "query": "how to befriend pigs",
+    "expectedPages": [
+      "Pig/DST"
+    ],
+    "tags": [
+      "mobs"
+    ]
+  },
+  {
+    "id": "mob-hound",
+    "query": "when do hound attacks happen",
+    "expectedPages": [
+      "Hound/DST"
+    ],
+    "tags": [
+      "mobs"
+    ]
+  },
+  {
+    "id": "mob-krampus",
+    "query": "what spawns krampus",
+    "expectedPages": [
+      "Krampus/DST"
+    ],
+    "tags": [
+      "mobs"
+    ]
+  },
+  {
+    "id": "mob-bunnyman",
+    "query": "bunnyman hostile when carrying meat",
+    "expectedPages": [
+      "Bunnyman/DST"
+    ],
+    "tags": [
+      "mobs"
+    ]
+  },
+  {
+    "id": "mob-tallbird",
+    "query": "tallbird egg",
+    "expectedPages": [
+      "Tallbird/DST"
+    ],
+    "tags": [
+      "mobs"
+    ]
+  },
+  {
+    "id": "boss-deerclops",
+    "query": "deerclops health in dst",
+    "expectedPages": [
+      "Deerclops/DST"
+    ],
+    "tags": [
+      "bosses"
+    ]
+  },
+  {
+    "id": "boss-bearger",
+    "query": "when does bearger appear",
+    "expectedPages": [
+      "Bearger/DST"
+    ],
+    "tags": [
+      "bosses"
+    ]
+  },
+  {
+    "id": "boss-moose-goose",
+    "query": "moose goose nest in spring",
+    "expectedPages": [
+      "Moose/Goose/DST"
+    ],
+    "tags": [
+      "bosses"
+    ]
+  },
+  {
+    "id": "boss-dragonfly",
+    "query": "how to kill dragonfly",
+    "expectedPages": [
+      "Dragonfly/DST"
+    ],
+    "tags": [
+      "bosses"
+    ]
+  },
+  {
+    "id": "boss-bee-queen",
+    "query": "bee queen drops",
+    "expectedPages": [
+      "Bee Queen"
+    ],
+    "tags": [
+      "bosses"
+    ]
+  },
+  {
+    "id": "boss-klaus",
+    "query": "how to summon klaus",
+    "expectedPages": [
+      "Klaus"
+    ],
+    "tags": [
+      "bosses"
+    ]
+  },
+  {
+    "id": "boss-fuelweaver",
+    "query": "ancient fuelweaver fight in the atrium",
+    "expectedPages": [
+      "Ancient Fuelweaver"
+    ],
+    "tags": [
+      "bosses"
+    ]
+  },
+  {
+    "id": "season-winter",
+    "query": "how long does winter last",
+    "expectedPages": [
+      "Winter"
+    ],
+    "tags": [
+      "seasons"
+    ]
+  },
+  {
+    "id": "season-summer",
+    "query": "overheating and wildfires in summer",
+    "expectedPages": [
+      "Summer"
+    ],
+    "tags": [
+      "seasons"
+    ]
+  },
+  {
+    "id": "season-spring",
+    "query": "frog rain in spring",
+    "expectedPages": [
+      "Spring"
+    ],
+    "tags": [
+      "seasons"
+    ]
+  },
+  {
+    "id": "character-wilson",
+    "query": "wilson beard grows",
+    "expectedPages": [
+      "Wilson"
+    ],
+    "tags": [
+      "characters"
+    ]
+  },
+  {
+    "id": "character-willow",
+    "query": "willow lighter",
+    "expectedPages": [
+      "Willow"
+    ],
+    "tags": [
+      "characters"
+    ]
+  },
+  {
+    "id": "character-wolfgang",
+    "query": "wolfgang mightiness",
+    "expectedPages": [
+      "Wolfgang"
+    ],
+    "tags": [
+      "characters"
+    ]
+  },
+  {
+    "id": "character-wickerbottom",
+    "query": "which character can read books",
+    "expectedPages": [
+      "Wickerbottom"
+    ],
+    "tags": [
+      "characters"
+    ]
+  },
+  {
+    "id": "food-crock-pot",
+    "query": "crock pot cooking",
+    "expectedPages": [
+      "Crock Pot/DST"
+    ],
+    "tags": [
+      "food",
+      "structures"
+    ]
+  },
+  {
+    "id": "food-meatballs",
+    "query": "meatballs recipe",
+    "expectedPages": [
+      "Meatballs/DST"
+    ],
+    "tags": [
+      "food"
+    ]
+  },
+  {
+    "id": "structure-ice-box",
+    "query": "how to keep food from spoiling",
+    "expectedPages": [
+      "Ice Box/DST"
+    ],
+    "tags": [
+      "food",
+      "structures"
+    ]
+  },
+  {
+    "id": "structure-lightning-rod",
+    "query": "protect base from lightning",
+    "expectedPages": [
+      "Lightning Rod/DST"
+    ],
+    "tags": [
+      "structures"
+    ]
+  },
+  {
+    "id": "mechanic-sanity",
+    "query": "how to restore sanity",
+    "expectedPages": [
+      "Sanity"
+    ],
+    "tags": [
+      "mechanics"
+    ]
+  },
+  {
+    "id": "item-thermal-stone",
+    "query": "thermal stone keeps you warm",
+    "expectedPages": [
+      "Thermal Stone/DST"
+    ],
+    "tags": [
+      "items",
+      "seasons"
+    ]
+  }
+]

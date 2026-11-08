@@ -244,32 +244,32 @@ the changed questions.
 
 ### Tests for User Story 3 ⚠️ (write first, must fail)
 
-- [ ] T037 [P] [US3] Test the metrics in `packages/core/tests/eval/metrics.test.ts` against hand-calculated cases:
+- [X] T037 [P] [US3] Test the metrics in `packages/core/tests/eval/metrics.test.ts` against hand-calculated cases:
   - page-level dedupe (a page's rank is the first passage hit)
   - recall@k = |expected ∩ top-k pages| / |expected|
   - RR = 1/rank of the first expected page, else 0
   - invalid questions are excluded from the averages
   - mean MRR
-- [ ] T038 [P] [US3] Test compare in `packages/core/tests/eval/compare.test.ts`:
+- [X] T038 [P] [US3] Test compare in `packages/core/tests/eval/compare.test.ts`:
   - metric deltas
   - questions improved, regressed and newly invalid, by `firstRelevantRank`
   - a warning when `questionSetHash` or `k` differ
 
 ### Implementation for User Story 3
 
-- [ ] T039 [P] [US3] Implement pure functions in `packages/core/eval/metrics.ts`: `pageRanks`, `recallAtK`, `reciprocalRank`, `summarize`, `diffRuns` (pass T037, T038).
-- [ ] T040 [P] [US3] Write at least 30 questions in `packages/core/eval/retrieval-questions.json` (SC-004), using the schema `{id, query, expectedPages[], tags?}`:
+- [X] T039 [P] [US3] Implement pure functions in `packages/core/eval/metrics.ts`: `pageRanks`, `recallAtK`, `reciprocalRank`, `summarize`, `diffRuns` (pass T037, T038).
+- [X] T040 [P] [US3] Write at least 30 questions in `packages/core/eval/retrieval-questions.json` (SC-004), using the schema `{id, query, expectedPages[], tags?}`:
   - `id` is unique and kebab-case
   - `expectedPages` has at least one entry and holds canonical titles of stored DST pages (for example `Deerclops/DST`, not `Deerclops`)
   - cover crafting, mobs, bosses, seasons, characters, food and structures
   - include a validator test in `packages/core/tests/eval/questions.test.ts`
-- [ ] T041 [US3] Implement `packages/core/src/cli/eval-retrieval.ts`:
+- [X] T041 [US3] Implement `packages/core/src/cli/eval-retrieval.ts`:
   - flags `--label` (required), `--k` (default 5) and `--retriever`
   - marks questions with missing expected pages as `invalid`
   - writes `packages/core/eval/runs/<ISO-time>-<label>.json` with the fields from data-model.md: `label`, `createdAt`, `retriever`, `retrieverVersion`, `coreCommit`, `k`, `embeddingModel`, `dbSyncId`, `questionSetHash`, `metrics`, `questions[]`
   - prints the summary from contracts/cli.md; exit 0
-- [ ] T042 [US3] Implement `packages/core/src/cli/eval-compare.ts`, which prints the output of `diffRuns` as described in contracts/cli.md.
-- [ ] T043 [US3] Run `pnpm eval:retrieval --label baseline-fixture --retriever fixture` against the real synced DB and commit the run file to `packages/core/eval/runs/`.
+- [X] T042 [US3] Implement `packages/core/src/cli/eval-compare.ts`, which prints the output of `diffRuns` as described in contracts/cli.md.
+- [X] T043 [US3] Run `pnpm eval:retrieval --label baseline-fixture --retriever fixture` against the real synced DB and commit the run file to `packages/core/eval/runs/`.
 
 **Checkpoint**: The evaluation harness works end to end on the fixture retriever.
 

@@ -12,7 +12,7 @@ import { openReadable, type Db, type EmbeddingSpec } from './store/db.js';
 export interface WikiCoreOptions {
   game?: Game; // default "dst"
   dataDir?: string; // default: see data-model.md; env GC_DATA_DIR
-  retriever?: 'fixture' | 'maintainer'; // default from env GC_RETRIEVER, else "fixture"
+  retriever?: RetrieverName; // default from env GC_RETRIEVER, else "fixture"
   embedder?: Embedder; // default: Ollama (research R5); tests pass a fake
 }
 
@@ -24,13 +24,16 @@ export interface WikiCore {
 
 const RETRIEVERS = ['fixture', 'maintainer'] as const;
 
-function retrieverFromEnv(): WikiCoreOptions['retriever'] {
-  const value = process.env.GC_RETRIEVER;
-  if (!value) return undefined;
+export type RetrieverName = (typeof RETRIEVERS)[number];
+
+/** The option, else env GC_RETRIEVER, else "fixture". */
+export function resolveRetrieverName(option?: string): RetrieverName {
+  const value = option ?? process.env.GC_RETRIEVER;
+  if (!value) return 'fixture';
   if (!(RETRIEVERS as readonly string[]).includes(value)) {
-    throw new Error(`GC_RETRIEVER must be one of ${RETRIEVERS.join(', ')}, got "${value}".`);
+    throw new Error(`The retriever must be one of ${RETRIEVERS.join(', ')}, got "${value}".`);
   }
-  return value as WikiCoreOptions['retriever'];
+  return value as RetrieverName;
 }
 
 /** Opens `wiki.db` on first use, and reopens it when sync has replaced the file (research R6). */
@@ -68,7 +71,7 @@ class DbHandle {
 export function createWikiCore(options: WikiCoreOptions = {}): WikiCore {
   const game = options.game ?? 'dst';
   const dataDir = options.dataDir ?? resolveDataDir();
-  const name = options.retriever ?? retrieverFromEnv() ?? 'fixture';
+  const name = resolveRetrieverName(options.retriever);
   const embedder = options.embedder ?? new OllamaEmbedder();
 
   const handle = new DbHandle(dbPath(dataDir, game), {

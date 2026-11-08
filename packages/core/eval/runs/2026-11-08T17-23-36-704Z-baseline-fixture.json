@@ -1,0 +1,478 @@
+{
+  "label": "baseline-fixture",
+  "createdAt": "2026-11-08T17:23:36.704Z",
+  "retriever": "fixture",
+  "retrieverVersion": "fixture-1",
+  "coreCommit": "e1b81a6",
+  "k": 5,
+  "embeddingModel": "nomic-embed-text",
+  "dbSyncId": 1,
+  "questionSetHash": "b188f91760ec1b01",
+  "metrics": {
+    "recallAtK": 0.25,
+    "mrr": 0.12731481481481483,
+    "validCount": 36,
+    "invalidCount": 0
+  },
+  "questions": [
+    {
+      "id": "craft-boards",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Console/Don't Starve Together Commands",
+        "Den Decorating Set",
+        "Crafting/Shipwrecked",
+        "Don't Starve Mega Update",
+        "Composting Bin"
+      ]
+    },
+    {
+      "id": "craft-rope",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Celestial Portal",
+        "Don't Starve: Shipwrecked",
+        "Don't Starve Together/Version History/2015",
+        "Don't Starve Together/Version History/2022",
+        "Don't Starve Together/Version History/2016"
+      ]
+    },
+    {
+      "id": "craft-science-machine",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Alchemy Engine/DST",
+        "Cartographer's Desk",
+        "Boards/DST",
+        "Don't Starve Together/Version History/2022"
+      ]
+    },
+    {
+      "id": "craft-alchemy-engine",
+      "status": "ok",
+      "recallAtK": 1,
+      "reciprocalRank": 0.5,
+      "firstRelevantRank": 2,
+      "topPages": [
+        "Beefalo Grooming Station",
+        "Alchemy Engine/DST",
+        "Birdcage/DST",
+        "Brush/DST",
+        "Don't Starve/Version History"
+      ]
+    },
+    {
+      "id": "craft-backpack",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Don't Starve/Version History",
+        "Guides/Organizing your time in space"
+      ]
+    },
+    {
+      "id": "craft-log-suit",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Armor/DST",
+        "Bramble Husk/DST",
+        "Dreadstone Armor"
+      ]
+    },
+    {
+      "id": "craft-football-helmet",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": []
+    },
+    {
+      "id": "craft-spear",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Battle Rönd",
+        "Battle Spear/DST",
+        "Batilisk/DST",
+        "Beefalo/DST"
+      ]
+    },
+    {
+      "id": "tool-pickaxe",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": []
+    },
+    {
+      "id": "mob-spider",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Anenemy",
+        "Bed Roll/DST",
+        "Batilisk/DST",
+        "Bunny Puff/DST"
+      ]
+    },
+    {
+      "id": "mob-beefalo",
+      "status": "ok",
+      "recallAtK": 1,
+      "reciprocalRank": 0.5,
+      "firstRelevantRank": 2,
+      "topPages": [
+        "Beefalo Bell",
+        "Beefalo/DST"
+      ]
+    },
+    {
+      "id": "mob-pig",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Chess Pieces",
+        "Bunny Puff/DST",
+        "Bunnyman/DST"
+      ]
+    },
+    {
+      "id": "mob-hound",
+      "status": "ok",
+      "recallAtK": 1,
+      "reciprocalRank": 0.25,
+      "firstRelevantRank": 4,
+      "topPages": [
+        "Don't Starve/Version History",
+        "Guides/Hound Repelling",
+        "Guides/Don't Starve in Reign of Giants",
+        "Hound/DST",
+        "Hound Batilisk"
+      ]
+    },
+    {
+      "id": "mob-krampus",
+      "status": "ok",
+      "recallAtK": 1,
+      "reciprocalRank": 0.25,
+      "firstRelevantRank": 4,
+      "topPages": [
+        "Guides/Mob Killing Guide",
+        "Guides/Self-sustaining Settlement Guide",
+        "Klaus",
+        "Krampus/DST"
+      ]
+    },
+    {
+      "id": "mob-bunnyman",
+      "status": "ok",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "firstRelevantRank": 1,
+      "topPages": [
+        "Bunnyman/DST",
+        "Guides/Don't Starve in Reign of Giants"
+      ]
+    },
+    {
+      "id": "mob-tallbird",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Bacon and Eggs/DST",
+        "Breakfast Skillet",
+        "Catcoon/DST"
+      ]
+    },
+    {
+      "id": "boss-deerclops",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Don't Starve Together",
+        "Guides/How to Kill the Giants in DST",
+        "Mosquito/DST"
+      ]
+    },
+    {
+      "id": "boss-bearger",
+      "status": "ok",
+      "recallAtK": 1,
+      "reciprocalRank": 0.3333333333333333,
+      "firstRelevantRank": 3,
+      "topPages": [
+        "Autumn",
+        "Abigail/DST",
+        "Bearger/DST",
+        "Animated Shorts and Trailers/DST"
+      ]
+    },
+    {
+      "id": "boss-moose-goose",
+      "status": "ok",
+      "recallAtK": 1,
+      "reciprocalRank": 0.25,
+      "firstRelevantRank": 4,
+      "topPages": [
+        "Guides/Survive A Year In Reign Of Giants",
+        "Moose/Goose Egg/DST",
+        "Mosling/DST",
+        "Moose/Goose/DST",
+        "Set Piece/DST"
+      ]
+    },
+    {
+      "id": "boss-dragonfly",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Ashes/DST",
+        "Bat Bat/DST",
+        "Bone Bouillon",
+        "Blueprint/DST",
+        "Blue Gem/DST"
+      ]
+    },
+    {
+      "id": "boss-bee-queen",
+      "status": "ok",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "firstRelevantRank": 1,
+      "topPages": [
+        "Bee Queen",
+        "Bundling Wrap/DST",
+        "Don't Starve Together/Version History/2016",
+        "Deconstruction Staff/DST"
+      ]
+    },
+    {
+      "id": "boss-klaus",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Battle Calls",
+        "Celestial Champion",
+        "Deer Antler",
+        "Don't Starve Together/Version History/2023",
+        "Don't Starve Together/Version History/2017"
+      ]
+    },
+    {
+      "id": "boss-fuelweaver",
+      "status": "ok",
+      "recallAtK": 1,
+      "reciprocalRank": 0.5,
+      "firstRelevantRank": 2,
+      "topPages": [
+        "Ancient Key",
+        "Ancient Fuelweaver",
+        "Ancient Gateway",
+        "Atrium Ritual Items"
+      ]
+    },
+    {
+      "id": "season-winter",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Asparagus Fern",
+        "Berry Bush/DST",
+        "Carrot Plant",
+        "Don't Starve Together/Version History/2022",
+        "Don't Starve Together/Version History/2016"
+      ]
+    },
+    {
+      "id": "season-summer",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Cave Light",
+        "Great Tree Trunk",
+        "Guides/Summer Guide",
+        "Knobbly Tree",
+        "Ice Crystaleyezer"
+      ]
+    },
+    {
+      "id": "season-spring",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Console/Don't Starve Together Commands",
+        "Don't Starve: Reign of Giants",
+        "Guides/Don't Starve in Reign of Giants",
+        "Guides/The Best Biomes for Camp"
+      ]
+    },
+    {
+      "id": "character-wilson",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Beefalo Wool/DST",
+        "Characters/DST",
+        "Cyclum Puzzles",
+        "Guides/Hamlet Survival Guide",
+        "Guides/Don't Starve in Reign of Giants"
+      ]
+    },
+    {
+      "id": "character-willow",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Belongings",
+        "Animated Shorts and Trailers/DST",
+        "Character Refresh",
+        "Blue Hound"
+      ]
+    },
+    {
+      "id": "character-wolfgang",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Big Tentacle/DST",
+        "Character Refresh",
+        "Boomerang/DST",
+        "Don't Starve Together/Version History/2021",
+        "Coaching Whistle"
+      ]
+    },
+    {
+      "id": "character-wickerbottom",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Don't Starve/Version History",
+        "Guides/Surviving in a New Server",
+        "Maxwell/Don't Starve",
+        "Maxwell",
+        "Willow/Don't Starve Together"
+      ]
+    },
+    {
+      "id": "food-crock-pot",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Banana Pop/DST",
+        "Batilisk Wing/DST",
+        "Berries/DST",
+        "Charlie/Darkness",
+        "Cactus Flesh/DST"
+      ]
+    },
+    {
+      "id": "food-meatballs",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Bacon and Eggs/DST",
+        "Bunny Stew",
+        "Butter Muffin/DST",
+        "California Roll/DST"
+      ]
+    },
+    {
+      "id": "structure-ice-box",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Don't Starve Together/Version History/2015",
+        "Wickerbottom/Quotes/Don't Starve Together"
+      ]
+    },
+    {
+      "id": "structure-lightning-rod",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Don't Starve/Version History",
+        "Guides/Don't Starve in Reign of Giants",
+        "T.I.N.G.L.E. Node",
+        "WX-78/Don't Starve"
+      ]
+    },
+    {
+      "id": "mechanic-sanity",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Atrium",
+        "Battle Calls",
+        "Battle Paddle",
+        "Asparagazpacho",
+        "Barnacles"
+      ]
+    },
+    {
+      "id": "item-thermal-stone",
+      "status": "ok",
+      "recallAtK": 0,
+      "reciprocalRank": 0,
+      "firstRelevantRank": null,
+      "topPages": [
+        "Walani/Quotes/Reign of Giants",
+        "Wilson/Quotes/Reign of Giants",
+        "Winona/Quotes/Reign of Giants"
+      ]
+    }
+  ]
+}
