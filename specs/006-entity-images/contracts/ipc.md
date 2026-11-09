@@ -31,7 +31,7 @@ failure is logged; the card is still returned).
 | generic | `title` (not when `notFound`) |
 
 Steps, tactics and generic points: every `[[Name]]` the model marked (FR-016), in order, once
-per line. Brackets are removed before display; up to 3 resolved pictures (160 px) trail each line; with more, all of them sit at 120 px in a gallery below it.
+per line. Brackets are removed before display; up to 3 resolved pictures (120 px) trail each line; with more, all of them sit at 90 px in a gallery below it.
 
 ## Rendering
 

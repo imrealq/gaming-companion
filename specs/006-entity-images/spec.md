@@ -122,7 +122,7 @@ The maintainer runs sync again. Pictures for changed pages are updated, pictures
 - **FR-010**: Cards for any other game MUST show no pictures.
 - **FR-011**: A DST card MUST show a picture for each of these names that resolves through FR-009: the title (craft item, mob name, generic title), the station, each direct ingredient, each raw material, each raw material source, each mob drop.
 - **FR-012**: Matching MUST be exact on title or alias, ignoring case and `_` versus space only. No fuzzy, partial or search-based matching.
-- **FR-013**: The title picture MUST be shown at 224 px on the right of the title. Each list entry MUST have a fixed 160 px picture slot before its text, empty when the entry has no picture, so text lines up. Pictures of other names on a line (source, station) MUST be shown at 160 px at the end of the line. No picture MUST be placed inside text. Each picture's alternative text MUST be the name it stands for.
+- **FR-013**: The title picture MUST be shown at 168 px on the right of the title. Each list entry MUST have a fixed 120 px picture slot before its text, empty when the entry has no picture, so text lines up. Pictures of other names on a line (source, station) MUST be shown at 120 px at the end of the line. No picture MUST be placed inside text. Each picture's alternative text MUST be the name it stands for.
 - **FR-014**: A missing or unreadable picture MUST leave its name as plain text.
 - **FR-015**: The model MUST NOT choose or write pictures or picture URLs; the app derives them from names on the card.
 
@@ -130,7 +130,7 @@ The maintainer runs sync again. Pictures for changed pages are updated, pictures
 
 - **FR-016**: The answer prompt MUST ask the model to wrap every wiki item, mob, structure, character and place name in steps, tactics and generic points in double square brackets, as the page title without `/DST` (`Hái 3 [[Cut Grass]] từ [[Grass Tuft]]`), and nowhere else.
 - **FR-017**: The overlay MUST show prose lines without the brackets.
-- **FR-018**: Each marked name that resolves through FR-009 MUST get a 160 px picture at the end of its line, in order of appearance, each name once per line. A line with more than 3 such pictures MUST show all of them at 120 px in a wrapping gallery below its text.
+- **FR-018**: Each marked name that resolves through FR-009 MUST get a 120 px picture at the end of its line, in order of appearance, each name once per line. A line with more than 3 such pictures MUST show all of them at 90 px in a wrapping gallery below its text.
 - **FR-019**: The prompt change MUST come with before and after answer evaluation results (Constitution IV).
 
 ### Key Entities
