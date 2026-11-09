@@ -38,4 +38,4 @@ No open questions remained in Technical Context; these are the design decisions.
 
 ## R7. Time display
 
-- **Decision**: Relative short text in the card's language: "5 phút trước" / "5 min ago", switching to a date after 24 h. Uses `Intl.RelativeTimeFormat`, no dependency.
+- **Decision**: Relative short text, always in English with no label: "5 min. ago", "3 hr. ago", switching to a date after 24 h. Uses `Intl.RelativeTimeFormat('en')`, no dependency. (Changed after testing: the card language no longer picks the time language.)

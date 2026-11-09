@@ -1,10 +1,11 @@
 // Main-process logic behind the IPC channels. No Electron imports, so tests can drive it.
 import { WikiCoreError, type WikiCore } from '@gaming-companion/core';
-import { createAskService, type AskService } from '../answer/ask-service.js';
+import { cardPictures, createAskService, type AskService } from '../answer/ask-service.js';
 import type { Logger } from '../log.js';
 import { GAMES } from '../shared/games.js';
 import type { ModelProvider } from '../model/provider.js';
-import type { AppState, AskResult, KeyState } from '../shared/ipc-types.js';
+import type { AppState, AskResult, HistoryItem, HistoryOpenResult, KeyState } from '../shared/ipc-types.js';
+import type { History } from './history.js';
 import type { Settings } from './settings.js';
 
 export const SYNC_COMMAND = 'pnpm sync';
@@ -13,6 +14,8 @@ const KEY_CHECK_TIMEOUT_MS = 15_000;
 export interface ControllerDeps {
   settings: Settings;
   core: Pick<WikiCore, 'retriever' | 'pages' | 'pictures'>;
+  /** Spec 007: answered questions, kept across restarts. */
+  history: History;
   prompt: { text: string };
   logger: Logger;
   /** Builds the provider for a key. The GC_SCRIPTED_MODEL dev switch ignores the key. */
@@ -25,7 +28,7 @@ export interface ControllerDeps {
 }
 
 export function createController(deps: ControllerDeps) {
-  const { settings, core, prompt, logger } = deps;
+  const { settings, core, history, prompt, logger } = deps;
   let keyState: KeyState = deps.scripted || settings.apiKey() ? 'valid' : 'missing';
   let service: AskService | undefined;
 
@@ -82,11 +85,27 @@ export function createController(deps: ControllerDeps) {
 
     acceptDisclosure: (game: string) => settings.acceptDisclosure(game),
 
-    ask(requestId: string, question: string): Promise<AskResult> {
+    async ask(requestId: string, question: string): Promise<AskResult> {
       if (!service) {
-        return Promise.resolve({ status: 'error', requestId, kind: 'auth', message: 'Set up an Ollama Cloud API key first.', retryable: false });
+        return { status: 'error', requestId, kind: 'auth', message: 'Set up an Ollama Cloud API key first.', retryable: false };
       }
-      return service.ask(requestId, question);
+      const result = await service.ask(requestId, question);
+      // Spec 007 FR-007: only answers are recorded; errors and stale requests are not.
+      if (result.status === 'ok') {
+        history.record(settings.game().id, { question, card: result.card, followUps: result.followUps, answeredAt: new Date().toISOString() });
+      }
+      return result;
+    },
+
+    listHistory: (): HistoryItem[] => history.list(settings.game().id),
+
+    clearHistory: (): void => history.clear(settings.game().id),
+
+    /** Spec 007 FR-005: the saved card with pictures from the current wiki data, and no model call. */
+    async openHistory(question: string): Promise<HistoryOpenResult> {
+      const entry = history.get(settings.game().id, question);
+      if (!entry) return { status: 'missing' };
+      return { status: 'ok', ...entry, pictures: await cardPictures(core, entry.card, logger) };
     },
 
     cancel: (requestId: string) => service?.cancel(requestId),

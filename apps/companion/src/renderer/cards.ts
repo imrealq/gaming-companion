@@ -5,9 +5,9 @@ import type { CardPicture } from '../shared/ipc-types.js';
 
 const LABELS = {
   vi: { unknown: 'chưa rõ', station: 'Trạm chế tạo', ingredients: 'Nguyên liệu', raw: 'Nguyên liệu thô', steps: 'Các bước',
-    health: 'Máu', damage: 'Sát thương', tactics: 'Chiến thuật', drops: 'Rơi ra', dismiss: 'Đóng', pin: 'Ghim' },
+    health: 'Máu', damage: 'Sát thương', tactics: 'Chiến thuật', drops: 'Rơi ra', dismiss: 'Đóng', pin: 'Ghim', askAgain: 'Hỏi lại' },
   en: { unknown: 'unknown', station: 'Station', ingredients: 'Ingredients', raw: 'Raw materials', steps: 'Steps',
-    health: 'Health', damage: 'Damage', tactics: 'Tactics', drops: 'Drops', dismiss: 'Dismiss', pin: 'Pin' },
+    health: 'Health', damage: 'Damage', tactics: 'Tactics', drops: 'Drops', dismiss: 'Dismiss', pin: 'Pin', askAgain: 'Ask again' },
 };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -97,18 +97,73 @@ function field(label: string, value: string, trail: Node[] = []): HTMLElement {
   return node;
 }
 
-/** Follow-up buttons carry `data-follow-up`; the overlay submits their text (US5). */
-export function renderCard(card: ActionCard, lang: Lang, followUps: string[] = [], pictures: Pictures = {}): HTMLElement {
+/** Retro pixel icons: each `#` is one square pixel, drawn with crisp edges. */
+const ICONS = {
+  back: ['...#...', '..##...', '.######', '#######', '.######', '..##...', '...#...'],
+  askAgain: ['..###.#', '.#...##', '#...###', '#......', '#.....#', '.#...#.', '..###..'],
+  pin: ['.#####.', '..###..', '..###..', '.#####.', '#######', '...#...', '...#...'],
+  dismiss: ['#.....#', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '#.....#'],
+  clear: ['..###..', '#######', '.#####.', '.#.#.#.', '.#.#.#.', '.#.#.#.', '.#####.'],
+} as const;
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+function pixelIcon(rows: readonly string[]): SVGSVGElement {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${rows[0]!.length} ${rows.length}`);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  rows.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== '#') return;
+    const px = document.createElementNS(SVG, 'rect');
+    px.setAttribute('x', String(x));
+    px.setAttribute('y', String(y));
+    px.setAttribute('width', '1');
+    px.setAttribute('height', '1');
+    svg.append(px);
+  }));
+  return svg;
+}
+
+/** An icon button; its text shows only as a tooltip on hover or keyboard focus. */
+export function iconButton(action: string, icon: keyof typeof ICONS, label: string): HTMLButtonElement {
+  const b = el('button', `card__icon card__${action}`);
+  b.dataset.action = action;
+  b.dataset.tip = label;
+  b.setAttribute('aria-label', label);
+  b.append(pixelIcon(ICONS[icon]));
+  return b;
+}
+
+const MINUTE = 60_000;
+
+/** Spec 007 research R7: always English, whatever the card language: "5 min. ago", a date after 24 h. */
+export function answeredAgo(iso: string, now = Date.now()): string {
+  const minutes = Math.max(1, Math.round((now - Date.parse(iso)) / MINUTE));
+  const rtf = new Intl.RelativeTimeFormat('en', { style: 'short' });
+  if (minutes < 60) return rtf.format(-minutes, 'minute');
+  if (minutes < 24 * 60) return rtf.format(-Math.round(minutes / 60), 'hour');
+  return new Date(iso).toLocaleDateString('en');
+}
+
+/** Follow-up buttons carry `data-follow-up`; the overlay submits their text (US5). A card opened
+ *  from history (spec 007) gets `answeredAt`: its answer time and an "Ask again" button. */
+export function renderCard(card: ActionCard, lang: Lang, followUps: string[] = [], pictures: Pictures = {}, answeredAt?: string): HTMLElement {
   const t = LABELS[lang];
   const root = el('article', `card card--${card.type}`);
   if (card.type === 'generic' && card.notFound) root.classList.add('card--not-found');
-
-  const actions = el('div', 'card__actions');
-  const pin = el('button', 'card__pin', t.pin);
-  pin.dataset.action = 'pin';
-  const dismiss = el('button', 'card__dismiss', t.dismiss);
-  dismiss.dataset.action = 'dismiss';
-  actions.append(pin, dismiss);
+  // The bar sits on top, so a long card needs no scrolling to reach it. Back and the answer time are
+  // only on a card opened from history (spec 007 FR-012), on the left; the other actions on the right.
+  const left = el('div', 'card__bar-left');
+  const right = el('div', 'card__bar-right');
+  if (answeredAt) {
+    left.append(iconButton('back', 'back', 'Back'), el('span', 'card__answered', answeredAgo(answeredAt)));
+    right.append(iconButton('ask-again', 'askAgain', t.askAgain));
+  }
+  right.append(iconButton('pin', 'pin', t.pin), iconButton('dismiss', 'dismiss', t.dismiss));
+  const bar = el('div', 'card__bar');
+  bar.append(left, right);
+  root.append(bar);
 
   switch (card.type) {
     case 'craft':
@@ -143,6 +198,5 @@ export function renderCard(card: ActionCard, lang: Lang, followUps: string[] = [
     }
     root.append(box);
   }
-  root.append(actions);
   return root;
 }

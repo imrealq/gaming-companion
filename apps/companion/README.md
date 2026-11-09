@@ -28,6 +28,10 @@ the terminal gets its prompt back at once; stop it with `pkill -f GamingCompanio
 
 The default hotkey is `CommandOrControl+Shift+Space` (Ctrl+Shift+Space on Linux). Esc or the
 hotkey hides the overlay. **Pin** keeps a card on screen while the game takes every click outside it.
+With an empty box, the overlay lists your last 10 questions (Arrow Down, then Enter, or a click);
+a saved answer opens without a model call, and **Ask again** fetches a fresh one. **Clear history**
+at the bottom of the list empties it. History lives in
+`history.json` next to `settings.json`.
 
 ### Without a key: the scripted model
 

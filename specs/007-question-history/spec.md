@@ -6,13 +6,15 @@
 
 **Status**: Draft
 
-**Input**: User description: "Viết spec lưu trữ và hiển thị lịch sử 5-10 câu hỏi gần nhất. Click vào câu hỏi hiển thị lại tránh tốn API? (chưa chắc)" Clarified: a click shows the saved card with an "Ask again" button (option A); history is kept on disk across restarts (option A).
+**Input**: User description: "Viết spec lưu trữ và hiển thị lịch sử 5-10 câu hỏi gần nhất. Click vào câu hỏi hiển thị lại tránh tốn API? (chưa chắc)" Clarified: a click shows the saved card with an "Ask again" button (option A); history is kept on disk across restarts (option A). Follow-up from testing: "bỏ chữ answer hoặc trả lời; chỉ hiển thị thời gian mặc định bằng tiếng anh với tất cả chữ bất kể tiếng anh và việt; thêm clear history ở cuối trái".
 
 **Depends on**: [002-companion-overlay](../002-companion-overlay/spec.md) (question box and answer cards) and [006-entity-images](../006-entity-images/spec.md) (pictures on cards), both merged.
 
 ## Overview
 
 The overlay keeps the player's last 10 answered questions for the current game. When the question box is open and empty, the player sees them as a list and can click one to see its answer again. Today the overlay only keeps the single last card, and only until a new question is asked.
+
+Follow-up from testing (2026-11-10): "tắt đi mở lại hiển thị lịch sử và empty card để người dùng chọn lại câu hỏi gần nhất". Opening the overlay always starts on an empty box with this list. This replaces the 002 behaviour where reopening after Esc or the hotkey showed the last card again; that card is now the top entry of the list, one key press away.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -44,7 +46,7 @@ The player clicks "chế tạo spear" in the list and sees its answer card again
 **Acceptance Scenarios**:
 
 1. **Given** a question in the list, **When** the player clicks it, **Then** its saved card appears at once and no model call is made.
-2. **Given** a saved card is shown, **When** the player looks at it, **Then** it has an "Ask again" button and shows when it was answered.
+2. **Given** a saved card is shown, **When** the player looks at it, **Then** it has an "Ask again" button and shows only how long ago it was answered, in English ("5 min. ago") whatever the card language.
 3. **Given** a saved card is shown, **When** the player clicks "Ask again", **Then** the question is sent like a new question and its entry is replaced with the new answer.
 4. **Given** a past card is shown, **When** the player pins it or clicks a follow-up, **Then** it behaves like any other card.
 
@@ -81,6 +83,10 @@ A player with several games sees only the current game's questions.
 - **FR-002**: The app MUST keep at most 10 entries per game and drop the oldest when an 11th is added.
 - **FR-003**: The app MUST keep history on disk, so it is still there after the app restarts.
 - **FR-004**: The overlay MUST list the current game's entries, newest first, under the question box only while the box is empty, no request is running and no card is on screen.
+- **FR-010**: Every time the overlay opens (after Esc, the hotkey or Dismiss), it MUST show an empty question box and the list, with no card.
+- **FR-011**: The list MUST end with a "Clear history" button at its bottom left that empties the current game's history, on disk too.
+- **FR-012**: A card opened from history MUST have a Back button at its top left that returns to the empty box and the list, with no model call.
+- **FR-013**: Every card MUST put its actions in a bar at the top, as retro pixel icons whose name shows only as a tooltip on hover or keyboard focus: Back and the answer time on the left, Ask again, Pin and Dismiss on the right. (Follow-up from testing: "đưa cả hỏi lại, pin, dismiss lên đầu; dùng icon, hover mới hiển thị text; back ở left, icon khác ở right; icon gaming/retro".)
 - **FR-005**: Clicking an entry MUST show its saved card without a model call, with the time it was answered and an "Ask again" button that sends the question as new and replaces the entry.
 - **FR-006**: A repeated question MUST replace its older entry instead of adding a second one.
 - **FR-007**: Questions that end in an error, timeout or cancel MUST NOT be recorded.
@@ -105,7 +111,7 @@ A player with several games sees only the current game's questions.
 
 - 10 entries: the top of the 5–10 the player asked for, still short enough to fit under the box without scrolling.
 - A saved card shows the answer as it was; it does not change when the wiki is re-synced. Pictures are looked up again from the current wiki data instead of being saved, so the store stays small.
-- No "clear history" or "delete entry" action in this version; the list rolls over on its own.
+- No "delete entry" action in this version; the list rolls over on its own or is emptied with Clear history (FR-011).
 - Opening an entry does not move it to the top; only a new answer (including "Ask again") does. If "Ask again" fails, the old entry stays as it was.
 - No search or filter over history; 10 entries do not need it.
 - The model sees no history; each question is still answered on its own (no chat memory).
