@@ -1,0 +1,55 @@
+name: Companion release
+
+# Builds the companion AppImage from main and keeps exactly one copy on GitHub:
+# the release companion-latest, whose asset is overwritten on every build.
+# Local builds keep their versioned file names; only the uploaded copy is renamed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/companion/**
+      - packages/**
+      - pnpm-lock.yaml
+      - .github/workflows/companion-release.yml
+
+concurrency:
+  group: companion-release
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: companion-latest
+      ASSET: GamingCompanion.AppImage
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm companion:dist --publish never
+
+      - name: Upload to companion-latest
+        run: |
+          version=$(node -p "require('./apps/companion/package.json').version")
+          cp "apps/companion/release/GamingCompanion-$version.AppImage" "$ASSET"
+          notes="Companion $version, built from $GITHUB_SHA."
+
+          # Point the tag at this commit, so the release source matches the asset.
+          git tag -f "$TAG"
+          git push -f origin "refs/tags/$TAG"
+
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "Companion latest ($version)" --notes "$notes"
+          else
+            gh release create "$TAG" --title "Companion latest ($version)" --notes "$notes" --latest
+          fi
+          gh release upload "$TAG" "$ASSET" --clobber
