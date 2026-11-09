@@ -1,0 +1,207 @@
+{
+  "runId": "2026-11-09T15-00-13.836Z-gemma4-31b",
+  "startedAt": "2026-11-09T15:00:13.836Z",
+  "answerModel": "gemma4:31b",
+  "judgeModel": "gpt-oss:120b",
+  "promptVersion": "v1",
+  "retrievalVersion": "fixture-1",
+  "results": [
+    {
+      "questionId": "craft-spear-vi",
+      "outcome": "card",
+      "cardType": "craft",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": false,
+      "groundedReason": "The ingredient list and crafting steps match the context, but the rawMaterials section adds source descriptions (e.g., \"Thu thập từ cây\", \"Thu thập từ cỏ\", \"Đào từ mỏ đá hoặc nhặt trên mặt đất\") that are not present in the provided context, making those parts unsupported.",
+      "notFoundCorrect": null,
+      "durationMs": 5576
+    },
+    {
+      "questionId": "craft-log-suit-en",
+      "outcome": "card",
+      "cardType": "craft",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": false,
+      "groundedReason": "The output correctly lists the Log Suit recipe (8 Logs, 2 Rope) and the required crafting station, matching the context. However, it adds 'source' information for Logs and Cut Grass (e.g., \"source\":\"Trees\", \"source\":\"Grass tufts\") which is not mentioned in the provided context, making those claims unsupported. Therefore the output is not fully grounded.",
+      "notFoundCorrect": null,
+      "durationMs": 2973
+    },
+    {
+      "questionId": "craft-campfire-vi",
+      "outcome": "card",
+      "cardType": "craft",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": false,
+      "groundedReason": "The ingredient quantities match the context, but the output adds unsupported details such as how to obtain logs and grass, and specific crafting UI steps, which are not mentioned in the provided context.",
+      "notFoundCorrect": null,
+      "durationMs": 3159
+    },
+    {
+      "questionId": "craft-science-machine-vi",
+      "outcome": "card",
+      "cardType": "craft",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": false,
+      "groundedReason": "The ingredient list matches the context, but the 'rawMaterials' sources and the detailed crafting steps are not mentioned anywhere in the provided context, making those parts unsupported.",
+      "notFoundCorrect": null,
+      "durationMs": 3398
+    },
+    {
+      "questionId": "craft-boards-en",
+      "outcome": "card",
+      "cardType": "craft",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": true,
+      "groundedReason": "The output correctly states that Boards require 4 Logs, need a Science Machine to prototype, and describes gathering logs and crafting, all of which are directly mentioned in the context.",
+      "notFoundCorrect": null,
+      "durationMs": 2576
+    },
+    {
+      "questionId": "mob-deerclops-vi",
+      "outcome": "card",
+      "cardType": "mob",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": true,
+      "groundedReason": "All fields (health, damage, attack cone, freezing after consecutive hits, structure priority, use of Ice Staff/Sleep Dart requiring four uses, and drops) are directly stated in the context, and no extraneous claims are added.",
+      "notFoundCorrect": null,
+      "durationMs": 3206
+    },
+    {
+      "questionId": "mob-spider-en",
+      "outcome": "card_after_retry",
+      "cardType": "mob",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": true,
+      "groundedReason": "All key fields match the context: health 100 and damage 20 are listed for Spider; drop percentages align with the provided drop table; each tactic (melee stun‑lock, kiting, using meat‑baited traps) is explicitly described in the Spider/DST hunting behavior section. No unsupported statements are present.",
+      "notFoundCorrect": null,
+      "durationMs": 4640
+    },
+    {
+      "questionId": "mob-beefalo-vi",
+      "outcome": "card_after_retry",
+      "cardType": "mob",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": false,
+      "groundedReason": "Most fields (health, damage, drops, shaving, Naughtiness) match the context, but the tactic about \"kite to avoid strong thrust attacks\" is not mentioned or inferable from the provided text, making the output not fully grounded.",
+      "notFoundCorrect": null,
+      "durationMs": 5052
+    },
+    {
+      "questionId": "mob-hound-en",
+      "outcome": "card",
+      "cardType": "mob",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": false,
+      "groundedReason": "Health, damage, and drop information match the context, but the tactic 'Kite them to avoid damage' is not mentioned or directly inferable from the provided text, making the output not fully grounded.",
+      "notFoundCorrect": null,
+      "durationMs": 4144
+    },
+    {
+      "questionId": "generic-winter-vi",
+      "outcome": "card_after_retry",
+      "cardType": "generic",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": false,
+      "groundedReason": "The output states that the wiki does not give a detailed guide on surviving winter, but the retrieved context only lists items, skins, and unrelated trivia, and contains no statement about the existence or absence of such a guide. Therefore the claim is unsupported by the context.",
+      "notFoundCorrect": null,
+      "durationMs": 5964
+    },
+    {
+      "questionId": "generic-sanity-en",
+      "outcome": "card",
+      "cardType": "generic",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": true,
+      "groundedReason": "All listed methods (eating Taffy, Jerky, Cooked Green Caps, Ice Cream, Crock Pot dishes; sleeping in a Tent or Siesta Lean‑to; prototyping items, shaving beard, staying near friendly Pigs) are explicitly mentioned as sanity‑restoring actions in the provided context.",
+      "notFoundCorrect": null,
+      "durationMs": 5106
+    },
+    {
+      "questionId": "generic-pig-king-vi",
+      "outcome": "card",
+      "cardType": "generic",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": true,
+      "groundedReason": "All listed points correspond directly to information in the context: item exchanges for Gold Nuggets, triggering a wrestling match with a Golden Belt for Lucky Gold Nuggets, and additional rewards during Hallowed Nights.",
+      "notFoundCorrect": null,
+      "durationMs": 4608
+    },
+    {
+      "questionId": "none-warp-drive-en",
+      "outcome": "card_after_retry",
+      "cardType": "generic",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": null,
+      "groundedReason": null,
+      "notFoundCorrect": true,
+      "durationMs": 7792
+    },
+    {
+      "questionId": "none-master-sword-en",
+      "outcome": "card_after_retry",
+      "cardType": "generic",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": null,
+      "groundedReason": null,
+      "notFoundCorrect": true,
+      "durationMs": 2651
+    },
+    {
+      "questionId": "none-creeper-vi",
+      "outcome": "card",
+      "cardType": "generic",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": null,
+      "groundedReason": null,
+      "notFoundCorrect": true,
+      "durationMs": 4024
+    },
+    {
+      "questionId": "none-fly-vi",
+      "outcome": "card_after_retry",
+      "cardType": "generic",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": null,
+      "groundedReason": null,
+      "notFoundCorrect": true,
+      "durationMs": 4114
+    },
+    {
+      "questionId": "none-diamond-pickaxe-en",
+      "outcome": "card_after_retry",
+      "cardType": "generic",
+      "typeMatches": true,
+      "validWithoutFallback": true,
+      "grounded": null,
+      "groundedReason": null,
+      "notFoundCorrect": true,
+      "durationMs": 4113
+    }
+  ],
+  "totals": {
+    "validCardRate": 1,
+    "groundedRate": 0.4166666666666667,
+    "notFoundCorrect": 1,
+    "typeMatchRate": 1,
+    "durationMs": {
+      "p50": 4114,
+      "p95": 7792
+    }
+  }
+}

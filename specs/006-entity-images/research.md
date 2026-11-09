@@ -120,3 +120,33 @@ Checked against `https://dontstarve.wiki.gg/api.php` on 2026-11-09 and against t
 - **Rationale**: FR-011/FR-012. `findTitle` already implements exact title/alias matching for
   `get_page`, so cards and page reads agree.
 - **Alternatives considered**: FTS prefix suggestions: fuzzy, rejected by FR-012.
+
+## R9. Prose marks (prompt v2) and the answer evaluation
+
+- **Decision**: The model marks names in steps, tactics and generic points as `[[Name]]` (spec
+  FR-016); the app strips the marks and looks the names up exactly. The eval judge sees the card with
+  marks stripped, so v1 and v2 are judged on the same text.
+- **Judge fix**: openevals' structured output failed with `gpt-oss:120b` on Ollama Cloud: the JSON
+  schema in `format` is ignored (Markdown reply, JSON parse error) and the scoring tool is not called
+  (`undefined` response). `eval/judge.ts` now asks for a JSON reply in plain text with the same
+  openevals groundedness prompt and parses it leniently, with one retry. No reply failed to parse in
+  the runs below.
+- **Runs (2026-11-09, answer `gemma4:31b`, judge `gpt-oss:120b`, 17 questions)**:
+  `eval/runs/2026-11-09T15-00-13.836Z-gemma4-31b.json` (v1) and
+  `eval/runs/2026-11-09T15-01-56.620Z-gemma4-31b.json` (v2).
+
+  | Metric | v1 | v2 |
+  |--------|----|----|
+  | valid cards without fallback | 100% | 100% |
+  | grounded (of 12 answerable) | 41.7% (5) | 33.3% (4) |
+  | not found correct (of 5) | 100% | 100% |
+  | type match | 100% | 100% |
+
+  The grounded difference is one question net (Boards and Deerclops true → false, Hound false →
+  true); the judge's reasons for those flips (log sources, kiting tactics not in context) do not
+  involve the marks, so it is read as run-to-run noise on 12 questions. Grounded is far below 002
+  SC-005 (≥ 90%) for both prompts: the judge mostly rejects raw material sources and tactics that are
+  not in the passages read. That is a pre-existing answer-quality issue, tracked outside this feature.
+- **Marks check**: four v2 answers (Spear, Deerclops, winter, Log Suit) had marks on 9 of 11 prose
+  lines; the 2 unmarked lines named no game thing. Every game name in the prose was marked.
+

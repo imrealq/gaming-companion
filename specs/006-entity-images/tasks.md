@@ -163,7 +163,7 @@ description: "Task list for Wiki Pictures on Answer Cards"
 - [X] T049 In `apps/companion/src/renderer/cards.ts`, render steps, tactics and points with `stripMarks` and up to 3 trailing pictures from `proseNames` (FR-017, FR-018)
 - [X] T050 Add `apps/companion/prompts/system.v2.txt` (`# version: v2`): v1 plus the FR-016 rule with one example; point `apps/companion/src/main/index.ts` and `apps/companion/eval/cli.ts` at v2; keep v1 for the baseline run
 - [X] T051 Check that eval and follow-ups read card text without marks where it matters: strip marks in `apps/companion/eval/harness.ts` before judging if the judge sees prose, and in `apps/companion/src/answer/follow-ups.ts` if it copies prose. Done: the judge now gets the card without marks; follow-ups read only name fields, so no change; `eval run` takes `--prompt` so v1 can be run from this branch
-- [ ] T052 Run the answer evaluation with v1 and v2 (`eval run`, then `eval compare`), commit both runs in `apps/companion/eval/runs/`, and record the result in research.md (FR-019; needs `OLLAMA_API_KEY`, maintainer)
+- [X] T052 Run the answer evaluation with v1 and v2 (`eval run`, then `eval compare`), commit both runs in `apps/companion/eval/runs/`, and record the result in research.md (FR-019; needs `OLLAMA_API_KEY`, maintainer)
 
 ## Dependencies & Execution Order
 
