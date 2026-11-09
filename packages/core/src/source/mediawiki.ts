@@ -1,4 +1,5 @@
 import { SOURCE_BASE_URL } from '../store/db.js';
+import type { FileInfo, PictureSource } from './picture-source.js';
 import { pageUrl } from './url.js';
 import { WikiSourceError, type FetchedPage, type ListedPage, type WikiSource } from './wiki-source.js';
 
@@ -22,15 +23,31 @@ interface ApiPage {
   revisions?: { revid: number; timestamp: string; slots: { main: { content: string } } }[];
 }
 
+interface ApiImageInfo {
+  url: string;
+  thumburl?: string;
+  descriptionurl: string;
+  width: number;
+  height: number;
+  thumbwidth?: number;
+  thumbheight?: number;
+  mime: string;
+  sha1: string;
+  timestamp: string;
+}
+
 interface ApiResponse {
   continue?: Record<string, string>;
   error?: { code: string; info: string };
-  query?: { pages?: ApiPage[] };
+  query?: {
+    normalized?: { from: string; to: string }[];
+    pages?: (ApiPage & { imageinfo?: ApiImageInfo[] })[];
+  };
 }
 
 /** Client for the wiki.gg MediaWiki API (research R1, R2): at most 4 requests in flight, retries
  *  429/5xx/network errors with exponential backoff (1 s base, 30 s cap, 8 attempts). */
-export class MediaWikiSource implements WikiSource {
+export class MediaWikiSource implements WikiSource, PictureSource {
   private readonly apiUrl: string;
   private readonly fetchFn: typeof fetch;
   private readonly sleep: (ms: number) => Promise<void>;
@@ -93,32 +110,67 @@ export class MediaWikiSource implements WikiSource {
     }));
   }
 
-  private async request(params: Record<string, string>): Promise<ApiResponse> {
+  /** Spec 006 research R3. The file title is the key, so `normalized` needs no mapping back. */
+  async fetchFileInfo(fileNames: string[]): Promise<FileInfo[]> {
+    if (fileNames.length > BATCH_SIZE) throw new Error(`At most ${BATCH_SIZE} files per request, got ${fileNames.length}`);
+    if (fileNames.length === 0) return [];
+    const response = await this.request({
+      prop: 'imageinfo', iiprop: 'url|size|mime|sha1|timestamp', iiurlwidth: '128',
+      titles: fileNames.map(n => `File:${n}`).join('|'),
+    });
+    return (response.query?.pages ?? []).flatMap((page) => {
+      const info = page.imageinfo?.[0];
+      if (page.missing || !info) return [];
+      return [{
+        fileName: page.title.replace(/^File:/, ''),
+        url: info.url,
+        thumbUrl: info.thumburl ?? info.url,
+        descriptionUrl: info.descriptionurl,
+        width: info.width,
+        height: info.height,
+        thumbWidth: info.thumbwidth ?? info.width,
+        thumbHeight: info.thumbheight ?? info.height,
+        mime: info.mime,
+        sha1: info.sha1,
+        uploadedAt: info.timestamp,
+      }];
+    });
+  }
+
+  async fetchThumbnail(url: string): Promise<Uint8Array> {
+    return this.limited(() => this.withRetry(new URL(url), async response => new Uint8Array(await response.arrayBuffer())));
+  }
+
+  private request(params: Record<string, string>): Promise<ApiResponse> {
     const url = new URL(this.apiUrl);
     for (const [key, value] of Object.entries({ action: 'query', format: 'json', formatversion: '2', ...params })) {
       url.searchParams.set(key, value);
     }
+    return this.limited(() => this.withRetry(url, async (response) => {
+      const body = await response.json() as ApiResponse;
+      if (body.error) throw new WikiSourceError(`API error ${body.error.code}: ${body.error.info}`);
+      return body;
+    }));
+  }
+
+  private async limited<T>(run: () => Promise<T>): Promise<T> {
     await this.acquire();
     try {
-      return await this.withRetry(url);
+      return await run();
     }
     finally {
       this.release();
     }
   }
 
-  private async withRetry(url: URL): Promise<ApiResponse> {
+  private async withRetry<T>(url: URL, read: (response: Response) => Promise<T>): Promise<T> {
     const attempts = 8;
     let lastError = '';
     for (let attempt = 1; attempt <= attempts; attempt++) {
       let retryAfterMs: number | undefined;
       try {
         const response = await this.fetchFn(url, { headers: { 'User-Agent': USER_AGENT } });
-        if (response.ok) {
-          const body = await response.json() as ApiResponse;
-          if (body.error) throw new WikiSourceError(`API error ${body.error.code}: ${body.error.info}`);
-          return body;
-        }
+        if (response.ok) return await read(response);
         if (response.status !== 429 && response.status < 500) throw new WikiSourceError(`HTTP ${response.status}`);
         lastError = `HTTP ${response.status}`;
         const retryAfter = Number(response.headers.get('retry-after'));

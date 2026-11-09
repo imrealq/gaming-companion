@@ -5,7 +5,9 @@ import { incompatibleData, noData, WikiCoreError } from '../errors.js';
 
 export type Db = Database.Database;
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+/** Versions readers accept; v1 has no picture tables (spec 006 research R5). */
+const READABLE_VERSIONS = ['1', '2'];
 export const SOURCE_BASE_URL = 'https://dontstarve.wiki.gg';
 export const LICENSE = 'CC BY-SA 4.0';
 
@@ -22,7 +24,33 @@ export function openDb(path: string, options: { readonly?: boolean } = {}): Db {
   return db;
 }
 
-/** Creates schema v1 (data-model.md). */
+const PICTURE_TABLES = `
+  CREATE TABLE IF NOT EXISTS picture_files (
+    file_name TEXT PRIMARY KEY,
+    url TEXT NOT NULL,
+    thumb_url TEXT NOT NULL,
+    description_url TEXT NOT NULL,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL,
+    thumb_width INTEGER NOT NULL,
+    thumb_height INTEGER NOT NULL,
+    mime TEXT NOT NULL,
+    sha1 TEXT NOT NULL,
+    uploaded_at TEXT NOT NULL,
+    data BLOB,
+    data_mime TEXT,
+    fetched_sha1 TEXT
+  );
+  CREATE TABLE IF NOT EXISTS page_pictures (
+    page_id INTEGER PRIMARY KEY REFERENCES pages(page_id) ON DELETE CASCADE,
+    revision_id INTEGER NOT NULL,
+    field TEXT NOT NULL CHECK (field IN ('icon', 'image dst', 'image')),
+    file_name TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS page_pictures_file ON page_pictures(file_name);
+`;
+
+/** Creates schema v2 (data-model.md of 001 and 006). */
 export function createSchema(db: Db, spec: EmbeddingSpec): void {
   const dim = Math.trunc(spec.embeddingDim);
   db.exec(`
@@ -79,6 +107,7 @@ export function createSchema(db: Db, spec: EmbeddingSpec): void {
     CREATE VIRTUAL TABLE passages_fts USING fts5(title, section, text, tokenize='porter unicode61');
     CREATE VIRTUAL TABLE passage_vectors USING vec0(passage_id INTEGER PRIMARY KEY, embedding float[${dim}]);
   `);
+  db.exec(PICTURE_TABLES);
   const setMeta = db.prepare('INSERT INTO meta (key, value) VALUES (?, ?)');
   setMeta.run('schema_version', String(SCHEMA_VERSION));
   setMeta.run('game', 'dst');
@@ -86,6 +115,19 @@ export function createSchema(db: Db, spec: EmbeddingSpec): void {
   setMeta.run('license', LICENSE);
   setMeta.run('embedding_model', spec.embeddingModel);
   setMeta.run('embedding_dim', String(dim));
+}
+
+/** Adds the picture tables to a v1 file and sets version 2. A v2 file is left as is. */
+export function migrateToV2(db: Db): void {
+  db.transaction(() => {
+    db.exec(PICTURE_TABLES);
+    setMeta(db, 'schema_version', String(SCHEMA_VERSION));
+  })();
+}
+
+/** True when the file has the picture tables (schema v2). */
+export function hasPictures(db: Db): boolean {
+  return getMeta(db, 'schema_version') === '2';
 }
 
 export function getMeta(db: Db, key: string): string | undefined {
@@ -108,7 +150,7 @@ export function assertCompatible(db: Db, expected: EmbeddingSpec): void {
   catch {
     throw incompatibleData('the database cannot be read');
   }
-  if (meta.get('schema_version') !== String(SCHEMA_VERSION)) {
+  if (!READABLE_VERSIONS.includes(meta.get('schema_version') ?? '')) {
     throw incompatibleData(`schema version ${meta.get('schema_version') ?? 'missing'}, expected ${SCHEMA_VERSION}`);
   }
   if (meta.get('embedding_model') !== expected.embeddingModel) {

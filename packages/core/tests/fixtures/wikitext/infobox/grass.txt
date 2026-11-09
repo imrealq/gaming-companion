@@ -1,0 +1,13 @@
+{{Object Infobox
+|image = 
+<gallery>
+File:Grass Tuft.png|DS Normal
+File:Grass Picked.png|DS Picked
+SW Grass Tuft.png|SW Normal
+</gallery>
+|tool = Can be [[Tools#Digging Tools|Dug]] {{pic|32|Shovel}}
+|picked = Can be picked ({{pic|32|Cut Grass}})
+}}
+{{Object Infobox
+|icon = Grass Tuft Dug.png
+}}

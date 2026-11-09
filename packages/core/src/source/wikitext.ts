@@ -80,6 +80,89 @@ export function wikitextToText(wikitext: string): string {
   return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+const PICTURE_EXTENSIONS = /\.(png|jpe?g|webp|gif)$/i;
+
+/** The body of the first `{{… Infobox …}}` template, without the braces, or null. */
+function firstInfobox(wikitext: string): string | null {
+  const start = /\{\{\s*[^{}|]*Infobox\s*(?=[|}])/i.exec(wikitext);
+  if (!start) return null;
+  let depth = 0;
+  for (let i = start.index; i < wikitext.length - 1; i++) {
+    const pair = wikitext.slice(i, i + 2);
+    if (pair === '{{') {
+      depth++;
+      i++;
+    }
+    else if (pair === '}}') {
+      depth--;
+      i++;
+      if (depth === 0) return wikitext.slice(start.index + 2, i - 1);
+    }
+  }
+  return null;
+}
+
+/** Splits template params on `|` outside `{{ }}`, `[[ ]]` and `<gallery>`. */
+function splitParams(body: string): string[] {
+  const params: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (let i = 0; i < body.length; i++) {
+    const rest = body.slice(i);
+    const open = /^(\{\{|\[\[|<gallery[^>]*>)/i.exec(rest);
+    const close = /^(\}\}|\]\]|<\/gallery>)/i.exec(rest);
+    const token = open?.[0] ?? close?.[0];
+    if (token) {
+      depth += open ? 1 : -1;
+      current += token;
+      i += token.length - 1;
+    }
+    else if (body[i] === '|' && depth === 0) {
+      params.push(current);
+      current = '';
+    }
+    else {
+      current += body[i];
+    }
+  }
+  params.push(current);
+  return params;
+}
+
+/** `X.png`, `File:X.png`, `[[File:X.png|…]]` or the first `<gallery>` line → normalized name. */
+function pictureFile(value: string): string | null {
+  let v = value.trim();
+  const gallery = /^<gallery[^>]*>([\s\S]*?)<\/gallery>/i.exec(v);
+  if (gallery) v = gallery[1]!.split('\n').map(l => l.trim()).find(Boolean) ?? '';
+  const link = /^\[\[([^\]]*)\]\]$/.exec(v);
+  if (link) v = link[1]!;
+  v = v.split('|')[0]!.replace(/^(file|image):/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!PICTURE_EXTENSIONS.test(v)) return null;
+  return v.charAt(0).toUpperCase() + v.slice(1);
+}
+
+/** Spec 006 research R2: the picture of the first infobox, by field order, or null. */
+export function parseInfoboxPicture<F extends string>(
+  wikitext: string,
+  fields: readonly F[],
+): { field: F; fileName: string } | null {
+  const body = firstInfobox(wikitext);
+  if (body === null) return null;
+  const values = new Map<string, string>();
+  for (const param of splitParams(body).slice(1)) {
+    const eq = param.indexOf('=');
+    if (eq === -1) continue;
+    const name = param.slice(0, eq).trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!values.has(name)) values.set(name, param.slice(eq + 1));
+  }
+  for (const field of fields) {
+    const value = values.get(field);
+    const fileName = value === undefined ? null : pictureFile(value);
+    if (fileName) return { field, fileName };
+  }
+  return null;
+}
+
 /** The game list of `{{Exclusivity|…}}`, or null when the page has no marker. */
 export function parseExclusivity(wikitext: string): string[] | null {
   const match = /\{\{\s*exclusivity\s*\|([^{}]*)\}\}/i.exec(wikitext);

@@ -1,0 +1,6 @@
+{{Navbutton/Character}}
+{{Character Infobox
+|image ds=Wilson.png
+|image dst=Wilson Original Portrait.png
+|links=[[Wilson quotes|Quotes]]<br/>[[Wilson clothes|Clothes]]
+}}

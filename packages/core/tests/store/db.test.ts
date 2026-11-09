@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { FakeEmbedder } from '../../src/embed/fake.js';
 import { WikiCoreError } from '../../src/errors.js';
 import { dbPath } from '../../src/paths.js';
-import { createSchema, openDb, openReadable, setMeta, type Db } from '../../src/store/db.js';
+import { createSchema, getMeta, hasPictures, migrateToV2, openDb, openReadable, setMeta, type Db } from '../../src/store/db.js';
 import { findTitle, listRevisions, upsertPage, type PageInput } from '../../src/store/pages.js';
 import { createFixtureDb } from '../../src/testing/index.js';
 
@@ -47,11 +47,11 @@ describe('schema', () => {
     const db = newDb();
     const names = db.prepare('SELECT name FROM sqlite_master WHERE type = \'table\'').pluck().all();
     for (const t of ['meta', 'pages', 'aliases', 'skipped_pages', 'passages', 'passages_fts',
-      'passage_vectors', 'sync_runs', 'sync_failures']) {
+      'passage_vectors', 'sync_runs', 'sync_failures', 'page_pictures', 'picture_files']) {
       expect(names).toContain(t);
     }
     const meta = Object.fromEntries(db.prepare('SELECT key, value FROM meta').raw().all() as [string, string][]);
-    expect(meta).toMatchObject({ schema_version: '1', game: 'dst', embedding_model: 'fake-hash', embedding_dim: '768' });
+    expect(meta).toMatchObject({ schema_version: '2', game: 'dst', embedding_model: 'fake-hash', embedding_dim: '768' });
   });
 });
 
@@ -110,5 +110,46 @@ describe('upsertPage', () => {
     expect(count('SELECT text FROM passages')).toBe('three');
     expect(count('SELECT has_vector FROM passages')).toBe(1);
     expect(listRevisions(db).get(1)).toBe(11);
+  });
+});
+
+/** Turns a v2 file into what a 0.1.x sync wrote: no picture tables, schema_version 1. */
+function downgradeToV1(db: Db): void {
+  db.exec('DROP TABLE page_pictures; DROP TABLE picture_files;');
+  setMeta(db, 'schema_version', '1');
+}
+
+describe('schema v2 migration', () => {
+  it('reads a v1 file and reports no pictures', () => {
+    const { dataDir, cleanup } = createFixtureDb();
+    cleanups.push(cleanup);
+    const file = dbPath(dataDir, 'dst');
+    const rw = openDb(file);
+    downgradeToV1(rw);
+    rw.close();
+    const db = openReadable(file, spec);
+    expect(hasPictures(db)).toBe(false);
+    db.close();
+  });
+
+  it('migrates v1 to v2 once', () => {
+    const db = newDb();
+    downgradeToV1(db);
+    migrateToV2(db);
+    migrateToV2(db);
+    expect(getMeta(db, 'schema_version')).toBe('2');
+    expect(hasPictures(db)).toBe(true);
+    const names = db.prepare('SELECT name FROM sqlite_master WHERE type = \'table\'').pluck().all();
+    expect(names).toEqual(expect.arrayContaining(['page_pictures', 'picture_files']));
+  });
+
+  it('still rejects an unknown version', () => {
+    const { dataDir, cleanup } = createFixtureDb();
+    cleanups.push(cleanup);
+    const file = dbPath(dataDir, 'dst');
+    const db = openDb(file);
+    setMeta(db, 'schema_version', '3');
+    db.close();
+    expect(codeOf(() => openReadable(file, spec))).toBe('incompatible_data');
   });
 });

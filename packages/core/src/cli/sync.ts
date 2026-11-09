@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { OllamaEmbedder } from '../embed/ollama.js';
 import { resolveDataDir } from '../paths.js';
+import { PICTURE_FIELDS } from '../games.js';
 import { MediaWikiSource } from '../source/mediawiki.js';
 import { LockHeldError } from '../sync/lock.js';
 import { runSync, type SyncSummary } from '../sync/sync.js';
@@ -18,6 +19,9 @@ function formatSummary(summary: SyncSummary, ms: number): string {
     `  added ${summary.added}  updated ${summary.updated}  removed ${summary.removed}  `
     + `skipped ${summary.skipped}  failed ${summary.failed}  vectors missing ${summary.vectorsMissing}`,
   ];
+  if (PICTURE_FIELDS.dst !== null) {
+    lines.push(`  pictures: ${summary.picturesStored} stored, ${summary.picturesFailed} failed`);
+  }
   if (summary.failures.length > 0) {
     lines.push(`  failed: ${summary.failures.map(f => `"${f.title}" (${f.error})`).join(', ')}`);
   }
@@ -33,10 +37,12 @@ async function main(): Promise<number> {
   }
 
   const started = Date.now();
+  const wiki = new MediaWikiSource();
   try {
     const summary = await runSync({
       dataDir: resolveDataDir(),
-      source: new MediaWikiSource(),
+      source: wiki,
+      pictureSource: wiki,
       embedder: new OllamaEmbedder(),
       rebuild: values.rebuild ?? false,
       ...(limit === undefined ? {} : { limit }),

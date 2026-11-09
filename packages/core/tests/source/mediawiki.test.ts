@@ -152,3 +152,49 @@ describe('MediaWikiSource.fetchPages', () => {
     expect(maxInFlight).toBe(4);
   });
 });
+
+describe('MediaWikiSource as PictureSource', () => {
+  const bytes = () => fs.readFileSync(new URL('../fixtures/mediawiki/thumb-spear.png', import.meta.url));
+  const imageinfo = () => json(fixture('imageinfo-batch.json'));
+
+  it('fetches file info for up to 50 names in one request and leaves missing files out', async () => {
+    const { wiki, calls } = source(imageinfo);
+    const infos = await wiki.fetchFileInfo(['Spear.png', 'Spider_Build.png', 'Nope.png']);
+
+    expect(calls).toHaveLength(1);
+    expect(Object.fromEntries(calls[0]!.url.searchParams)).toMatchObject({
+      prop: 'imageinfo', iiprop: 'url|size|mime|sha1|timestamp', iiurlwidth: '128',
+      titles: 'File:Spear.png|File:Spider_Build.png|File:Nope.png', formatversion: '2',
+    });
+    expect(infos.map(i => i.fileName).sort()).toEqual(
+      ['Cut Grass.png', 'Spear.png', 'Spider Build.png', 'Twigs.png', 'Wilson Original Portrait.png'],
+    );
+    expect(infos.find(i => i.fileName === 'Spider Build.png')).toEqual({
+      fileName: 'Spider Build.png',
+      url: 'https://dontstarve.wiki.gg/images/Spider_Build.png?cdf821',
+      thumbUrl: 'https://dontstarve.wiki.gg/images/thumb/Spider_Build.png/128px-Spider_Build.png?cdf821',
+      descriptionUrl: 'https://dontstarve.wiki.gg/wiki/File:Spider_Build.png',
+      width: 331, height: 162, thumbWidth: 128, thumbHeight: 63,
+      mime: 'image/png', sha1: 'cdf821d247320589c18f4af29dd457a23a0ce942', uploadedAt: '2023-07-28T04:06:15Z',
+    });
+  });
+
+  it('rejects more than 50 names', async () => {
+    const { wiki } = source(imageinfo);
+    await expect(wiki.fetchFileInfo(Array.from({ length: 51 }, (_, i) => `F${i}.png`))).rejects.toThrow();
+  });
+
+  it('downloads a thumbnail with the same User-Agent and retries 5xx', async () => {
+    const { wiki, calls, sleeps } = source((_, n) => (n === 1 ? errorResponse('error-500.json') : new Response(bytes())));
+    const data = await wiki.fetchThumbnail('https://dontstarve.wiki.gg/images/Spear.png?63081f');
+    expect(Buffer.from(data).equals(bytes())).toBe(true);
+    expect(calls[1]!.url.href).toBe('https://dontstarve.wiki.gg/images/Spear.png?63081f');
+    expect(calls[1]!.headers.get('user-agent')).toMatch(/^gaming-companion-v2\//);
+    expect(sleeps).toEqual([1000]);
+  });
+
+  it('throws WikiSourceError when a thumbnail keeps failing', async () => {
+    const { wiki } = source(() => new Response('nope', { status: 404 }));
+    await expect(wiki.fetchThumbnail('https://dontstarve.wiki.gg/images/X.png')).rejects.toBeInstanceOf(WikiSourceError);
+  });
+});

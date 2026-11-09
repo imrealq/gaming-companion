@@ -1,0 +1,10 @@
+{{Navbutton/Separation}}{{Object Infobox
+|icon = Spear.png
+|image = Spear Dropped.png
+|damage = 34
+|durability = 150
+}}
+{{Quotes
+|wilson = It's pointy.
+}}
+The '''Spear''' is a weapon.

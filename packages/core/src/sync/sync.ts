@@ -1,15 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Embedder } from '../embed/embedder.js';
+import { PICTURE_FIELDS } from '../games.js';
 import { dbPath, lockPath, stagingPath, type Game } from '../paths.js';
+import type { PictureSource } from '../source/picture-source.js';
 import { WikiSourceError, type FetchedPage, type ListedPage, type WikiSource } from '../source/wiki-source.js';
 import { parseExclusivity, wikitextToText } from '../source/wikitext.js';
-import { assertCompatible, createSchema, openDb, setMeta, type Db, type EmbeddingSpec } from '../store/db.js';
+import { assertCompatible, createSchema, hasPictures, migrateToV2, openDb, setMeta, type Db, type EmbeddingSpec } from '../store/db.js';
 import {
   deletePage, deleteSkipped, setAliases, setVector, upsertPage, upsertSkipped, type AliasKind,
 } from '../store/pages.js';
+import { pictureCounts } from '../store/pictures.js';
 import { acquireLock } from './lock.js';
 import { embeddingText, splitPassages, type SplitPassage } from './passages.js';
+import { syncPictures } from './pictures.js';
 
 const FETCH_BATCH = 50;
 const EMBED_BATCH = 32;
@@ -20,6 +24,8 @@ export interface SyncOptions {
   dataDir: string;
   game?: Game;
   source: WikiSource;
+  /** Metadata and thumbnails for games with picture fields (spec 006). Without it, no picture step. */
+  pictureSource?: PictureSource;
   embedder: Embedder;
   /** Delete any staging file and start from an empty DB. */
   rebuild?: boolean;
@@ -39,6 +45,9 @@ export interface SyncSummary {
   failed: number;
   skipped: number;
   vectorsMissing: number;
+  /** Spec 006: files with current bytes, and files still waiting for them. 0 for games without pictures. */
+  picturesStored: number;
+  picturesFailed: number;
   failures: { title: string; error: string }[];
 }
 
@@ -62,7 +71,10 @@ function openStaging(staging: string, live: string, spec: EmbeddingSpec, rebuild
   const db = openDb(staging);
   try {
     if (isNew) createSchema(db, spec);
-    else assertCompatible(db, spec);
+    else {
+      assertCompatible(db, spec);
+      if (!hasPictures(db)) migrateToV2(db);
+    }
   }
   catch (error) {
     db.close();
@@ -104,8 +116,11 @@ export async function runSync(options: SyncOptions): Promise<SyncSummary> {
       const syncId = startRun(db);
       progress(`Sync #${syncId} running in ${staging}`);
       await syncPages(db, syncId, options, progress);
+      const fields = PICTURE_FIELDS[game];
+      const pictures = fields !== null && options.pictureSource !== undefined;
+      if (pictures) await syncPictures(db, fields, options.pictureSource!, progress);
       await fillVectors(db, options.embedder, progress);
-      summary = finish(db, syncId);
+      summary = finish(db, syncId, pictures);
       const integrity = db.pragma('integrity_check', { simple: true }) as string;
       if (integrity !== 'ok') throw new Error(`Integrity check failed: ${integrity}`);
     }
@@ -279,12 +294,15 @@ async function fillVectors(db: Db, embedder: Embedder, progress: (m: string) => 
   }
 }
 
-function finish(db: Db, syncId: number): SyncSummary {
+function finish(db: Db, syncId: number, pictures: boolean): SyncSummary {
   const failures = db.prepare('SELECT title, error FROM sync_failures WHERE sync_id = ? ORDER BY rowid')
     .all(syncId) as { title: string; error: string }[];
   const skipped = count(db, 'SELECT COUNT(*) FROM skipped_pages');
   const vectorsMissing = count(db, 'SELECT COUNT(*) FROM passages WHERE has_vector = 0');
-  const status: SyncStatus = failures.length > 0 || vectorsMissing > 0 ? 'completed_with_errors' : 'completed';
+  const picture = pictures ? pictureCounts(db) : { stored: 0, failed: 0 };
+  const status: SyncStatus = failures.length > 0 || vectorsMissing > 0 || picture.failed > 0
+    ? 'completed_with_errors'
+    : 'completed';
   db.transaction(() => {
     db.prepare(`
       UPDATE sync_runs SET status = ?, finished_at = ?, pages_failed = ?, pages_skipped = ?, vectors_missing = ?
@@ -303,6 +321,8 @@ function finish(db: Db, syncId: number): SyncSummary {
     failed: failures.length,
     skipped,
     vectorsMissing,
+    picturesStored: picture.stored,
+    picturesFailed: picture.failed,
     failures,
   };
 }

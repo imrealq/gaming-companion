@@ -1,0 +1,130 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "normalized": [
+      {
+        "fromencoded": false,
+        "from": "File:Spider_Build.png",
+        "to": "File:Spider Build.png"
+      }
+    ],
+    "pages": [
+      {
+        "ns": 6,
+        "title": "File:Nope.png",
+        "missing": true,
+        "imagerepository": ""
+      },
+      {
+        "pageid": 84059,
+        "ns": 6,
+        "title": "File:Spear.png",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "timestamp": "2023-07-28T04:06:15Z",
+            "size": 2233,
+            "width": 64,
+            "height": 64,
+            "thumburl": "https://dontstarve.wiki.gg/images/Spear.png?63081f",
+            "thumbwidth": 64,
+            "thumbheight": 64,
+            "url": "https://dontstarve.wiki.gg/images/Spear.png?63081f",
+            "descriptionurl": "https://dontstarve.wiki.gg/wiki/File:Spear.png",
+            "descriptionshorturl": "https://dontstarve.wiki.gg/index.php?curid=1",
+            "sha1": "63081f0000000000000000000000000000000001",
+            "mime": "image/png"
+          }
+        ]
+      },
+      {
+        "pageid": 33845,
+        "ns": 6,
+        "title": "File:Twigs.png",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "timestamp": "2023-07-28T04:06:15Z",
+            "size": 2233,
+            "width": 64,
+            "height": 64,
+            "thumburl": "https://dontstarve.wiki.gg/images/Twigs.png?7a1b2c",
+            "thumbwidth": 64,
+            "thumbheight": 64,
+            "url": "https://dontstarve.wiki.gg/images/Twigs.png?7a1b2c",
+            "descriptionurl": "https://dontstarve.wiki.gg/wiki/File:Twigs.png",
+            "descriptionshorturl": "https://dontstarve.wiki.gg/index.php?curid=1",
+            "sha1": "7a1b2c0000000000000000000000000000000002",
+            "mime": "image/png"
+          }
+        ]
+      },
+      {
+        "pageid": 59113,
+        "ns": 6,
+        "title": "File:Spider Build.png",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "timestamp": "2023-07-28T04:06:15Z",
+            "size": 2233,
+            "width": 331,
+            "height": 162,
+            "thumburl": "https://dontstarve.wiki.gg/images/thumb/Spider_Build.png/128px-Spider_Build.png?cdf821",
+            "thumbwidth": 128,
+            "thumbheight": 63,
+            "url": "https://dontstarve.wiki.gg/images/Spider_Build.png?cdf821",
+            "descriptionurl": "https://dontstarve.wiki.gg/wiki/File:Spider_Build.png",
+            "descriptionshorturl": "https://dontstarve.wiki.gg/index.php?curid=1",
+            "sha1": "cdf821d247320589c18f4af29dd457a23a0ce942",
+            "mime": "image/png"
+          }
+        ]
+      },
+      {
+        "pageid": 75673,
+        "ns": 6,
+        "title": "File:Wilson Original Portrait.png",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "timestamp": "2023-07-28T04:06:15Z",
+            "size": 2233,
+            "width": 425,
+            "height": 597,
+            "thumburl": "https://dontstarve.wiki.gg/images/thumb/Wilson_Original_Portrait.png/128px-Wilson_Original_Portrait.png?13bbf0",
+            "thumbwidth": 128,
+            "thumbheight": 180,
+            "url": "https://dontstarve.wiki.gg/images/Wilson_Original_Portrait.png?13bbf0",
+            "descriptionurl": "https://dontstarve.wiki.gg/wiki/File:Wilson_Original_Portrait.png",
+            "descriptionshorturl": "https://dontstarve.wiki.gg/index.php?curid=1",
+            "sha1": "13bbf00000000000000000000000000000000004",
+            "mime": "image/png"
+          }
+        ]
+      },
+      {
+        "pageid": 36501,
+        "ns": 6,
+        "title": "File:Cut Grass.png",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "timestamp": "2023-07-28T04:06:15Z",
+            "size": 2233,
+            "width": 64,
+            "height": 64,
+            "thumburl": "https://dontstarve.wiki.gg/images/Cut_Grass.png?90b46e",
+            "thumbwidth": 64,
+            "thumbheight": 64,
+            "url": "https://dontstarve.wiki.gg/images/Cut_Grass.png?90b46e",
+            "descriptionurl": "https://dontstarve.wiki.gg/wiki/File:Cut_Grass.png",
+            "descriptionshorturl": "https://dontstarve.wiki.gg/index.php?curid=1",
+            "sha1": "90b46e0000000000000000000000000000000005",
+            "mime": "image/png"
+          }
+        ]
+      }
+    ]
+  }
+}

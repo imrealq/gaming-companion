@@ -1,0 +1,4 @@
+{{Quotes
+|wilson = Hello.
+}}
+[[File:Something.png|thumb]] A page without an infobox.
