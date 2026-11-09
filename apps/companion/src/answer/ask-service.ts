@@ -25,7 +25,7 @@ export interface AskService {
 }
 
 /** Spec 006: pictures for the names on the card. A failed lookup leaves the card without pictures. */
-async function cardPictures(core: Pick<WikiCore, 'pictures'>, card: ActionCard, logger: Logger): Promise<Record<string, CardPicture>> {
+export async function cardPictures(core: Pick<WikiCore, 'pictures'>, card: ActionCard, logger: Logger): Promise<Record<string, CardPicture>> {
   try {
     const found = await core.pictures.getPictures(cardNames(card));
     return Object.fromEntries([...found].map(([name, p]) => [name, {

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createLogger } from '../src/log.js';
 import { createController } from '../src/main/controller.js';
+import { createHistory } from '../src/main/history.js';
 import { registerIpc, type IpcLike } from '../src/main/ipc.js';
 import { createSettings } from '../src/main/settings.js';
 import { createScriptedProvider } from '../src/model/scripted.js';
@@ -46,7 +47,7 @@ describe('secrets', () => {
     const leak = Object.assign(new Error(`HTTP 401 Unauthorized: Authorization: Bearer ${KEY}`), { status: 401 });
     const provider = createScriptedProvider([leak], { keyCheck: 'valid' });
     const controller = createController({
-      settings, core: t.core, prompt: { text: 'P' }, logger, providerFor: () => provider, hotkeyError: () => null, version: '1.2.3',
+      settings, core: t.core, history: createHistory({ dir, logger }), prompt: { text: 'P' }, logger, providerFor: () => provider, hotkeyError: () => null, version: '1.2.3',
     });
     const r = recorder();
     registerIpc(r.ipc, {
@@ -55,6 +56,9 @@ describe('secrets', () => {
       acceptDisclosure: game => controller.acceptDisclosure(game),
       ask: (id, q) => controller.ask(id, q),
       cancel: id => controller.cancel(id),
+      listHistory: () => controller.listHistory(),
+      openHistory: q => controller.openHistory(q),
+      clearHistory: () => controller.clearHistory(),
       hide: () => undefined, pin: () => undefined, unpin: () => undefined,
     });
 
@@ -62,6 +66,8 @@ describe('secrets', () => {
     const result = await r.invoke('question:ask', { requestId: 'r1', question: 'Làm Rope cần gì?' });
     expect(result).toMatchObject({ status: 'error', kind: 'auth' });
     await r.invoke('app:state');
+    await r.invoke('history:list');
+    await r.invoke('history:open', { question: 'Làm Rope cần gì?' });
 
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.join('\n')).not.toContain(KEY);

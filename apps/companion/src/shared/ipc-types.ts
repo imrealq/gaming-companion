@@ -20,6 +20,17 @@ export type AskResult
     | { status: 'error'; requestId: string; kind: AskErrorKind; message: string; retryable: boolean }
     | { status: 'stale'; requestId: string };
 
+/** Spec 007, contracts/ipc.md: one row of the recent-question list. */
+export interface HistoryItem {
+  question: string;
+  answeredAt: string; // ISO 8601
+}
+
+/** Spec 007: a saved card opened from the list, with pictures looked up again. No model call. */
+export type HistoryOpenResult
+  = | { status: 'ok'; question: string; card: ActionCard; followUps: string[]; pictures: Record<string, CardPicture>; answeredAt: string }
+    | { status: 'missing' };
+
 export interface AppState {
   keyState: KeyState;
   hasWikiData: boolean;
@@ -48,6 +59,9 @@ export interface CompanionApi {
   acceptDisclosure(game: string): Promise<void>;
   ask(requestId: string, question: string): Promise<AskResult>;
   cancel(requestId: string): Promise<void>;
+  listHistory(): Promise<HistoryItem[]>;
+  openHistory(question: string): Promise<HistoryOpenResult>;
+  clearHistory(): Promise<void>;
   hide(): void;
   pin(rect: Rect): void;
   unpin(): void;

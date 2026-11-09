@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ActionCard } from '../../src/answer/card-schema.js';
 import { startApp } from '../../src/renderer/main.js';
-import type { AppState, AskResult, Rect } from '../../src/shared/ipc-types.js';
+import type { AppState, AskResult, HistoryItem, HistoryOpenResult, Rect } from '../../src/shared/ipc-types.js';
 
 const card: ActionCard = {
   type: 'craft', item: 'Spear', station: 'Science Machine',
@@ -38,6 +38,9 @@ function fakeApi(state: AppState = ready) {
     acceptDisclosure: vi.fn<(game: string) => Promise<void>>(() => Promise.resolve()),
     ask,
     cancel: vi.fn(() => Promise.resolve()),
+    listHistory: vi.fn<() => Promise<HistoryItem[]>>(() => Promise.resolve([])),
+    openHistory: vi.fn<(question: string) => Promise<HistoryOpenResult>>(() => Promise.resolve({ status: 'missing' })),
+    clearHistory: vi.fn(() => Promise.resolve()),
     hide: vi.fn(),
     pin: vi.fn<(rect: Rect) => void>(),
     unpin: vi.fn(),
@@ -106,34 +109,39 @@ describe('overlay state machine', () => {
     expect(root.querySelector('input.question')).toBeNull();
   });
 
-  it('reopening after Esc or the hotkey shows the last card again, with no new request', async () => {
+  it('007: reopening after Esc, the hotkey or Dismiss shows an empty box and the recent questions, no card', async () => {
     submit('Làm Spear cần gì?');
     await answer({ status: 'ok', card, followUps: [], usedFallback: false, pictures: {} });
+    api.listHistory.mockResolvedValue([{ question: 'Làm Spear cần gì?', answeredAt: new Date().toISOString() }]);
     input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(root.querySelector('.card')).toBeNull();
     api.shown();
-    expect(root.querySelector('.card')?.textContent).toContain('Spear');
-    expect(input().value).toBe('Làm Spear cần gì?');
+    await flush();
+    expect(root.querySelector('.card')).toBeNull();
+    expect(input().value).toBe('');
+    expect(root.querySelector('.history button')?.textContent).toBe('Làm Spear cần gì?');
+
     api.toggleHide();
     api.shown();
-    expect(root.querySelector('.card')).not.toBeNull();
-    expect(api.ask).toHaveBeenCalledTimes(1);
-  });
+    await flush();
+    expect(root.querySelector('.card')).toBeNull();
+    expect(root.querySelector('.history')).not.toBeNull();
 
-  it('Dismiss drops the card, and so does hiding while a new question is processing', async () => {
-    submit('q1');
+    submit('q2');
     await answer({ status: 'ok', card, followUps: [], usedFallback: false, pictures: {} });
     root.querySelector<HTMLButtonElement>('[data-action="dismiss"]')!.click();
     api.shown();
     expect(root.querySelector('.card')).toBeNull();
+    expect(api.ask).toHaveBeenCalledTimes(2);
+  });
 
-    submit('q2');
-    await answer({ status: 'ok', card, followUps: [], usedFallback: false, pictures: {} });
+  it('hiding while a question is processing cancels it and clears the box', () => {
     submit('q3');
+    const id = lastId();
     input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(api.cancel).toHaveBeenCalledWith(id);
     api.shown();
-    expect(root.querySelector('.card')).toBeNull();
-    expect(input().value).toBe('q3');
+    expect(root.querySelector('.processing')).toBeNull();
+    expect(input().value).toBe('');
   });
 
   it('the hotkey while shown hides the overlay', () => {
@@ -285,5 +293,155 @@ describe('startup', () => {
     await startApp(root, api);
     expect(root.querySelector('.banner')?.textContent).toContain('settings.json');
     expect(root.querySelector('input.question')).not.toBeNull();
+  });
+});
+
+describe('recent questions (007)', () => {
+  const items: HistoryItem[] = [
+    { question: 'Làm Spear cần gì?', answeredAt: new Date().toISOString() },
+    { question: 'How do I beat a Spider in the dark without armor or weapons?', answeredAt: new Date().toISOString() },
+  ];
+  const opened = (question: string): HistoryOpenResult => ({ status: 'ok', question, card, followUps: ['Kiếm Cut Grass ở đâu?'], pictures: {}, answeredAt: items[0]!.answeredAt });
+  const list = () => root.querySelector<HTMLElement>('.history');
+  const entries = () => [...root.querySelectorAll<HTMLButtonElement>('.history li:not(.history__footer) button')];
+  const key = (target: Element, k: string) => target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+  const type = (text: string) => {
+    input().value = text;
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  async function showList() {
+    api.listHistory.mockResolvedValue(items);
+    api.openHistory.mockImplementation(q => Promise.resolve(opened(q)));
+    api.shown();
+    await flush();
+  }
+
+  it('US1-1: lists the questions under the empty box, in order, with the full text as title', async () => {
+    await showList();
+    expect(entries().map(b => b.textContent)).toEqual(items.map(i => i.question));
+    expect(entries()[1]!.title).toBe(items[1]!.question);
+    expect(list()!.hidden).toBe(false);
+  });
+
+  it('US1-3: typing hides the list and clearing the box shows it again', async () => {
+    await showList();
+    type('a');
+    expect(list()!.hidden).toBe(true);
+    type('');
+    expect(list()!.hidden).toBe(false);
+  });
+
+  it('US1-4: no list and no placeholder with no history', async () => {
+    api.shown();
+    await flush();
+    expect(list()).toBeNull();
+  });
+
+  it('FR-004: no list while processing or while a card is on screen', async () => {
+    await showList();
+    submit('q');
+    expect(list()).toBeNull();
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false, pictures: {} });
+    type('');
+    expect(list()).toBeNull();
+  });
+
+  it('US2-1: a click opens the saved card with no ask, its time and Ask again', async () => {
+    await showList();
+    entries()[0]!.click();
+    await flush();
+    expect(api.openHistory).toHaveBeenCalledWith('Làm Spear cần gì?');
+    expect(api.ask).not.toHaveBeenCalled();
+    expect(root.querySelector('.card')?.textContent).toContain('Spear');
+    expect(root.querySelector('.card__answered')).not.toBeNull();
+    expect(root.querySelector('[data-action="ask-again"]')).not.toBeNull();
+  });
+
+  it('SC-003: Arrow Down then Enter opens the newest entry; arrows move and Up returns to the box', async () => {
+    await showList();
+    key(input(), 'ArrowDown');
+    expect(document.activeElement).toBe(entries()[0]);
+    key(entries()[0]!, 'ArrowDown');
+    expect(document.activeElement).toBe(entries()[1]);
+    key(entries()[1]!, 'ArrowUp');
+    key(entries()[0]!, 'ArrowUp');
+    expect(document.activeElement).toBe(input());
+    key(input(), 'ArrowDown');
+    key(entries()[0]!, 'Enter');
+    await flush();
+    expect(api.openHistory).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('.card')).not.toBeNull();
+  });
+
+  it('US2-3: Ask again asks with the full question and the new card has no time or Ask again', async () => {
+    await showList();
+    entries()[1]!.click();
+    await flush();
+    root.querySelector<HTMLButtonElement>('[data-action="ask-again"]')!.click();
+    expect(api.ask.mock.calls.at(-1)![1]).toBe(items[1]!.question);
+    expect(root.querySelector('.processing')).not.toBeNull();
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false, pictures: {} });
+    expect(root.querySelector('.card__answered')).toBeNull();
+    expect(root.querySelector('[data-action="ask-again"]')).toBeNull();
+  });
+
+  it('a missing entry refreshes the list instead of showing a card', async () => {
+    await showList();
+    api.openHistory.mockResolvedValueOnce({ status: 'missing' });
+    api.listHistory.mockResolvedValue([items[1]!]);
+    entries()[0]!.click();
+    await flush();
+    await flush();
+    expect(root.querySelector('.card')).toBeNull();
+    expect(entries().map(b => b.textContent)).toEqual([items[1]!.question]);
+  });
+
+  it('FR-012: Back on an opened card returns to the empty box and the list, with no ask', async () => {
+    await showList();
+    entries()[0]!.click();
+    await flush();
+    root.querySelector<HTMLButtonElement>('[data-action="back"]')!.click();
+    await flush();
+    expect(root.querySelector('.card')).toBeNull();
+    expect(input().value).toBe('');
+    expect(entries().map(b => b.textContent)).toEqual(items.map(i => i.question));
+    expect(api.ask).not.toHaveBeenCalled();
+  });
+
+  it('FR-012: Back from a pinned opened card unpins it', async () => {
+    await showList();
+    entries()[0]!.click();
+    await flush();
+    root.querySelector<HTMLButtonElement>('[data-action="pin"]')!.click();
+    const pin = root.querySelector<HTMLButtonElement>('[data-action="pin"]')!;
+    expect(pin.getAttribute('aria-pressed')).toBe('true');
+    expect(pin.getAttribute('data-tip')).toBe('Bỏ ghim');
+    root.querySelector<HTMLButtonElement>('[data-action="back"]')!.click();
+    expect(api.unpin).toHaveBeenCalled();
+    expect(root.querySelector('.card')).toBeNull();
+  });
+
+  it('FR-011: Clear history empties the list and asks main to clear it', async () => {
+    await showList();
+    const clear = root.querySelector<HTMLButtonElement>('.history__clear')!;
+    expect(clear.textContent).toBe('');
+    expect(clear.getAttribute('data-tip')).toBe('Clear history');
+    expect(clear.closest('li')).toBe(list()!.lastElementChild);
+    api.listHistory.mockResolvedValue([]);
+    clear.click();
+    await flush();
+    expect(api.clearHistory).toHaveBeenCalledTimes(1);
+    expect(list()).toBeNull();
+  });
+
+  it('US2-4: an opened card pins and follows up like any card', async () => {
+    await showList();
+    entries()[0]!.click();
+    await flush();
+    root.querySelector<HTMLButtonElement>('[data-action="pin"]')!.click();
+    expect(api.pin).toHaveBeenCalled();
+    root.querySelector<HTMLButtonElement>('[data-follow-up]')!.click();
+    expect(api.unpin).toHaveBeenCalled();
+    expect(api.ask.mock.calls.at(-1)![1]).toBe('Kiếm Cut Grass ở đâu?');
   });
 });

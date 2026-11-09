@@ -1,8 +1,8 @@
 // Overlay state machine from data-model.md: hidden → input → processing → showing → pinned, with error and retry.
 import type { ActionCard } from '../answer/card-schema.js';
 import { detectLang } from '../answer/lang.js';
-import type { AppState, AskResult, CardPicture, CompanionApi, KeyState } from '../shared/ipc-types.js';
-import { renderCard } from './cards.js';
+import type { AppState, AskResult, CardPicture, CompanionApi, HistoryItem, KeyState } from '../shared/ipc-types.js';
+import { iconButton, renderCard } from './cards.js';
 import { renderSetup } from './setup.js';
 
 /** Text colours for the overlay, all high contrast on the dark panel. The first is the default. */
@@ -29,7 +29,8 @@ type View
     | { name: 'hidden' }
     | { name: 'input' }
     | { name: 'processing'; question: string }
-    | { name: 'showing' | 'pinned'; question: string; card: ActionCard; followUps: string[]; pictures: Record<string, CardPicture> }
+    // `answeredAt` is set only for a card opened from history (spec 007).
+    | { name: 'showing' | 'pinned'; question: string; card: ActionCard; followUps: string[]; pictures: Record<string, CardPicture>; answeredAt?: string }
     | { name: 'error'; question: string; message: string; retryable: boolean };
 
 export async function startApp(root: HTMLElement, api: CompanionApi): Promise<void> {
@@ -43,20 +44,41 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
   let lastKey: string | null = null;
   let game = app.game.id;
   let lastQuestion: string | null = null;
-  /** The last card, shown again when the overlay reopens after Esc or the hotkey (no new request). */
-  let kept: Extract<View, { name: 'showing' | 'pinned' }> | null = null;
   let textColor = savedColor();
   document.documentElement.style.setProperty('--fg', textColor);
+  /** Spec 007: the current game's recent questions, refetched whenever the empty box is shown. */
+  let history: HistoryItem[] = [];
+  const showsHistory = () => view.name === 'input' && draft.trim() === '';
 
   const setView = (next: View) => {
     view = next;
     render();
+    if (showsHistory()) refreshHistory();
   };
 
-  const hide = (keepCard = true) => {
+  function refreshHistory(): void {
+    void api.listHistory().then((items) => {
+      history = items;
+      if (view.name === 'input') render();
+    });
+  }
+
+  /** Spec 007 FR-005: show the saved card; no model call. */
+  const openHistory = (question: string) => {
+    void api.openHistory(question).then((result) => {
+      if (view.name !== 'input') return; // the player moved on while it loaded
+      if (result.status === 'missing') return refreshHistory();
+      draft = result.question;
+      lastQuestion = result.question;
+      setView({ name: 'showing', question: result.question, card: result.card, followUps: result.followUps, pictures: result.pictures, answeredAt: result.answeredAt });
+    });
+  };
+
+  /** Spec 007: the overlay reopens on an empty box with the recent questions; the last card is the top entry. */
+  const hide = () => {
     if (currentId) void api.cancel(currentId);
     currentId = null;
-    kept = keepCard && (view.name === 'showing' || view.name === 'pinned') ? { ...view, name: 'showing' as const } : null;
+    draft = '';
     // The key screen keeps its state, so showing the overlay again returns to it.
     if (view.name !== 'setup') setView({ name: 'hidden' });
     api.hide();
@@ -67,7 +89,6 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
     if (!text) return;
     draft = text;
     lastQuestion = text;
-    kept = null;
     const requestId = `r${Date.now()}-${++counter}`;
     currentId = requestId;
     setView({ name: 'processing', question: text }); // before the IPC call (SC-002)
@@ -121,9 +142,14 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
     input.value = draft;
     input.addEventListener('input', () => {
       draft = input.value;
+      root.querySelector('.history')?.toggleAttribute('hidden', !showsHistory()); // FR-004: only under an empty box
     });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') submit(input.value);
+      else if (e.key === 'ArrowDown') {
+        root.querySelector<HTMLButtonElement>('.history:not([hidden]) button')?.focus();
+        e.preventDefault();
+      }
     });
     return input;
   }
@@ -152,8 +178,47 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
     return row;
   }
 
+  /** Spec 007 FR-008: arrow keys move through the list, Enter or a click opens an entry. */
+  function historyList(): HTMLElement {
+    const list = document.createElement('ul');
+    list.className = 'history';
+    for (const item of history) {
+      const li = document.createElement('li');
+      const button = document.createElement('button');
+      button.textContent = item.question;
+      button.title = item.question;
+      button.addEventListener('click', () => openHistory(item.question));
+      li.append(button);
+      list.append(li);
+    }
+    // FR-011: bottom left of the list.
+    const clear = iconButton('clear', 'clear', 'Clear history');
+    clear.classList.add('history__clear');
+    clear.addEventListener('click', () => {
+      void api.clearHistory().then(() => {
+        history = [];
+        render();
+      });
+    });
+    const footer = document.createElement('li');
+    footer.className = 'history__footer';
+    footer.append(clear);
+    list.append(footer);
+    list.addEventListener('keydown', (e) => {
+      const buttons = [...list.querySelectorAll('button')];
+      const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      if (i < 0) return;
+      if (e.key === 'ArrowDown') buttons[Math.min(i + 1, buttons.length - 1)]!.focus();
+      else if (e.key === 'ArrowUp') (i === 0 ? root.querySelector<HTMLInputElement>('input.question') : buttons[i - 1])?.focus();
+      else if (e.key === 'Enter') buttons[i]!.click();
+      else return;
+      e.preventDefault(); // Enter would also click the button
+    });
+    return list;
+  }
+
   function cardView(v: Extract<View, { name: 'showing' | 'pinned' }>): HTMLElement {
-    const el = renderCard(v.card, detectLang(v.question), v.followUps, v.pictures);
+    const el = renderCard(v.card, detectLang(v.question), v.followUps, v.pictures, v.answeredAt);
     el.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
       const follow = target.closest<HTMLElement>('[data-follow-up]');
@@ -162,8 +227,16 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
         if (v.name === 'pinned') api.unpin();
         submit(follow.dataset.followUp);
       }
+      else if (action === 'ask-again') {
+        submit(v.question);
+      }
+      else if (action === 'back') {
+        if (v.name === 'pinned') api.unpin();
+        draft = '';
+        setView({ name: 'input' });
+      }
       else if (action === 'dismiss') {
-        hide(false);
+        hide();
       }
       else if (action === 'pin' && v.name === 'showing') {
         setView({ ...v, name: 'pinned' });
@@ -176,7 +249,13 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
         setView({ ...v, name: 'showing' });
       }
     });
-    if (v.name === 'pinned') el.querySelector('[data-action="pin"]')!.textContent = detectLang(v.question) === 'vi' ? 'Bỏ ghim' : 'Unpin';
+    if (v.name === 'pinned') {
+      const pin = el.querySelector<HTMLElement>('[data-action="pin"]')!;
+      const label = detectLang(v.question) === 'vi' ? 'Bỏ ghim' : 'Unpin';
+      pin.dataset.tip = label;
+      pin.setAttribute('aria-label', label);
+      pin.setAttribute('aria-pressed', 'true');
+    }
     return el;
   }
 
@@ -198,6 +277,11 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
     if (view.name !== 'pinned') {
       input = questionBox();
       root.append(colorPicker(), input);
+    }
+    if (view.name === 'input' && history.length > 0) {
+      const list = historyList();
+      list.hidden = !showsHistory();
+      root.append(list);
     }
     if (view.name === 'processing') {
       root.append(panel('processing', detectLang(view.question) === 'vi' ? 'Đang tra wiki' : 'Searching the wiki'));
@@ -232,7 +316,7 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
 
   api.onShown(() => {
     if (view.name === 'setup') return render();
-    setView(view.name === 'hidden' || view.name === 'pinned' ? kept ?? { name: 'input' } : view);
+    setView(view.name === 'hidden' || view.name === 'pinned' ? { name: 'input' } : view);
   });
   api.onToggleHide(() => hide());
   root.addEventListener('keydown', (e) => {

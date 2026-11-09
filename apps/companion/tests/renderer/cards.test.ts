@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ActionCard } from '../../src/answer/card-schema.js';
-import { renderCard } from '../../src/renderer/cards.js';
+import { answeredAgo, renderCard } from '../../src/renderer/cards.js';
 import type { CardPicture } from '../../src/shared/ipc-types.js';
 
 const craft: ActionCard = {
@@ -153,5 +153,41 @@ describe('renderCard', () => {
 
   it('removes brackets even when the card has no pictures', () => {
     expect(text(renderCard({ ...generic, points: ['Đốt [[Campfire]]'] }, 'vi'))).toContain('Đốt Campfire');
+  });
+});
+
+describe('a card opened from history (007 US2)', () => {
+  const now = Date.parse('2026-11-09T10:00:00.000Z');
+  const ago = (ms: number) => new Date(now - ms).toISOString();
+
+  it('formats the answer time in English only (research R7)', () => {
+    expect(answeredAgo(ago(5 * 60_000), now)).toBe('5 min. ago');
+    expect(answeredAgo(ago(10_000), now)).toBe('1 min. ago');
+    expect(answeredAgo(ago(3 * 3_600_000), now)).toBe('3 hr. ago');
+    expect(answeredAgo(ago(2 * 86_400_000), now)).toBe(new Date(ago(2 * 86_400_000)).toLocaleDateString('en'));
+  });
+
+  it('shows only the English time and Ask again when answeredAt is given, even on a Vietnamese card', () => {
+    const opened = renderCard(craft, 'vi', [], {}, new Date().toISOString());
+    expect(opened.querySelector('.card__answered')?.textContent).toBe('1 min. ago');
+    expect(opened.querySelector('[data-action="ask-again"]')?.getAttribute('data-tip')).toBe('Hỏi lại');
+    // The bar is on top: Back first on the left (FR-012), the other actions on the right.
+    expect(opened.firstElementChild?.className).toBe('card__bar');
+    expect(opened.querySelector('.card__bar-left')?.firstElementChild?.getAttribute('data-tip')).toBe('Back');
+    expect([...opened.querySelectorAll('.card__bar-right [data-action]')].map(b => b.getAttribute('data-action'))).toEqual(['ask-again', 'pin', 'dismiss']);
+    const fresh = renderCard(craft, 'vi');
+    expect(fresh.querySelector('.card__answered')).toBeNull();
+    expect(fresh.querySelector('[data-action="ask-again"]')).toBeNull();
+    expect(fresh.querySelector('[data-action="back"]')).toBeNull();
+    expect(fresh.firstElementChild?.className).toBe('card__bar');
+    expect([...fresh.querySelectorAll('.card__bar-right [data-action]')].map(b => b.getAttribute('data-action'))).toEqual(['pin', 'dismiss']);
+  });
+
+  it('icon buttons show text only as a tooltip and an accessible name', () => {
+    const pin = renderCard(craft, 'vi').querySelector<HTMLButtonElement>('[data-action="pin"]')!;
+    expect(pin.textContent).toBe('');
+    expect(pin.getAttribute('data-tip')).toBe('Ghim');
+    expect(pin.getAttribute('aria-label')).toBe('Ghim');
+    expect(pin.querySelector('svg rect')).not.toBeNull();
   });
 });

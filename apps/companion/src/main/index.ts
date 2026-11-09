@@ -12,6 +12,7 @@ import type { ModelProvider } from '../model/provider.js';
 import { createController } from './controller.js';
 import { execGsettings, registerGnomeShortcut } from './gnome-shortcut.js';
 import { registerToggleHotkey } from './hotkey.js';
+import { createHistory } from './history.js';
 import { registerIpc } from './ipc.js';
 import { electronSecretStore } from './secret-store.js';
 import { createSettings } from './settings.js';
@@ -75,6 +76,7 @@ async function main(): Promise<void> {
 
   const controller = createController({
     settings, core, prompt, logger,
+    history: createHistory({ dir: userData, logger }),
     providerFor: key => scripted ?? createOllamaCloudProvider(key),
     scripted: scripted !== undefined,
     hotkeyError: () => hotkeyError,
@@ -88,6 +90,9 @@ async function main(): Promise<void> {
     acceptDisclosure: game => controller.acceptDisclosure(game),
     ask: (id, q) => controller.ask(id, q),
     cancel: id => controller.cancel(id),
+    listHistory: () => controller.listHistory(),
+    openHistory: q => controller.openHistory(q),
+    clearHistory: () => controller.clearHistory(),
     hide: () => hideOverlay(win),
     pin: rect => pinOverlay(win, rect),
     unpin: () => unpinOverlay(win),
