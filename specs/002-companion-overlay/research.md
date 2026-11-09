@@ -44,6 +44,25 @@ them. They do not block the design.
   pinned card, so its buttons (Dismiss, Unpin, follow-ups) took no clicks. Main now polls the cursor
   every 50 ms against the card rect and turns click-through off only over the card, as spike S1
   did. The `overlay:cardHover` channel is removed.
+- **T048 result (2026-11-09, same machine)**:
+  - Scripted model: the hotkey shows the question box with focus and Esc hides it (step 3); cards
+    render (step 4); a pinned card stays visible while the game takes clicks, and Dismiss, Unpin and
+    follow-ups work on it after the fix above (step 5). With a second app holding the hotkey, the
+    companion stays open and says how to change it (step 8). With an empty `GC_DATA_DIR`, the
+    banner shows the sync command (step 9).
+  - Real key (`gemma4:31b`, `fixture` retriever): 5 questions in a row without alt-tab, and
+    "Searching the wiki" shows as soon as Enter is pressed. Spear, Deerclops, Log Suit and Spider
+    gave correct cards, including "deer clops" with a space. "how do i survice winter?" gave a
+    not-found card: the `fixture` retriever matches substrings without ranking, so "survice" finds
+    nothing and even "winter" does not rank the Winter page in the top 5 (004 T004 replaces it).
+  - "how do i cràt a log suit" got a Vietnamese card, because the typo carries a Vietnamese
+    diacritic. `detectLang` is left as is, so short Vietnamese questions such as "Làm Spear?" stay
+    Vietnamese.
+  - Follow-ups copied drop rates and counts ("Monster Meat (50%)", "Meat x8"); they now use the
+    item name only.
+  - While the overlay is shown and not pinned, the full-screen window takes every click, so Esc,
+    the hotkey or Dismiss returns to the game. This is the current design; a pinned card lets clicks
+    through (FR-003).
 - **Chromium sandbox on Ubuntu 24.04 and later**: `kernel.apparmor_restrict_unprivileged_userns = 1`
   stops Electron from creating the user namespace its sandbox needs. Electron then falls back to the
   SUID `chrome-sandbox` helper and aborts, because pnpm installs that file without root ownership.
