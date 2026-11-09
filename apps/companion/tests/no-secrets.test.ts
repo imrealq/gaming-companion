@@ -46,7 +46,7 @@ describe('secrets', () => {
     const leak = Object.assign(new Error(`HTTP 401 Unauthorized: Authorization: Bearer ${KEY}`), { status: 401 });
     const provider = createScriptedProvider([leak], { keyCheck: 'valid' });
     const controller = createController({
-      settings, core: t.core, prompt: { text: 'P' }, logger, providerFor: () => provider, hotkeyError: () => null,
+      settings, core: t.core, prompt: { text: 'P' }, logger, providerFor: () => provider, hotkeyError: () => null, version: '1.2.3',
     });
     const r = recorder();
     registerIpc(r.ipc, {

@@ -137,7 +137,7 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
     }
 
     if (view.name === 'setup') {
-      root.append(renderSetup({ keyState: view.keyState, message: view.message }, setupActions));
+      root.append(renderSetup({ keyState: view.keyState, message: view.message }, setupActions), versionTag());
       root.querySelector('input')?.focus();
       return;
     }
@@ -165,7 +165,17 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
       }
       root.append(box);
     }
+    // A pinned card stays alone on screen over the game.
+    if (view.name !== 'pinned') root.append(versionTag());
     input?.focus();
+  }
+
+  /** The version, so a player can include it in a bug report. */
+  function versionTag(): HTMLElement {
+    const tag = document.createElement('p');
+    tag.className = 'version';
+    tag.textContent = `v${app.version}`;
+    return tag;
   }
 
   api.onShown(() => {

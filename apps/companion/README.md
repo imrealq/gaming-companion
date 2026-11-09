@@ -82,6 +82,24 @@ prompt or model change.
 pnpm companion:dist                                # release/GamingCompanion-<version>.AppImage
 ```
 
+## Release
+
+```bash
+pnpm companion:release                         # on main, after merging: bump, CHANGELOG, commit, tag
+pnpm companion:release -- --first-release      # the very first time: tag 0.1.0 without a bump
+pnpm companion:release -- --release-as minor   # pick the level yourself
+pnpm companion:release -- --dry-run            # show what would happen
+```
+
+`commit-and-tag-version` reads the Conventional Commits under `apps/companion` since the last
+`companion-v*` tag, bumps `version` in `package.json`, writes `CHANGELOG.md`, commits
+`chore(release): companion companion-vX.Y.Z` and creates the tag. Below 1.0, a breaking change bumps
+the minor version and `feat` or `fix` bump the patch version; from 1.0, `!` bumps major, `feat`
+minor and `fix` patch. Then run `pnpm companion:dist`: the AppImage name carries the version.
+
+The overlay shows the version under the question box, and every launch writes `started vX.Y.Z` to
+`logs/companion.log`, so a bug report can name the build.
+
 asar is turned off. sqlite-vec finds its `.so` with `require.resolve`, and SQLite cannot load an
 extension from inside an asar archive. better-sqlite3 v13 is an N-API module, so the same binary
 loads in Node (tests) and Electron, and no rebuild step is needed.

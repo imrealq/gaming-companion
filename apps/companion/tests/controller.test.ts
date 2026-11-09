@@ -27,7 +27,7 @@ async function controllerWith(env: NodeJS.ProcessEnv = {}) {
   const settings = await createSettings({ dir, secretStore: fakeSecretStore(), env });
   const used: string[] = [];
   const controller = createController({
-    settings, core: t.core, prompt: { text: 'P' }, logger: createLogger({ sink: () => undefined }), hotkeyError: () => null,
+    settings, core: t.core, prompt: { text: 'P' }, logger: createLogger({ sink: () => undefined }), hotkeyError: () => null, version: '1.2.3',
     providerFor: (key) => {
       used.push(key);
       return createScriptedProvider([], { keyCheck: KEYS[key] ?? 'invalid' });

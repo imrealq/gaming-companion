@@ -17,6 +17,8 @@ export interface AppState {
   hotkey: string;
   hotkeyError: string | null;
   disclosureAccepted: boolean;
+  /** The app version from package.json, shown in the overlay. */
+  version: string;
 }
 
 export interface Rect {

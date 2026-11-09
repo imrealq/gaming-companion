@@ -19,6 +19,8 @@ export interface ControllerDeps {
   /** Set when the dev switch is on: questions work without a key. */
   scripted?: boolean;
   hotkeyError(): string | null;
+  /** The app version (`app.getVersion()`). */
+  version: string;
 }
 
 export function createController(deps: ControllerDeps) {
@@ -56,6 +58,7 @@ export function createController(deps: ControllerDeps) {
         hotkey: pub.hotkey,
         hotkeyError: deps.hotkeyError(),
         disclosureAccepted: pub.disclosureAccepted,
+        version: deps.version,
       };
     },
 

@@ -14,7 +14,8 @@
     "eval:compare": "tsx packages/core/src/cli/eval-compare.ts",
     "bench:search": "tsx packages/core/src/cli/bench-search.ts",
     "companion": "pnpm --filter @gaming-companion/companion start",
-    "companion:dist": "pnpm --filter @gaming-companion/companion dist"
+    "companion:dist": "pnpm --filter @gaming-companion/companion dist",
+    "companion:release": "pnpm --filter @gaming-companion/companion release"
   },
   "lint-staged": {
     "*.{ts,tsx,mts,cts}": "eslint --fix --max-warnings=0"

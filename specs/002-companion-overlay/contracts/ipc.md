@@ -8,7 +8,7 @@ access. The API key never crosses this boundary in either direction, except once
 
 | Channel | Request | Response |
 |---------|---------|----------|
-| `app:state` | — | `{ keyState: KeyState, hasWikiData: boolean, syncCommand: string, hotkey: string, hotkeyError: string \| null, disclosureAccepted: boolean }` |
+| `app:state` | — | `{ keyState: KeyState, hasWikiData: boolean, syncCommand: string, hotkey: string, hotkeyError: string \| null, disclosureAccepted: boolean, version: string }` |
 | `settings:saveKey` | `{ apiKey: string }` | `{ keyState: KeyState, message: string \| null }` (runs the key check from research R9) |
 | `settings:acceptDisclosure` | — | `void` |
 | `question:ask` | `{ requestId: string, question: string }` | `AskResult` |

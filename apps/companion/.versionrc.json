@@ -1,0 +1,15 @@
+{
+  "tagPrefix": "companion-v",
+  "path": ".",
+  "releaseCommitMessageFormat": "chore(release): companion {{currentTag}}",
+  "types": [
+    { "type": "feat", "section": "Features" },
+    { "type": "fix", "section": "Bug Fixes" },
+    { "type": "perf", "section": "Performance" },
+    { "type": "refactor", "hidden": true },
+    { "type": "docs", "hidden": true },
+    { "type": "test", "hidden": true },
+    { "type": "build", "hidden": true },
+    { "type": "chore", "hidden": true }
+  ]
+}

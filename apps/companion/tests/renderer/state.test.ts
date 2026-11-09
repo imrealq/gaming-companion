@@ -7,7 +7,7 @@ const card: ActionCard = {
   type: 'craft', item: 'Spear', station: 'Science Machine',
   directIngredients: [{ name: 'Rope', qty: 1 }], rawMaterials: [{ name: 'Cut Grass', qty: 3, source: 'Grass Tuft' }], steps: ['Craft it'],
 };
-const ready: AppState = { keyState: 'valid', hasWikiData: true, syncCommand: 'pnpm sync', hotkey: 'Ctrl+Shift+Space', hotkeyError: null, disclosureAccepted: true };
+const ready: AppState = { keyState: 'valid', hasWikiData: true, syncCommand: 'pnpm sync', hotkey: 'Ctrl+Shift+Space', hotkeyError: null, disclosureAccepted: true, version: '1.2.3' };
 
 function deferred<T>() {
   let resolve!: (v: T) => void;
@@ -70,6 +70,15 @@ describe('overlay state machine', () => {
   it('US1-1: overlay:shown shows and focuses the question box', () => {
     expect(input()).not.toBeNull();
     expect(document.activeElement).toBe(input());
+  });
+
+  it('shows the app version under the overlay, but not next to a pinned card', async () => {
+    expect(root.querySelector('.version')?.textContent).toBe('v1.2.3');
+    submit('q');
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    expect(root.querySelector('.version')).not.toBeNull();
+    root.querySelector<HTMLButtonElement>('[data-action="pin"]')!.click();
+    expect(root.querySelector('.version')).toBeNull();
   });
 
   it('US1-2: Esc hides the overlay', () => {
@@ -209,6 +218,7 @@ describe('startup', () => {
     api = fakeApi({ ...ready, keyState: 'missing', disclosureAccepted: false });
     await startApp(root, api);
     expect(root.querySelector('.setup')).not.toBeNull();
+    expect(root.querySelector('.version')?.textContent).toBe('v1.2.3');
     root.querySelector('input')!.value = 'sk-1';
     root.querySelector<HTMLButtonElement>('[data-action="save"]')!.click();
     await flush();

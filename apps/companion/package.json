@@ -10,9 +10,11 @@
     "dist": "pnpm build && electron-builder --linux AppImage",
     "test": "vitest run",
     "eval": "tsx eval/cli.ts",
-    "spike:tools": "tsx spikes/tool-calls.ts"
+    "spike:tools": "tsx spikes/tool-calls.ts",
+    "release": "commit-and-tag-version"
   },
   "devDependencies": {
+    "commit-and-tag-version": "^13.3.0",
     "electron": "^45.2.3",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",

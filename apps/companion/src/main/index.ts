@@ -46,6 +46,7 @@ async function main(): Promise<void> {
 
   const settings = await createSettings({ dir: userData, secretStore: electronSecretStore, env: process.env });
   const logger = createLogger({ sink: line => fs.appendFileSync(logFile, `${line}\n`), secrets: () => [settings.apiKey()] });
+  logger.info('started', `v${app.getVersion()}`);
   const core = createWikiCore();
   const prompt = loadPrompt(path.join(appRoot, 'dist/prompts/system.v1.txt'));
 
@@ -58,6 +59,7 @@ async function main(): Promise<void> {
     providerFor: key => scripted ?? createOllamaCloudProvider(key),
     scripted: scripted !== undefined,
     hotkeyError: () => hotkeyError,
+    version: app.getVersion(),
   });
 
   const win: BrowserWindow = createOverlayWindow(appRoot);
