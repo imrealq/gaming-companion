@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.6](///compare/companion-v0.1.5...companion-v0.1.6) (2026-11-09)
+
+### Features
+
+* **companion:** show every marked picture on a prose line, in a gallery when more than 3 92e1739
+
 ## [0.1.5](///compare/companion-v0.1.4...companion-v0.1.5) (2026-11-09)
 
 ## [0.1.4](///compare/companion-v0.1.3...companion-v0.1.4) (2026-11-09)
