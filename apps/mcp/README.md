@@ -46,7 +46,7 @@ Both tools only read local data. To stop Claude Code from asking on every call, 
 The core reads `GC_DATA_DIR` (where the synced data lives) and `GC_RETRIEVER` (`fixture` or
 `maintainer`); this server has no settings of its own.
 
-Until 001 task T047 is done, the core uses the fixture retriever. It drops English stopwords and
+Until 004 task T004 is done, the core uses the fixture retriever. It drops English stopwords and
 returns a passage only when it contains every remaining term, so short queries such as
 `craft boards` work best. The maintainer retriever needs a local [Ollama](https://ollama.com) with
 the `nomic-embed-text` model; without it, search falls back to keywords and reports

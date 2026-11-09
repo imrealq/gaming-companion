@@ -43,7 +43,7 @@ Items 1 (`WikiCoreError` codes), 2 (`GC_DATA_DIR`), 3 (`MAX_QUERY_LENGTH`), 5 (`
   - On `main`, confirm that 001 is merged up to its US2 checkpoint. `packages/core/src/index.ts` must export `createWikiCore`, `WikiCore`, `WikiRetriever`, `SearchResponse`, `GetPageResult`, `WikiPageView`, `WikiCoreError` and `MAX_QUERY_LENGTH`, and `@gaming-companion/core/testing` must export `createFixtureDb` and `FakeEmbedder`.
   - Re-check the Open Coordination Items table above against `packages/core/src/index.ts`, and update this file if any item changed.
   - Run `git worktree add .worktree/feat/local-wiki-mcp -b feat/local-wiki-mcp main`. Do all later tasks in that worktree.
-  - **2026-11-09**: 001 was complete through US2 (T036) but not yet merged to `main`, so this branch is stacked on `feat/shared-wiki-core`. Rebase it onto `main` once 001 merges.
+  - **2026-11-09**: the branch first started from `feat/shared-wiki-core` before 001 was merged, and was then rebased onto `main` after the merge.
 - [X] T002 Confirm that `pnpm-workspace.yaml` already lists `"apps/*"` (001 T001); do not change it. Create `apps/mcp/package.json`:
   - name `@gaming-companion/mcp`, `"type": "module"`, `"private": true`
   - scripts `"start": "tsx src/main.ts"` and `"test": "vitest run"`
