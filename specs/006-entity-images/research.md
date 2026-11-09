@@ -147,6 +147,20 @@ Checked against `https://dontstarve.wiki.gg/api.php` on 2026-11-09 and against t
   involve the marks, so it is read as run-to-run noise on 12 questions. Grounded is far below 002
   SC-005 (≥ 90%) for both prompts: the judge mostly rejects raw material sources and tactics that are
   not in the passages read. That is a pre-existing answer-quality issue, tracked outside this feature.
+- **Follow-up (not in this feature)**: why grounded is low, from the judge's reasons on the v1 run
+  (7 of 12 failed):
+  1. *Missing lookups* (4 craft cards: Spear, Log Suit, Campfire, Science Machine): raw material
+     sources and extra steps are not in the passages read, because the model reads the item's page but
+     not each ingredient's page (Cut Grass sources are on the Cut Grass page). Fix options: tell the
+     model to `get_page` each raw material before writing its source, or write the source as unknown
+     when no passage gives it.
+  2. *Unsourced tactics* (2 mob cards: Beefalo, Hound): sensible tactics ("kite them") that the wiki
+     does not state. Fix: tactics only from passages, fewer entries when the wiki gives fewer.
+  3. *Wrong not-found* (Winter): the card says the wiki has no guide while the passages had one.
+  All runs so far used the **fixture retriever** (`fixture-1`: every query word must appear, no
+  ranking), which also starves the model of passages. Re-measure after 004 makes the maintainer
+  retriever the default (004 T007) before writing a prompt spec for points 1–3; run each prompt at
+  least twice, since one question is 8.3 points on 12.
 - **Marks check**: four v2 answers (Spear, Deerclops, winter, Log Suit) had marks on 9 of 11 prose
   lines; the 2 unmarked lines named no game thing. Every game name in the prose was marked.
 
