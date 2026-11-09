@@ -15,6 +15,12 @@ pnpm sync                                         # wiki data, once (spec 001)
 pnpm companion                                     # build, then electron --ozone-platform=x11 .
 ```
 
+Only one copy runs per user: starting the app again shows the running overlay. Started without
+`--ozone-platform=x11` (the AppImage, for example), the app relaunches itself in the background and
+the terminal gets its prompt back at once; stop it with `pkill -f GamingCompanion`. Errors go to
+`logs/companion.log` (see below). To watch Chromium's output, start the AppImage with
+`--ozone-platform=x11`, which skips the relaunch.
+
 The default hotkey is `CommandOrControl+Shift+Space` (Ctrl+Shift+Space on Linux). Esc or the
 hotkey hides the overlay. **Pin** keeps a card on screen while the game takes every click outside it.
 

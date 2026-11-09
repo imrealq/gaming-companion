@@ -21,9 +21,15 @@ import { createOverlayWindow, hideOverlay, pinOverlay, showOverlay, unpinOverlay
 // Electron always sets this switch to the platform it picked, so check the value, not hasSwitch.
 const needsX11Relaunch = process.platform === 'linux' && app.commandLine.getSwitchValue('ozone-platform') !== 'x11';
 if (needsX11Relaunch) {
-  spawn(process.env.APPIMAGE ?? process.execPath, [...process.argv.slice(1), '--ozone-platform=x11'], { detached: true, stdio: 'inherit' }).unref();
+  // The child outlives this process, so it must not write to the terminal it was started from.
+  spawn(process.env.APPIMAGE ?? process.execPath, [...process.argv.slice(1), '--ozone-platform=x11'], { detached: true, stdio: 'ignore' }).unref();
   app.exit(0);
 }
+
+// One instance per user: a second launch would lose the hotkey to the first, so it shows the
+// running overlay instead and exits.
+const isFirstInstance = needsX11Relaunch || app.requestSingleInstanceLock();
+if (!isFirstInstance) app.exit(0);
 
 /** GC_SCRIPTED_MODEL=<turns.json>: a fresh copy of the script answers every question (spec US1 test). */
 function scriptedProvider(file: string): ModelProvider {
@@ -66,6 +72,8 @@ async function main(): Promise<void> {
     unpin: () => unpinOverlay(win),
   });
 
+  app.on('second-instance', () => showOverlay(win));
+
   const hotkey = registerToggleHotkey(settings.hotkey(), () => {
     if (win.isVisible()) win.webContents.send('overlay:toggleHide');
     else showOverlay(win);
@@ -87,7 +95,7 @@ async function main(): Promise<void> {
 }
 
 app.on('window-all-closed', () => app.quit());
-if (!needsX11Relaunch) {
+if (!needsX11Relaunch && isFirstInstance) {
   main().catch((err: unknown) => {
     console.error(err);
     app.quit();
