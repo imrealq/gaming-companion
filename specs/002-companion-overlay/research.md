@@ -57,7 +57,7 @@ them. They do not block the design.
     nothing and even "winter" does not rank the Winter page in the top 5 (004 T004 replaces it).
     Spelled correctly, "How do I survive winter?" and "cách sống sót qua mùa đông" both gave
     generic cards in the question's language, from `Guides/Surviving Winter`. Whether they stay
-    grounded in the passages is left to the T054 judge.
+    grounded in the passages is left to the 004 T007 judge.
   - "how do i cràt a log suit" got a Vietnamese card, because the typo carries a Vietnamese
     diacritic. `detectLang` is left as is, so short Vietnamese questions such as "Làm Spear?" stay
     Vietnamese.
@@ -81,7 +81,7 @@ them. They do not block the design.
   - Electron 45 warned that the sync `safeStorage` calls are deprecated. The app now uses the async
     calls and decrypts the stored key once at startup; a key saved with `encryptString` still
     decrypts with `decryptStringAsync`.
-  - Section 4 is T054, which waits for the maintainer retriever (004 T004).
+  - Section 4 is the baseline evaluation, moved to 004 T007 (was T054) to run after 004 T004.
 - **Chromium sandbox on Ubuntu 24.04 and later**: `kernel.apparmor_restrict_unprivileged_userns = 1`
   stops Electron from creating the user namespace its sandbox needs. Electron then falls back to the
   SUID `chrome-sandbox` helper and aborts, because pnpm installs that file without root ownership.

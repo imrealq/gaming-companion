@@ -168,9 +168,9 @@ from US3. Story labels keep the spec's numbering.
 - [X] T051 [P] [US4] Create `eval/judge.ts` with `createGroundednessJudge(model: BaseChatModel)`, using `createLLMAsJudge` from `openevals` with its RAG groundedness prompt. It returns `{ grounded: boolean, reason: string }`. Also define a `Judge` type that the fake judge implements
 - [X] T052 [US4] Create `eval/harness.ts` with `runEval({ provider, answerModel, judgeModel, judge, core, prompt, questions, retrievalVersion, outDir })` and `compare(a, b)`, behaving as T049 describes. It reuses `runAnswerLoop` from T029 and writes `<outDir>/<ISO timestamp>-<answerModel>.json`, with `:` and `/` in the model name replaced by `-`. Depends on T029, T051. This makes T049 pass
 - [X] T053 [US4] Create `eval/cli.ts` with `eval run [--questions <path>] [--only <id,...>]` and `eval compare <a> <b>`. It reads `OLLAMA_API_KEY`, `GC_ANSWER_MODEL` and `GC_JUDGE_MODEL`, exits with code 2 when the key is missing, the models are equal or the core throws `no_data`, and prints totals and failed questions. `retrievalVersion` is `core.retriever.version`. Depends on T052
-- [ ] T054 [US4] Run `OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion eval run` on synced data. Commit the baseline run in `eval/runs/` and write its totals compared with SC-003, SC-005 and SC-006 in the pull request description
+- T054 moved to [004-hybrid-retrieval/tasks.md](../004-hybrid-retrieval/tasks.md) as T007: a baseline taken with the `fixture` retriever would not be a useful reference (research R2, T048 result).
 
-**Checkpoint**: The evaluation runs offline in tests and online on demand, and a baseline exists for future prompt and model changes (Constitution IV).
+**Checkpoint**: The evaluation runs offline in tests and online on demand. The baseline for future prompt and model changes (Constitution IV) is 004 T007.
 
 ---
 
@@ -260,16 +260,16 @@ Task: "T032 src/renderer/cards.ts"
 
 ### Incremental delivery
 
-5. US4: the baseline evaluation run (T054) is committed. From here on, every prompt or model change
-   includes a before and after compare.
+5. US4: the baseline evaluation run (004 T007, was T054) is committed once the maintainer retriever
+   is the default. From then on, every prompt or model change includes a before and after compare.
 6. US5: follow-ups.
 7. Polish: AppImage, README, secrets audit, full quickstart.
 
 ## Notes
 
 - No task implements BM25, vector search, fusion or ranking. That work belongs to the maintainer in
-  001 (Constitution III).
+  004 (Constitution III).
 - Commit after each task or logical group, with Conventional Commits and without AI attribution
   (AGENTS.md).
-- Spikes T008 and T009 and tasks T048, T054 and T064 need the maintainer's machine, a real key or
+- Spikes T008 and T009 and tasks T048 and T064 need the maintainer's machine, a real key or
   DST. An agent cannot finish them alone.

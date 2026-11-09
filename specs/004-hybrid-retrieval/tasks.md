@@ -33,10 +33,12 @@ These tasks were Phase 6 (T044–T048) and step 6 of T051 in 001.
   - `pnpm bench:search` with the maintainer retriever: p95 under 2 s (SC-002). Record the result in `packages/core/eval/runs/README.md`.
   - `unshare -rn pnpm test` passes, and `pnpm lint` and `pnpm typecheck` are clean.
   - Rerun the 002 and 003 quickstart search scenarios that were written for the fixture retriever.
+- [ ] T007 Run the 002 answer evaluation baseline with the maintainer retriever: `OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion eval run` on fully synced data. Commit the run in `apps/companion/eval/runs/`, and write its totals against 002 SC-003, SC-005 and SC-006 in the pull request description. From then on, every 002 prompt or model change includes a before and after compare (Constitution IV). (was 002 T054)
 
 ---
 
 ## Dependencies & Execution Order
 
 - T001 ∥ T002 → T003 → T004 → T005 → T006.
+- T007 needs T004 (the maintainer retriever is the default) and 002 merged.
 - Every later ranking change ships with before/after evaluation runs (Constitution IV).
