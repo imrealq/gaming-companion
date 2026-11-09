@@ -92,7 +92,7 @@ loads in Node (tests) and Electron, and no rebuild step is needed.
 ## Release
 
 ```bash
-pnpm companion:release                         # on main, after merging: bump, CHANGELOG, commit, tag
+pnpm companion:release                         # bump, CHANGELOG, commit, tag (post-merge runs it for you)
 pnpm companion:release --first-release         # the very first time: tag 0.1.0 without a bump
 pnpm companion:release --release-as minor      # pick the level yourself
 pnpm companion:release --dry-run               # show what would happen
@@ -105,6 +105,11 @@ the minor version and `feat` or `fix` bump the patch version; from 1.0, `!` bump
 minor and `fix` patch. Then run `pnpm companion:dist`: the AppImage name carries the version.
 Pass options straight after the script name, without `--`: pnpm forwards a `--` and
 `commit-and-tag-version` then ignores the options, so `-- --dry-run` makes a real release.
+
+The husky `post-merge` hook runs `pnpm companion:release` after a merge into `main` that brings
+commits under `apps/companion` since the last tag, so every such merge ends with a release commit
+and tag. Squash merges skip it, since they make no commit; run the release yourself after
+committing. Set `HUSKY=0` on the merge to skip the hook.
 
 The overlay shows the version under the question box, and every launch writes `started vX.Y.Z` to
 `logs/companion.log`, so a bug report can name the build.

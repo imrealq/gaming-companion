@@ -1,0 +1,15 @@
+# Bump the companion version after a merge into main, when the merge brought
+# commits under apps/companion since the last companion-v* tag.
+
+# $1 is 1 for a squash merge: no commit was made yet, so there is nothing to release.
+[ "$1" = "1" ] && exit 0
+[ "$(git branch --show-current)" = "main" ] || exit 0
+
+tag=$(git describe --tags --abbrev=0 --match 'companion-v*' 2>/dev/null) || exit 0
+[ -n "$(git log --format=%H "$tag"..HEAD -- apps/companion)" ] || exit 0
+
+echo "husky - post-merge: new companion commits since $tag, running companion:release"
+# git still holds MERGE_HEAD while this hook runs, and refuses the release commit
+# until that state is cleared. The merge commit is already made.
+git merge --quit
+pnpm companion:release
