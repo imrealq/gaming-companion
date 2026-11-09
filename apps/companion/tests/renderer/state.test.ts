@@ -187,6 +187,27 @@ describe('startup', () => {
     expect(root.querySelector('input.question')).not.toBeNull();
   });
 
+  it('Esc and the hotkey hide the key screen, and showing again returns to it', async () => {
+    document.body.innerHTML = '<div id="root"></div>';
+    root = document.getElementById('root')!;
+    api = fakeApi({ ...ready, keyState: 'missing', disclosureAccepted: false });
+    api.saveKey.mockResolvedValueOnce({ keyState: 'invalid' as const, message: 'Ollama Cloud rejected the API key.' } as never);
+    await startApp(root, api);
+    root.querySelector('input')!.value = 'sk-wrong';
+    root.querySelector<HTMLButtonElement>('[data-action="save"]')!.click();
+    await flush();
+
+    root.querySelector('input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(api.hide).toHaveBeenCalledTimes(1);
+    api.shown();
+    expect(root.querySelector('.setup')?.textContent).toContain('rejected');
+
+    api.toggleHide();
+    expect(api.hide).toHaveBeenCalledTimes(2);
+    api.shown();
+    expect(root.querySelector('.setup')?.textContent).toContain('rejected');
+  });
+
   it('shows the hotkey error banner and opens the overlay', async () => {
     document.body.innerHTML = '<div id="root"></div>';
     root = document.getElementById('root')!;

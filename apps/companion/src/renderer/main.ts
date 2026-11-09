@@ -32,7 +32,8 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
   const hide = () => {
     if (currentId) void api.cancel(currentId);
     currentId = null;
-    setView({ name: 'hidden' });
+    // The key screen keeps its state, so showing the overlay again returns to it.
+    if (view.name !== 'setup') setView({ name: 'hidden' });
     api.hide();
   };
 
@@ -167,11 +168,9 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
     if (view.name === 'setup') return render();
     setView(view.name === 'hidden' || view.name === 'pinned' ? { name: 'input' } : view);
   });
-  api.onToggleHide(() => {
-    if (view.name !== 'setup') hide();
-  });
+  api.onToggleHide(hide);
   root.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && view.name !== 'setup' && view.name !== 'hidden') hide();
+    if (e.key === 'Escape' && view.name !== 'hidden') hide();
   });
 
   render();
