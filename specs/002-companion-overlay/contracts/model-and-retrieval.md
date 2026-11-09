@@ -31,7 +31,7 @@ The app imports only the public API defined in
 
 | App need | 001 API used |
 |----------|--------------|
-| Open the core | `createWikiCore({ retriever })`. Tests use `createFixtureDb()` from `@gaming-companion/core/testing` with `retriever: "fixture"`. The app uses the core's default (`GC_RETRIEVER`, else `fixture` until 001 T047, then `maintainer`). |
+| Open the core | `createWikiCore({ retriever })`. Tests use `createFixtureDb()` from `@gaming-companion/core/testing` with `retriever: "fixture"`. The app uses the core's default (`GC_RETRIEVER`, else `fixture` until 004 T004, then `maintainer`). |
 | Passage search | `core.retriever.search(query, { k: 5 })` → `SearchResponse`. The app uses `search()` instead of `invoke()` so it gets `degraded` directly. |
 | Page read | `core.pages.getPage(title)` → `GetPageResult` (`found` or `not_found` with `suggestions`) |
 | Missing data | `WikiCoreError` with `code: "no_data"`. The message already names `pnpm sync`, and the app maps it to `AskResult.kind = "no_wiki_data"`. |
