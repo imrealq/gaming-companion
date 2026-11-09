@@ -26,10 +26,22 @@ if (needsX11Relaunch) {
   app.exit(0);
 }
 
-// One instance per user: a second launch would lose the hotkey to the first, so it shows the
-// running overlay instead and exits.
-const isFirstInstance = needsX11Relaunch || app.requestSingleInstanceLock();
-if (!isFirstInstance) app.exit(0);
+// One instance per user: a second launch would lose the hotkey to the first. A launch of the same
+// version shows the running overlay and exits. A launch of another version asks the running one to
+// quit and takes the lock once it is free, so a new build replaces the old one.
+type LockData = { version: string; retry: boolean };
+const LOCK_RETRIES = 12;
+const LOCK_RETRY_MS = 250;
+
+async function takeInstanceLock(): Promise<boolean> {
+  const version = app.getVersion();
+  if (app.requestSingleInstanceLock({ version, retry: false } satisfies LockData)) return true;
+  for (let i = 0; i < LOCK_RETRIES; i++) {
+    await new Promise(resolve => setTimeout(resolve, LOCK_RETRY_MS));
+    if (app.requestSingleInstanceLock({ version, retry: true } satisfies LockData)) return true;
+  }
+  return false;
+}
 
 /** GC_SCRIPTED_MODEL=<turns.json>: a fresh copy of the script answers every question (spec US1 test). */
 function scriptedProvider(file: string): ModelProvider {
@@ -74,7 +86,18 @@ async function main(): Promise<void> {
     unpin: () => unpinOverlay(win),
   });
 
-  app.on('second-instance', () => showOverlay(win));
+  app.on('second-instance', (_event, _argv, _cwd, data) => {
+    const other = data as Partial<LockData> | null;
+    // Each retry of a launch that is waiting for this instance to quit fires the event again.
+    if (other?.retry) return;
+    if (other?.version && other.version !== app.getVersion()) {
+      logger.info('quitting for', `v${other.version}`);
+      app.quit();
+    }
+    else {
+      showOverlay(win);
+    }
+  });
 
   const hotkey = registerToggleHotkey(settings.hotkey(), () => {
     if (win.isVisible()) win.webContents.send('overlay:toggleHide');
@@ -97,9 +120,14 @@ async function main(): Promise<void> {
 }
 
 app.on('window-all-closed', () => app.quit());
-if (!needsX11Relaunch && isFirstInstance) {
-  main().catch((err: unknown) => {
-    console.error(err);
-    app.quit();
-  });
+if (!needsX11Relaunch) {
+  takeInstanceLock()
+    .then(async (locked) => {
+      if (locked) await main();
+      else app.exit(0);
+    })
+    .catch((err: unknown) => {
+      console.error(err);
+      app.quit();
+    });
 }

@@ -15,7 +15,8 @@ pnpm sync                                         # wiki data, once (spec 001)
 pnpm companion                                     # build, then electron --ozone-platform=x11 .
 ```
 
-Only one copy runs per user: starting the app again shows the running overlay. Started without
+Only one copy runs per user: starting the same version again shows the running overlay, and
+starting another version quits the running copy and takes its place. Started without
 `--ozone-platform=x11` (the AppImage, for example), the app relaunches itself in the background and
 the terminal gets its prompt back at once; stop it with `pkill -f GamingCompanion`. Errors go to
 `logs/companion.log` (see below). To watch Chromium's output, start the AppImage with
