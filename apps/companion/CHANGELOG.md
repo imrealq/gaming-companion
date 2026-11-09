@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.10](///compare/companion-v0.1.9...companion-v0.1.10) (2026-11-09)
+
+### Features
+
+* **companion:** keep and reopen the last 10 questions f3fba20
+
 ## [0.1.9](///compare/companion-v0.1.8...companion-v0.1.9) (2026-11-09)
 
 ## [0.1.8](///compare/companion-v0.1.7...companion-v0.1.8) (2026-11-09)
