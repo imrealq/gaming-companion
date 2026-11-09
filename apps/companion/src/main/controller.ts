@@ -62,10 +62,14 @@ export function createController(deps: ControllerDeps) {
     async saveKey(apiKey: string): Promise<{ keyState: KeyState; message: string | null }> {
       const key = apiKey.trim();
       if (!key) return { keyState, message: 'Enter an API key.' };
-      const saved = settings.saveKey(key);
-      if (!saved.ok) return { keyState: saved.keyState, message: null };
-      keyState = await deps.providerFor(key).checkKey(settings.answerModel(), AbortSignal.timeout(KEY_CHECK_TIMEOUT_MS));
-      if (keyState !== 'valid') logger.info(`key check: ${keyState}`);
+      // Check first: a rejected key must not replace a working one that is already stored.
+      const checked = await deps.providerFor(key).checkKey(settings.answerModel(), AbortSignal.timeout(KEY_CHECK_TIMEOUT_MS));
+      if (checked !== 'valid') logger.info(`key check: ${checked}`);
+      if (checked === 'valid' || checked === 'no_credit') {
+        const saved = settings.saveKey(key);
+        if (!saved.ok) return { keyState: saved.keyState, message: null };
+      }
+      keyState = checked;
       buildService();
       return { keyState, message: null };
     },

@@ -48,7 +48,10 @@ export function createSettings({ dir, secretStore, env }: { dir: string; secretS
     fs.chmodSync(file, 0o600);
   };
 
+  // A key entered in the app wins over OLLAMA_API_KEY for the rest of the session.
+  let entered: string | undefined;
   const apiKey = (): string | undefined => {
+    if (entered) return entered;
     if (env.OLLAMA_API_KEY) return env.OLLAMA_API_KEY;
     if (!stored.apiKeyCiphertext || !secretStore.isAvailable()) return undefined;
     return secretStore.decrypt(Buffer.from(stored.apiKeyCiphertext, 'base64'));
@@ -59,6 +62,7 @@ export function createSettings({ dir, secretStore, env }: { dir: string; secretS
       if (!secretStore.isAvailable() || secretStore.backend() === 'basic_text') return { ok: false, keyState: 'no_keyring' };
       stored.apiKeyCiphertext = secretStore.encrypt(key).toString('base64');
       write();
+      entered = key;
       return { ok: true };
     },
     acceptDisclosure(): void {

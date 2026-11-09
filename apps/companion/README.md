@@ -32,12 +32,14 @@ whole list, so the overlay can be checked without Ollama Cloud. The key screen i
 
 On first launch the key screen explains that your questions and wiki excerpts are sent to Ollama
 Cloud. The key is checked with a one-token request, encrypted with Electron `safeStorage` and
-saved in `settings.json` with mode `0600`. It is never logged and never sent to the renderer.
+saved in `settings.json` with mode `0600` only when Ollama Cloud accepts it, so a rejected key
+never replaces a working one. It is never logged and never sent to the renderer.
 
 - On Linux a keyring is required (`gnome-keyring` or KWallet). If Electron falls back to
   `basic_text`, the app refuses to save the key.
 - `OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion start` uses a key from the
-  environment instead. It is never written to disk. This is also the easiest way to try an
+  environment instead. It is never written to disk, and a key entered in the app replaces it for
+  the rest of that run. This is also the easiest way to try an
   invalid key (quickstart section 3, step 7).
 
 ## `settings.json`
