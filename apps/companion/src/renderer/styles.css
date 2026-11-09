@@ -71,10 +71,16 @@ button:hover { background: rgba(224, 160, 64, 0.32); }
 .card__section h3 { margin: 8px 0 2px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .card ul, .card ol { margin: 0; padding-left: 20px; }
 .card__field { margin: 2px 0; }
-/* Spec 006: wiki pictures in fixed boxes, so text layout does not move. */
-.card__picture, .card__inline-picture { object-fit: contain; image-rendering: pixelated; vertical-align: middle; }
-.card__picture { width: 48px; height: 48px; margin-right: 8px; }
-.card__inline-picture { width: 20px; height: 20px; margin-right: 4px; }
+/* Spec 006: wiki pictures in fixed boxes, so text lines up. Title 64 px on the right, lead 40 px in a
+   fixed slot (empty when the name has no picture), other names' pictures 32 px at the end of the line. */
+.card__picture, .card__lead-picture, .card__trail-picture, .card__slot { flex: none; object-fit: contain; }
+.card__title { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.card__picture { width: 64px; height: 64px; }
+.card ul:has(> .card__row) { padding-left: 0; list-style: none; }
+.card__row { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.card__lead-picture, .card__slot { width: 40px; height: 40px; }
+.card__text { flex: 1; }
+.card__trail-picture { width: 32px; height: 32px; vertical-align: middle; margin-left: 4px; }
 .card__label { color: var(--muted); }
 .card__actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
 .card--not-found { border-style: dashed; border-color: var(--muted); }

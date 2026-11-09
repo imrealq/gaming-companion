@@ -34,9 +34,16 @@ Steps, tactics and points get none.
 
 ## Rendering
 
-- Title: picture in a 48×48 box before the title text. Inline: 20×20 box before the entry text.
-  `object-fit: contain`, pixelated scaling for images up to 64 px.
+- Title: 64×64 picture on the right of the title text, so the text does not move.
+- List entries (ingredients, raw materials, drops): a fixed 40×40 slot before the text holds the
+  entry's picture, or stays empty when it has none, so every line's text starts at the same x. A card
+  with no pictures at all gets no slots.
+- Other names on a line (raw material source, station): 32×32 pictures at the end of the line, never
+  inside the text.
+- `object-fit: contain`, smooth scaling (no `pixelated`: it only suits upscaled pixel art). Sizes
+  chosen from a side-by-side preview with real DST pictures (20 px and 24 px were too small to tell
+  apart).
 - `alt` is the name; `title` is the page title. Created with `createElement('img')`, `src` set only
   when it matches `^data:image/(png|jpeg|webp|gif);base64,`.
-- `error` event on an image removes the element (FR-014).
+- `error` event on a lead picture replaces it with the empty slot; on other pictures it removes them (FR-014).
 - CSP: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:`.

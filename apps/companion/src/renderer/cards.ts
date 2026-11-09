@@ -21,12 +21,13 @@ function list(tag: 'ul' | 'ol', items: (string | Node)[][]): HTMLElement {
   for (const parts of items) {
     const li = el('li');
     li.append(...parts);
+    if (parts.some(p => p instanceof HTMLElement && p.classList.contains('card__text'))) li.className = 'card__row';
     node.append(li);
   }
   return node;
 }
 
-/** Spec 006 FR-013/FR-014: only `data:` raster images; a picture that fails to load is removed. */
+/** Spec 006 FR-013/FR-014: only `data:` raster images. */
 const PICTURE_SRC = /^data:image\/(png|jpeg|webp|gif);base64,/;
 
 type Pictures = Record<string, CardPicture>;
@@ -37,19 +38,28 @@ function picture(pictures: Pictures, name: string, className: string): HTMLImage
   const img = el('img', className);
   img.alt = name;
   img.title = p.pageTitle;
-  img.addEventListener('error', () => img.remove());
+  // A failed lead picture leaves its empty slot, so the text stays aligned (FR-014).
+  img.addEventListener('error', () => (className === 'card__lead-picture' ? img.replaceWith(el('span', 'card__slot')) : img.remove()));
   img.src = p.src;
   return [img];
 }
 
-/** Inline picture, then the name as text. */
-function named(pictures: Pictures, name: string): (string | Node)[] {
-  return [...picture(pictures, name, 'card__inline-picture'), name];
+/** Spec 006 FR-013: the lead picture (40 px) sits in a fixed slot so text lines up; pictures of
+ *  other names on the line trail at the end (32 px). Cards without any picture get no slot. */
+function row(pictures: Pictures, lead: string, text: string, trail: string[] = []): (string | Node)[] {
+  if (Object.keys(pictures).length === 0) return [text];
+  const slot = picture(pictures, lead, 'card__lead-picture');
+  return [
+    slot[0] ?? el('span', 'card__slot'),
+    el('span', 'card__text', text),
+    ...trail.flatMap(name => picture(pictures, name, 'card__trail-picture')),
+  ];
 }
 
+/** The title picture (64 px) sits on the right, so the title text does not move. */
 function title(pictures: Pictures, name: string): HTMLElement {
   const node = el('h2', 'card__title');
-  node.append(...picture(pictures, name, 'card__picture'), name);
+  node.append(el('span', undefined, name), ...picture(pictures, name, 'card__picture'));
   return node;
 }
 
@@ -59,11 +69,9 @@ function section(title: string, body: HTMLElement): HTMLElement {
   return node;
 }
 
-function field(label: string, value: string | (string | Node)[]): HTMLElement {
+function field(label: string, value: string, trail: Node[] = []): HTMLElement {
   const node = el('p', 'card__field');
-  const span = el('span');
-  span.append(...(typeof value === 'string' ? [value] : value));
-  node.append(el('span', 'card__label', `${label}: `), span);
+  node.append(el('span', 'card__label', `${label}: `), el('span', undefined, value), ...trail);
   return node;
 }
 
@@ -84,13 +92,9 @@ export function renderCard(card: ActionCard, lang: Lang, followUps: string[] = [
     case 'craft':
       root.append(
         title(pictures, card.item),
-        field(t.station, card.station === null ? t.unknown : named(pictures, card.station)),
-        section(t.ingredients, list('ul', card.directIngredients.map(i => [...named(pictures, i.name), ` × ${i.qty}`]))),
-        section(t.raw, list('ul', card.rawMaterials.map((m) => {
-          const source = el('span', 'card__source');
-          source.append(...named(pictures, m.source));
-          return [...named(pictures, m.name), ` × ${m.qty} (`, source, ')'];
-        }))),
+        field(t.station, card.station ?? t.unknown, card.station === null ? [] : picture(pictures, card.station, 'card__trail-picture')),
+        section(t.ingredients, list('ul', card.directIngredients.map(i => row(pictures, i.name, `${i.name} × ${i.qty}`)))),
+        section(t.raw, list('ul', card.rawMaterials.map(m => row(pictures, m.name, `${m.name} × ${m.qty} (${m.source})`, [m.source])))),
         section(t.steps, list('ol', card.steps.map(s => [s]))),
       );
       break;
@@ -101,7 +105,7 @@ export function renderCard(card: ActionCard, lang: Lang, followUps: string[] = [
         field(t.damage, card.damage ?? t.unknown),
         section(t.tactics, list('ul', card.tactics.map(s => [s]))),
       );
-      if (card.drops.length > 0) root.append(section(t.drops, list('ul', card.drops.map(d => named(pictures, d)))));
+      if (card.drops.length > 0) root.append(section(t.drops, list('ul', card.drops.map(d => row(pictures, d, d)))));
       break;
     case 'generic':
       root.append(card.notFound ? el('h2', 'card__title', card.title) : title(pictures, card.title), list('ul', card.points.map(s => [s])));

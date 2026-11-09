@@ -120,7 +120,7 @@ The maintainer runs sync again. Pictures for changed pages are updated, pictures
 - **FR-010**: Cards for any other game MUST show no pictures.
 - **FR-011**: A DST card MUST show a picture for each of these names that resolves through FR-009: the title (craft item, mob name, generic title), the station, each direct ingredient, each raw material, each raw material source, each mob drop.
 - **FR-012**: Matching MUST be exact on title or alias, ignoring case and `_` versus space only. No fuzzy, partial or search-based matching.
-- **FR-013**: The title picture MUST be shown in a fixed box larger than the inline pictures next to list entries, and no picture MUST change the card text layout. Each picture's alternative text MUST be the name it stands for.
+- **FR-013**: The title picture MUST be shown at 64 px on the right of the title. Each list entry MUST have a fixed 40 px picture slot before its text, empty when the entry has no picture, so text lines up. Pictures of other names on a line (source, station) MUST be shown at 32 px at the end of the line. No picture MUST be placed inside text. Each picture's alternative text MUST be the name it stands for.
 - **FR-014**: A missing or unreadable picture MUST leave its name as plain text.
 - **FR-015**: The model MUST NOT choose or write pictures or picture URLs; the app derives them from names on the card.
 

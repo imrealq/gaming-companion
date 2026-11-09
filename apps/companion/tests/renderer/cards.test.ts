@@ -63,6 +63,7 @@ describe('renderCard', () => {
     const el = renderCard(craft, 'en', [], { 'Spear': pic('Spear'), 'Twigs': pic('Twigs'), 'Grass Tuft': pic('Grass') });
     const title = el.querySelector<HTMLElement>('.card__title')!;
     const head = title.querySelector<HTMLImageElement>('img.card__picture');
+    expect(title.lastElementChild).toBe(head);
     expect(head?.getAttribute('src')).toBe(PNG);
     expect(head?.alt).toBe('Spear');
     expect(head?.title).toBe('Spear');
@@ -70,16 +71,26 @@ describe('renderCard', () => {
 
     const items = [...el.querySelectorAll('li')];
     const twigs = items.find(li => text(li).startsWith('Twigs'))!;
-    expect(twigs.firstElementChild?.matches('img.card__inline-picture')).toBe(true);
+    expect(twigs.firstElementChild?.matches('img.card__lead-picture')).toBe(true);
+    // A name without a picture keeps an empty slot, so its text lines up with the others.
     const rope = items.find(li => text(li).startsWith('Rope'))!;
     expect(rope.querySelector('img')).toBeNull();
-    const source = el.querySelector<HTMLImageElement>('img[alt="Grass Tuft"]');
-    expect(source?.title).toBe('Grass');
-    expect(source?.classList.contains('card__inline-picture')).toBe(true);
+    expect(rope.firstElementChild?.matches('span.card__slot')).toBe(true);
+    // The source's picture trails at the end of the raw material line.
+    const raw = items.find(li => text(li).startsWith('Cut Grass'))!;
+    expect(raw.lastElementChild?.matches('img.card__trail-picture[alt="Grass Tuft"]')).toBe(true);
+    expect((raw.lastElementChild as HTMLImageElement).title).toBe('Grass');
+    expect(text(raw)).toBe('Cut Grass × 3 (Grass Tuft)');
   });
 
-  it('renders no pictures when none are given', () => {
-    expect(renderCard(craft, 'en').querySelector('img')).toBeNull();
+  it('renders no pictures and no empty slots when none are given', () => {
+    const el = renderCard(craft, 'en');
+    expect(el.querySelector('img, .card__slot, .card__row')).toBeNull();
+  });
+
+  it('shows the station picture at the end of the station line', () => {
+    const el = renderCard({ ...craft, station: 'Science Machine' }, 'en', [], { 'Science Machine': pic('Science Machine') });
+    expect(el.querySelector('.card__field')?.lastElementChild?.matches('img.card__trail-picture')).toBe(true);
   });
 
   it('rejects pictures that are not data: raster images', () => {
@@ -91,11 +102,13 @@ describe('renderCard', () => {
     expect(el.querySelector('img')).toBeNull();
   });
 
-  it('removes a picture that fails to load and keeps the text', () => {
+  it('replaces a picture that fails to load with an empty slot and keeps the text', () => {
     const el = renderCard(craft, 'en', [], { Twigs: pic('Twigs') });
     const img = el.querySelector('img')!;
+    const li = img.closest('li')!;
     img.dispatchEvent(new Event('error'));
     expect(el.querySelector('img')).toBeNull();
+    expect(li.firstElementChild?.matches('span.card__slot')).toBe(true);
     expect(text(el)).toMatch(/Twigs\s*×\s*2/);
   });
 
@@ -108,7 +121,7 @@ describe('renderCard', () => {
     const el = renderCard(mob, 'en', [], { Deerclops: pic('Deerclops/DST'), Eyeball: pic('Deerclops Eyeball') });
     expect(el.querySelector<HTMLImageElement>('.card__title img.card__picture')?.title).toBe('Deerclops/DST');
     const drop = [...el.querySelectorAll('li')].find(li => text(li) === 'Eyeball')!;
-    expect(drop.querySelector('img.card__inline-picture')).not.toBeNull();
+    expect(drop.querySelector('img.card__lead-picture')).not.toBeNull();
     expect([...el.querySelectorAll('li')].find(li => text(li) === 'Kite')!.querySelector('img')).toBeNull();
   });
 });
