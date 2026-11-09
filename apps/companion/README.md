@@ -40,6 +40,8 @@ On first launch the key screen explains that your questions and wiki excerpts ar
 Cloud. The key is checked with a one-token request, encrypted with Electron `safeStorage` and
 saved in `settings.json` with mode `0600` only when Ollama Cloud accepts it, so a rejected key
 never replaces a working one. It is never logged and never sent to the renderer.
+The same screen has a game list. It holds only Don't Starve Together, selected by default, and
+the choice is saved when setup finishes.
 
 - On Linux a keyring is required (`gnome-keyring` or KWallet). If Electron falls back to
   `basic_text`, the app refuses to save the key.
@@ -60,6 +62,7 @@ Logs go to `logs/companion.log` in the same directory.
 | `hotkey` | `CommandOrControl+Shift+Space` | — |
 | `apiKeyCiphertext` | absent | `OLLAMA_API_KEY` (plaintext, never stored) |
 | `disclosureAccepted` | `false` | — |
+| `game` | `dst` | — |
 
 Edit `hotkey` and restart if the app reports that the hotkey is taken.
 

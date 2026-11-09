@@ -39,7 +39,7 @@ describe('createSettings', () => {
   it('uses OLLAMA_API_KEY from the environment and never writes it', async () => {
     const s = await createSettings({ dir, secretStore: fakeSecretStore(), env: { OLLAMA_API_KEY: 'sk-env-7' } });
     expect(s.apiKey()).toBe('sk-env-7');
-    s.acceptDisclosure();
+    s.acceptDisclosure('dst');
     expect(fs.readFileSync(file(), 'utf8')).not.toContain('sk-env-7');
   });
 
@@ -68,8 +68,20 @@ describe('createSettings', () => {
   });
 
   it('remembers the accepted disclosure', async () => {
-    (await createSettings({ dir, secretStore: fakeSecretStore(), env: {} })).acceptDisclosure();
+    (await createSettings({ dir, secretStore: fakeSecretStore(), env: {} })).acceptDisclosure('dst');
     expect((await createSettings({ dir, secretStore: fakeSecretStore(), env: {} })).publicState().disclosureAccepted).toBe(true);
+  });
+
+  it('I2: saves the game with the disclosure and reads it back', async () => {
+    (await createSettings({ dir, secretStore: fakeSecretStore(), env: {} })).acceptDisclosure('dst');
+    expect(read().game).toBe('dst');
+    expect((await createSettings({ dir, secretStore: fakeSecretStore(), env: {} })).game().id).toBe('dst');
+  });
+
+  it('I3: resolves a missing or unknown game to DST', async () => {
+    expect((await createSettings({ dir, secretStore: fakeSecretStore(), env: {} })).game()).toEqual({ id: 'dst', name: 'Don\'t Starve Together' });
+    fs.writeFileSync(file(), JSON.stringify({ game: 'nope' }));
+    expect((await createSettings({ dir, secretStore: fakeSecretStore(), env: {} })).game().id).toBe('dst');
   });
 
   it('stores the key again when the keyring asks for re-encryption', async () => {

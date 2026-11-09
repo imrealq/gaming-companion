@@ -52,7 +52,7 @@ describe('secrets', () => {
     registerIpc(r.ipc, {
       appState: () => controller.appState(),
       saveKey: key => controller.saveKey(key),
-      acceptDisclosure: () => controller.acceptDisclosure(),
+      acceptDisclosure: game => controller.acceptDisclosure(game),
       ask: (id, q) => controller.ask(id, q),
       cancel: id => controller.cancel(id),
       hide: () => undefined, pin: () => undefined, unpin: () => undefined,

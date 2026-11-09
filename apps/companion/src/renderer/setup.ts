@@ -1,15 +1,19 @@
 // US3: key screen with the Ollama Cloud disclosure (FR-012).
+import type { GameOption } from '../shared/games.js';
 import type { KeyState } from '../shared/ipc-types.js';
 
 export interface SetupView {
   keyState: KeyState;
   message: string | null;
+  /** The selected game id. */
+  game: string;
+  games: GameOption[];
 }
 
 export interface SetupActions {
-  save(apiKey: string): void;
+  save(apiKey: string, game: string): void;
   /** The key is already valid (for example from OLLAMA_API_KEY); only the disclosure is left. */
-  accept(): void;
+  accept(game: string): void;
   retry(): void;
   replace(): void;
 }
@@ -38,10 +42,24 @@ export function renderSetup(view: SetupView, actions: SetupActions): HTMLElement
     + 'The key is stored encrypted on this computer and is never logged.'),
   );
 
+  // 005 FR-001: the game list, with the current game selected.
+  const select = el('select', 'question');
+  select.id = 'setup-game';
+  for (const g of view.games) {
+    const option = el('option', undefined, g.name);
+    option.value = g.id;
+    select.append(option);
+  }
+  select.value = view.game;
+  select.disabled = view.keyState === 'checking';
+  const label = el('label', 'field', 'Game');
+  label.htmlFor = select.id;
+  root.append(label, select);
+
   if (view.keyState === 'valid') {
     const accept = el('button', undefined, 'Continue');
     accept.dataset.action = 'accept';
-    accept.addEventListener('click', () => actions.accept());
+    accept.addEventListener('click', () => actions.accept(select.value));
     root.append(accept);
     return root;
   }
@@ -54,7 +72,7 @@ export function renderSetup(view: SetupView, actions: SetupActions): HTMLElement
   save.dataset.action = 'save';
   const submit = () => {
     const key = input.value.trim();
-    if (key) actions.save(key);
+    if (key) actions.save(key, select.value);
   };
   save.addEventListener('click', submit);
   input.addEventListener('keydown', (e) => {

@@ -1,6 +1,7 @@
 // data-model.md, Model Configuration. settings.json lives in Electron userData.
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolveGame, type GameOption } from '../shared/games.js';
 import type { SecretStore } from './secret-store.js';
 
 export const DEFAULTS = {
@@ -17,6 +18,7 @@ interface StoredSettings {
   hotkey?: string;
   apiKeyCiphertext?: string;
   disclosureAccepted?: boolean;
+  game?: string;
 }
 
 export interface PublicSettings {
@@ -72,7 +74,9 @@ export async function createSettings({ dir, secretStore, env }: { dir: string; s
       entered = key;
       return { ok: true };
     },
-    acceptDisclosure(): void {
+    /** Setup ends here, so the chosen game is saved with the disclosure (research R2). */
+    acceptDisclosure(game: string): void {
+      stored.game = resolveGame(game).id;
       stored.disclosureAccepted = true;
       write();
     },
@@ -89,5 +93,6 @@ export async function createSettings({ dir, secretStore, env }: { dir: string; s
     answerModel: () => answerModel,
     judgeModel: () => judgeModel,
     hotkey: () => stored.hotkey ?? DEFAULTS.hotkey,
+    game: (): GameOption => resolveGame(stored.game),
   };
 }

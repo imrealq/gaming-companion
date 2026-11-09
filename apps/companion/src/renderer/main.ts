@@ -22,6 +22,7 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
   let currentId: string | null = null;
   let counter = 0;
   let lastKey: string | null = null;
+  let game = app.game.id;
   let lastQuestion: string | null = null;
   /** The last card, shown again when the overlay reopens after Esc or the hotkey (no new request). */
   let kept: Extract<View, { name: 'showing' | 'pinned' }> | null = null;
@@ -69,14 +70,20 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
   const saveKey = async (key: string) => {
     lastKey = key;
     setView({ name: 'setup', keyState: 'checking', message: null });
-    await api.acceptDisclosure();
+    await api.acceptDisclosure(game);
     const { keyState, message } = await api.saveKey(key);
     setView(keyState === 'valid' ? { name: 'input' } : { name: 'setup', keyState, message });
   };
 
   const setupActions = {
-    save: (key: string) => void saveKey(key),
-    accept: () => void api.acceptDisclosure().then(() => setView({ name: 'input' })),
+    save: (key: string, selected: string) => {
+      game = selected;
+      void saveKey(key);
+    },
+    accept: (selected: string) => {
+      game = selected;
+      void api.acceptDisclosure(game).then(() => setView({ name: 'input' }));
+    },
     retry: () => {
       if (lastKey) void saveKey(lastKey);
       else if (lastQuestion) submit(lastQuestion);
@@ -89,7 +96,7 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
   function questionBox(): HTMLInputElement {
     const input = document.createElement('input');
     input.className = 'question';
-    input.placeholder = 'Ask about Don\'t Starve Together…';
+    input.placeholder = `Ask about ${app.games.find(g => g.id === game)?.name ?? app.game.name}…`;
     input.value = draft;
     input.addEventListener('input', () => {
       draft = input.value;
@@ -137,7 +144,7 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
     }
 
     if (view.name === 'setup') {
-      root.append(renderSetup({ keyState: view.keyState, message: view.message }, setupActions), versionTag());
+      root.append(renderSetup({ keyState: view.keyState, message: view.message, game, games: app.games }, setupActions), versionTag());
       root.querySelector('input')?.focus();
       return;
     }

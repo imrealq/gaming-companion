@@ -9,7 +9,7 @@ export interface IpcLike {
 export interface IpcHandlers {
   appState(): Promise<AppState>;
   saveKey(apiKey: string): Promise<{ keyState: KeyState; message: string | null }>;
-  acceptDisclosure(): void;
+  acceptDisclosure(game: string): void;
   ask(requestId: string, question: string): Promise<AskResult>;
   cancel(requestId: string): void;
   hide(): void;
@@ -29,7 +29,7 @@ function rect(payload: unknown): Rect {
 export function registerIpc(ipc: IpcLike, h: IpcHandlers): void {
   ipc.handle('app:state', () => h.appState());
   ipc.handle('settings:saveKey', (_e, payload) => h.saveKey(str(field(payload, 'apiKey'))));
-  ipc.handle('settings:acceptDisclosure', () => h.acceptDisclosure());
+  ipc.handle('settings:acceptDisclosure', (_e, payload) => h.acceptDisclosure(str(field(payload, 'game'))));
   ipc.handle('question:ask', (_e, payload) => h.ask(str(field(payload, 'requestId')), str(field(payload, 'question'))));
   ipc.handle('question:cancel', (_e, payload) => h.cancel(str(field(payload, 'requestId'))));
   ipc.on('overlay:hide', () => h.hide());
