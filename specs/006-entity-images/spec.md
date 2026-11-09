@@ -130,7 +130,7 @@ The maintainer runs sync again. Pictures for changed pages are updated, pictures
 
 - **FR-016**: The answer prompt MUST ask the model to wrap every wiki item, mob, structure, character and place name in steps, tactics and generic points in double square brackets, as the page title without `/DST` (`Hái 3 [[Cut Grass]] từ [[Grass Tuft]]`), and nowhere else.
 - **FR-017**: The overlay MUST show prose lines without the brackets.
-- **FR-018**: Each marked name that resolves through FR-009 MUST get a 160 px picture at the end of its line, in order of appearance, each name once per line, at most 3 per line.
+- **FR-018**: Each marked name that resolves through FR-009 MUST get a 160 px picture at the end of its line, in order of appearance, each name once per line. A line with more than 3 such pictures MUST show all of them at 120 px in a wrapping gallery below its text.
 - **FR-019**: The prompt change MUST come with before and after answer evaluation results (Constitution IV).
 
 ### Key Entities

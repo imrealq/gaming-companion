@@ -57,15 +57,24 @@ function row(pictures: Pictures, lead: string, text: string, trail: string[] = [
   ];
 }
 
-/** FR-017/FR-018: a prose line without its `[[ ]]` marks, with up to 3 marked names' pictures at the end. */
-const MAX_PROSE_PICTURES = 3;
+/** FR-017/FR-018: a prose line without its `[[ ]]` marks. Up to 3 marked names' pictures sit at the end
+ *  of the line; with more, all of them go in a gallery below the text. */
+const MAX_TRAIL_PICTURES = 3;
 
 function prose(pictures: Pictures, line: string): (string | Node)[] {
   const text = stripMarks(line);
-  const trail = proseNames(line).flatMap(name => picture(pictures, name, 'card__trail-picture')).slice(0, MAX_PROSE_PICTURES);
+  const trail = proseNames(line).flatMap(name => picture(pictures, name, 'card__trail-picture'));
   if (trail.length === 0) return [text];
   const node = el('span', 'card__prose');
-  node.append(el('span', 'card__text', text), ...trail);
+  if (trail.length <= MAX_TRAIL_PICTURES) {
+    node.append(el('span', 'card__text', text), ...trail);
+  }
+  else {
+    node.classList.add('card__prose--many');
+    const gallery = el('span', 'card__gallery');
+    gallery.append(...trail);
+    node.append(el('span', 'card__text', text), gallery);
+  }
   return [node];
 }
 
