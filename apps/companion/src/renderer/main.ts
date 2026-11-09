@@ -97,8 +97,6 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
 
   function cardView(v: Extract<View, { name: 'showing' | 'pinned' }>): HTMLElement {
     const el = renderCard(v.card, detectLang(v.question), v.followUps);
-    el.addEventListener('mouseenter', () => api.cardHover(true));
-    el.addEventListener('mouseleave', () => api.cardHover(false));
     el.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
       const follow = target.closest<HTMLElement>('[data-follow-up]');
@@ -111,9 +109,10 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
         hide();
       }
       else if (action === 'pin' && v.name === 'showing') {
-        const r = el.getBoundingClientRect();
-        api.pin({ x: r.x, y: r.y, width: r.width, height: r.height });
         setView({ ...v, name: 'pinned' });
+        // Measure after the re-render: the pinned view drops the question box, so the card moves up.
+        const r = root.querySelector('.card')!.getBoundingClientRect();
+        api.pin({ x: r.x, y: r.y, width: r.width, height: r.height });
       }
       else if (action === 'pin') {
         api.unpin();

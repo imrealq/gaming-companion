@@ -39,6 +39,11 @@ them. They do not block the design.
   while the game has focus, the overlay draws above the game, the game receives clicks outside the
   test box, and Esc returns focus to the game. Chromium logs `GetVSyncParametersIfAvailable()
   failed` under XWayland, which has no visible effect.
+- **Pinned card on Linux (found in T048)**: `setIgnoreMouseEvents(true, { forward: true })` forwards
+  pointer moves only on macOS and Windows. On Linux the renderer never saw the pointer enter the
+  pinned card, so its buttons (Dismiss, Unpin, follow-ups) took no clicks. Main now polls the cursor
+  every 50 ms against the card rect and turns click-through off only over the card, as spike S1
+  did. The `overlay:cardHover` channel is removed.
 - **Chromium sandbox on Ubuntu 24.04 and later**: `kernel.apparmor_restrict_unprivileged_userns = 1`
   stops Electron from creating the user namespace its sandbox needs. Electron then falls back to the
   SUID `chrome-sandbox` helper and aborts, because pnpm installs that file without root ownership.

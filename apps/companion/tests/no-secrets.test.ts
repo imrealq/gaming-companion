@@ -55,7 +55,7 @@ describe('secrets', () => {
       acceptDisclosure: () => controller.acceptDisclosure(),
       ask: (id, q) => controller.ask(id, q),
       cancel: id => controller.cancel(id),
-      hide: () => undefined, pin: () => undefined, unpin: () => undefined, cardHover: () => undefined,
+      hide: () => undefined, pin: () => undefined, unpin: () => undefined,
     });
 
     expect(await r.invoke('settings:saveKey', { apiKey: KEY })).toEqual({ keyState: 'valid', message: null });

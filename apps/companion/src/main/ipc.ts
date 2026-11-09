@@ -15,7 +15,6 @@ export interface IpcHandlers {
   hide(): void;
   pin(rect: Rect): void;
   unpin(): void;
-  cardHover(inside: boolean): void;
 }
 
 const str = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -36,5 +35,4 @@ export function registerIpc(ipc: IpcLike, h: IpcHandlers): void {
   ipc.on('overlay:hide', () => h.hide());
   ipc.on('overlay:pin', (_e, payload) => h.pin(rect(payload)));
   ipc.on('overlay:unpin', () => h.unpin());
-  ipc.on('overlay:cardHover', (_e, inside) => h.cardHover(inside === true));
 }

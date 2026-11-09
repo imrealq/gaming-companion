@@ -40,7 +40,6 @@ function fakeApi(state: AppState = ready) {
     hide: vi.fn(),
     pin: vi.fn<(rect: Rect) => void>(),
     unpin: vi.fn(),
-    cardHover: vi.fn(),
     onShown: (cb: () => void) => listeners.shown.push(cb),
     onToggleHide: (cb: () => void) => listeners.toggle.push(cb),
   };
@@ -149,8 +148,7 @@ describe('overlay state machine', () => {
     await answer({ status: 'ok', card, followUps: [], usedFallback: false });
     root.querySelector<HTMLButtonElement>('[data-action="pin"]')!.click();
     expect(Object.keys(api.pin.mock.calls[0]![0]).sort()).toEqual(['height', 'width', 'x', 'y']);
-    root.querySelector('.card')!.dispatchEvent(new MouseEvent('mouseenter'));
-    expect(api.cardHover).toHaveBeenCalledWith(true);
+    expect(root.querySelector('.question')).toBeNull(); // measured in the pinned layout
     root.querySelector<HTMLButtonElement>('[data-action="dismiss"]')!.click();
     expect(api.hide).toHaveBeenCalled();
     expect(root.querySelector('.card')).toBeNull();

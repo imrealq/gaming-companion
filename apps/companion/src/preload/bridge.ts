@@ -11,7 +11,6 @@ const api: CompanionApi = {
   hide: () => ipcRenderer.send('overlay:hide'),
   pin: rect => ipcRenderer.send('overlay:pin', { rect }),
   unpin: () => ipcRenderer.send('overlay:unpin'),
-  cardHover: inside => ipcRenderer.send('overlay:cardHover', inside),
   onShown: (callback) => {
     ipcRenderer.on('overlay:shown', () => callback());
   },

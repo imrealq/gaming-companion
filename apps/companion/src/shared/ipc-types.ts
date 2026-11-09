@@ -36,7 +36,6 @@ export interface CompanionApi {
   pin(rect: Rect): void;
   unpin(): void;
   /** Pinned state: the pointer entered (true) or left (false) the card (FR-003). */
-  cardHover(inside: boolean): void;
   onShown(callback: () => void): void;
   onToggleHide(callback: () => void): void;
 }

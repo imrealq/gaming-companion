@@ -14,7 +14,7 @@ import { registerToggleHotkey } from './hotkey.js';
 import { registerIpc } from './ipc.js';
 import { electronSecretStore } from './secret-store.js';
 import { createSettings } from './settings.js';
-import { cardHover, createOverlayWindow, hideOverlay, pinOverlay, showOverlay, unpinOverlay } from './window.js';
+import { createOverlayWindow, hideOverlay, pinOverlay, showOverlay, unpinOverlay } from './window.js';
 
 // Chromium picks the ozone platform before this code runs, so appendSwitch is too late (the AppImage
 // came up on Wayland). Relaunch once with the flag; inside an AppImage, relaunch the AppImage itself.
@@ -62,9 +62,8 @@ async function main(): Promise<void> {
     ask: (id, q) => controller.ask(id, q),
     cancel: id => controller.cancel(id),
     hide: () => hideOverlay(win),
-    pin: () => pinOverlay(win),
+    pin: rect => pinOverlay(win, rect),
     unpin: () => unpinOverlay(win),
-    cardHover: inside => cardHover(win, inside),
   });
 
   const hotkey = registerToggleHotkey(settings.hotkey(), () => {
