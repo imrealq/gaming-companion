@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.7](///compare/companion-v0.1.6...companion-v0.1.7) (2026-11-09)
+
+### Bug Fixes
+
+* **companion:** open the overlay from the hotkey whatever app has focus 343e06a
+
 ## [0.1.6](///compare/companion-v0.1.5...companion-v0.1.6) (2026-11-09)
 
 ### Features
