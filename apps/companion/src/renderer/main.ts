@@ -5,6 +5,25 @@ import type { AppState, AskResult, CardPicture, CompanionApi, KeyState } from '.
 import { renderCard } from './cards.js';
 import { renderSetup } from './setup.js';
 
+/** Text colours for the overlay, all high contrast on the dark panel. The first is the default. */
+export const TEXT_COLORS = [
+  { name: 'Vàng', value: '#ffe14d' },
+  { name: 'Xanh ngọc', value: '#5ce1ff' },
+  { name: 'Xanh lá', value: '#7dff8a' },
+  { name: 'Hồng', value: '#ff9ed8' },
+  { name: 'Tím nhạt', value: '#c9b6ff' },
+];
+const COLOR_KEY = 'textColor';
+
+function savedColor(): string {
+  try {
+    const saved = localStorage.getItem(COLOR_KEY);
+    if (TEXT_COLORS.some(c => c.value === saved)) return saved!;
+  }
+  catch { /* storage blocked: use the default */ }
+  return TEXT_COLORS[0]!.value;
+}
+
 type View
   = | { name: 'setup'; keyState: KeyState; message: string | null }
     | { name: 'hidden' }
@@ -26,6 +45,8 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
   let lastQuestion: string | null = null;
   /** The last card, shown again when the overlay reopens after Esc or the hotkey (no new request). */
   let kept: Extract<View, { name: 'showing' | 'pinned' }> | null = null;
+  let textColor = savedColor();
+  document.documentElement.style.setProperty('--fg', textColor);
 
   const setView = (next: View) => {
     view = next;
@@ -107,6 +128,30 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
     return input;
   }
 
+  function colorPicker(): HTMLElement {
+    const row = document.createElement('div');
+    row.className = 'colors';
+    for (const c of TEXT_COLORS) {
+      const b = document.createElement('button');
+      b.className = 'colors__swatch';
+      b.title = c.name;
+      b.style.background = c.value;
+      b.dataset.color = c.value;
+      b.setAttribute('aria-pressed', String(c.value === textColor));
+      b.addEventListener('click', () => {
+        textColor = c.value;
+        document.documentElement.style.setProperty('--fg', textColor);
+        try {
+          localStorage.setItem(COLOR_KEY, textColor);
+        }
+        catch { /* not saved: the colour lasts until the app restarts */ }
+        render();
+      });
+      row.append(b);
+    }
+    return row;
+  }
+
   function cardView(v: Extract<View, { name: 'showing' | 'pinned' }>): HTMLElement {
     const el = renderCard(v.card, detectLang(v.question), v.followUps, v.pictures);
     el.addEventListener('click', (e) => {
@@ -152,7 +197,7 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
     let input: HTMLInputElement | null = null;
     if (view.name !== 'pinned') {
       input = questionBox();
-      root.append(input);
+      root.append(colorPicker(), input);
     }
     if (view.name === 'processing') {
       root.append(panel('processing', detectLang(view.question) === 'vi' ? 'Đang tra wiki' : 'Searching the wiki'));
