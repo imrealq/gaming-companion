@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.8](///compare/companion-v0.1.7...companion-v0.1.8) (2026-11-09)
+
+### Features
+
+* **companion:** pick the overlay text colour from five high-contrast swatches 57ceb5b
+
 ## [0.1.7](///compare/companion-v0.1.6...companion-v0.1.7) (2026-11-09)
 
 ### Bug Fixes
