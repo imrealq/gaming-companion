@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.5](///compare/companion-v0.1.4...companion-v0.1.5) (2026-11-09)
+
 ## [0.1.4](///compare/companion-v0.1.3...companion-v0.1.4) (2026-11-09)
 
 ### Features
