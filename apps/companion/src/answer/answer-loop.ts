@@ -27,7 +27,12 @@ export async function runAnswerLoop({ model, core, prompt, question, signal }: A
   const allTools = [searchWiki, getPage, emitCard];
   const lookup = new Map<string, StructuredToolInterface>([[searchWiki.name, searchWiki], [getPage.name, getPage]]);
 
-  const messages: BaseMessage[] = [new SystemMessage(prompt.text), new HumanMessage(question)];
+  // The prompt rule alone is not enough: gemma4 wrote Vietnamese cards for English questions (research R3).
+  const language = detectLang(question) === 'vi' ? 'Vietnamese' : 'English';
+  const messages: BaseMessage[] = [
+    new SystemMessage(prompt.text),
+    new HumanMessage(`${question}\n\n(Write all card text in ${language}.)`),
+  ];
   let toolRounds = 0;
   let retried = false;
 

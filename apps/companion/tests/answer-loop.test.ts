@@ -40,6 +40,15 @@ describe('runAnswerLoop', () => {
     expect((await run([emit(genericCard)]).result).card).toEqual(genericCard);
   });
 
+  it('tells the model the card language detected from the question', async () => {
+    const vi = run([emit(genericCard)]);
+    await vi.result;
+    expect(vi.provider.calls[0]!.messages[1]!.content).toBe('Làm Rope cần gì?\n\n(Write all card text in Vietnamese.)');
+    const en = run([emit(genericCard)], 'How do I make rope?');
+    await en.result;
+    expect(en.provider.calls[0]!.messages[1]!.content).toContain('(Write all card text in English.)');
+  });
+
   it('US2-5: retries once with the zod error as a tool message', async () => {
     const { provider, result } = run([emit({ ...craftCard, steps: [] }), emit(craftCard)]);
     const attempt = await result;

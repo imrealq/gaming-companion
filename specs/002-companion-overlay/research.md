@@ -85,7 +85,10 @@ them. They do not block the design.
   - Two loop changes came from the same runs (R4): after the tool budget, models still called
     `search_wiki` with only `emit_card` bound, so the loop now also adds a user message asking for
     the card; and `gpt-oss` sometimes writes the card as JSON text, which the loop now parses.
-  - Open: `gemma4:31b` sometimes writes card text in Vietnamese for an English question.
+  - `gemma4:31b` sometimes wrote card text in Vietnamese for an English question, despite the
+    prompt rule. The loop now appends "(Write all card text in <language>.)" to the question, with
+    the language from `detectLang`. Afterwards, 0 of 21 answers (7 questions, 3 runs) were in the
+    wrong language.
 - **Alternatives considered**: The `ollama` npm client directly (loses the shared LangChain
   interfaces used by evaluation); the OpenAI-compatible endpoint through `@langchain/openai` (an
   extra package that Constitution VI does not list).
