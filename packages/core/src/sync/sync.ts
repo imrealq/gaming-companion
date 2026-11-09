@@ -261,7 +261,7 @@ async function fillVectors(db: Db, embedder: Embedder, progress: (m: string) => 
   `).all() as { id: number; title: string; section: string; text: string }[];
   if (missing.length === 0) return;
   if (!await embedder.isAvailable()) {
-    progress(`Embedder ${embedder.model} is unavailable: ${missing.length} passages stored without vectors`);
+    progress(`Embedder ${embedder.model} is unavailable or not pulled: ${missing.length} passages stored without vectors`);
     return;
   }
   for (let i = 0; i < missing.length; i += EMBED_BATCH) {

@@ -37,10 +37,13 @@ export class OllamaEmbedder implements Embedder {
     return this.inner.embedQuery(`search_query: ${text}`);
   }
 
+  /** True when Ollama answers and the model is pulled. */
   async isAvailable(): Promise<boolean> {
     try {
       const response = await fetch(`${this.baseUrl}/api/tags`, { signal: AbortSignal.timeout(1000) });
-      return response.ok;
+      if (!response.ok) return false;
+      const body = await response.json() as { models?: { name: string }[] };
+      return (body.models ?? []).some(m => m.name === this.model || m.name === `${this.model}:latest`);
     }
     catch {
       return false;
