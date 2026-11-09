@@ -87,6 +87,19 @@ describe('overlay state machine', () => {
     expect(root.querySelector('.version')).toBeNull();
   });
 
+  it('a colour swatch above the question box sets the text colour and is remembered', async () => {
+    const swatches = () => [...root.querySelectorAll<HTMLButtonElement>('.colors__swatch')];
+    expect(swatches()).toHaveLength(5);
+    swatches()[1]!.click();
+    expect(document.documentElement.style.getPropertyValue('--fg')).toBe('#5ce1ff');
+    expect(swatches()[1]!.getAttribute('aria-pressed')).toBe('true');
+    expect(localStorage.getItem('textColor')).toBe('#5ce1ff');
+    document.documentElement.style.removeProperty('--fg');
+    await startApp(root, fakeApi());
+    expect(document.documentElement.style.getPropertyValue('--fg')).toBe('#5ce1ff');
+    localStorage.clear();
+  });
+
   it('US1-2: Esc hides the overlay', () => {
     input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(api.hide).toHaveBeenCalled();
