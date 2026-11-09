@@ -50,27 +50,27 @@ complete `wiki.db`.
 ## 4. Contract from a caller (US2)
 
 ```ts
-const core = createWikiCore();   // "fixture" is the default until T047
+const core = createWikiCore();   // "fixture" is the default until 004 T004
 await core.retriever.search("how to make boards", { k: 5 });  // results with title/section/url/rank
 await core.pages.getPage("boards");                           // { status: "found", ... }
 ```
 
-When the maintainer's implementation is ready, T047 makes it the default, and the caller code
+When the maintainer's implementation is ready, 004 T004 makes it the default, and the caller code
 stays the same (SC-007).
 
 ## 5. Evaluation (US3)
 
 ```bash
 pnpm eval:retrieval --label baseline-fixture --retriever fixture
-pnpm eval:retrieval --label v1-maintainer                       # once the maintainer impl exists
+pnpm eval:retrieval --label v1-maintainer                       # once 004 is done
 pnpm eval:compare packages/core/eval/runs/*baseline-fixture.json packages/core/eval/runs/*v1-maintainer.json
 pnpm bench:search                                               # SC-001: p95 < 2 s
 ```
 
-**Expected**: the report shows recall@5 and MRR overall and per question. The first maintainer run
-records whether it meets SC-005 (recall@5 ≥ 0.80, MRR ≥ 0.60).
+**Expected**: the report shows recall@5 and MRR overall and per question. The first maintainer run (004)
+records whether it meets 004 SC-001 (recall@5 ≥ 0.80, MRR ≥ 0.60).
 
 ## 6. Degraded mode
 
-Stop Ollama, then run step 4 with `retriever: "maintainer"`. Keyword results should still come back
-with `degraded: true`.
+Moved to [004-hybrid-retrieval](../004-hybrid-retrieval/tasks.md) (T006), because it needs the
+maintainer retriever.

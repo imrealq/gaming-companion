@@ -165,7 +165,7 @@ MCP client then gets:
   - prerequisites and `pnpm sync`
   - the `claude mcp add --scope user dst-wiki -- pnpm --silent --dir <repo> --filter @gaming-companion/mcp start` command from quickstart.md
   - how to allow both tools once: add `mcp__dst-wiki__search_wiki` and `mcp__dst-wiki__get_wiki_page` to `permissions.allow` in `~/.claude/settings.json`
-  - a note that until 001 T047 the core uses the fixture retriever, so short queries work best, and that the maintainer retriever needs a local Ollama with `nomic-embed-text`
+  - a note that until 004 T004 the core uses the fixture retriever, so short queries work best, and that the maintainer retriever needs a local Ollama with `nomic-embed-text`
   - `claude mcp list` to verify, and `claude mcp remove --scope user dst-wiki`
   - a link to `specs/003-local-wiki-mcp/contracts/mcp-tools.md`
 

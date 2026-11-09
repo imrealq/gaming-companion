@@ -10,7 +10,7 @@ with `pnpm eval:compare <runA.json> <runB.json>`.
 |-----|-----------|----------|-----|-------|
 | `2026-11-08T17-32-34-110Z-baseline-fixture.json` | `fixture-1` | 0.25 | 0.13 | Substring match with no scoring; a floor, not a target. |
 
-SC-005 (first maintainer version: recall@5 ≥ 0.80 and MRR ≥ 0.60) is recorded here by T048.
+004 SC-001 (first maintainer version: recall@5 ≥ 0.80 and MRR ≥ 0.60) is recorded here by 004 T005.
 
 ## Reference machine
 

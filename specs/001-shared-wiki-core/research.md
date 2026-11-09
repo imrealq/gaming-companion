@@ -185,7 +185,7 @@ the maintainer (Constitution III).
 
   Implementations are chosen by `createWikiCore({ retriever: "fixture" | "maintainer" })`, so
   callers never import a concrete class (SC-007). The default is `"fixture"` until the maintainer
-  retriever works (T047 switches it), so 002 and 003 run without extra configuration.
+  retriever works (004 T004 switches it), so 002 and 003 run without extra configuration.
   - Every implementation has a `version` string, recorded in evaluation runs (FR-014; also 002
     FR-016).
   - Limits (`MAX_QUERY_LENGTH`, `MAX_K`, `PAGE_CONTENT_LIMIT`) are exported, so 002 and 003 can

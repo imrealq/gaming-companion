@@ -15,7 +15,7 @@ export interface WikiCoreOptions {
   game?: "dst";                         // default "dst"
   dataDir?: string;                     // default: see data-model.md; env GC_DATA_DIR
   retriever?: "fixture" | "maintainer"; // default from env GC_RETRIEVER, else "fixture"
-                                        // (T047 switches the default to "maintainer")
+                                        // (004 T004 switches the default to "maintainer")
   embedder?: Embedder;                  // default: Ollama (research R5); tests pass a fake
 }
 export function createWikiCore(options?: WikiCoreOptions): WikiCore;
@@ -121,8 +121,8 @@ export interface Embedder {
 
 | name | owner | notes |
 |------|-------|-------|
-| `fixture` | agent | This is the spec's "test implementation" (FR-010), and the default until T047. It lowercases the query, drops a fixed English stopword list (`a`, `an`, `the`, `how`, `what`, `where`, `when`, `why`, `who`, `which`, `do`, `does`, `did`, `i`, `you`, `to`, `in`, `on`, `of`, `for`, `with`, `is`, `are`, `can`, `get`), and returns passages whose text contains every remaining term as a substring, in `passage_id` order, with no scoring. `version` is `"fixture-1"`. It exists so that 002 and 003 can start work; result quality is not a goal. |
-| `maintainer` | **maintainer** | BM25 over `passages_fts`, KNN over `passage_vectors`, RRF fusion and final ranking (FR-008, FR-009). Scaffolding provides `packages/core/src/retrieval/maintainer/index.ts`; until it is written, this stub throws `not implemented` and the contract tests for it are skipped. The maintainer sets and bumps its `version`. |
+| `fixture` | agent | This is the spec's "test implementation" (FR-010), and the default until 004 T004. It lowercases the query, drops a fixed English stopword list (`a`, `an`, `the`, `how`, `what`, `where`, `when`, `why`, `who`, `which`, `do`, `does`, `did`, `i`, `you`, `to`, `in`, `on`, `of`, `for`, `with`, `is`, `are`, `can`, `get`), and returns passages whose text contains every remaining term as a substring, in `passage_id` order, with no scoring. `version` is `"fixture-1"`. It exists so that 002 and 003 can start work; result quality is not a goal. |
+| `maintainer` | **maintainer** | BM25 over `passages_fts`, KNN over `passage_vectors`, RRF fusion and final ranking (FR-009; 004 FR-001). Scaffolding provides `packages/core/src/retrieval/maintainer/index.ts`; until it is written, this stub throws `not implemented` and the contract tests for it are skipped. The maintainer sets and bumps its `version`. |
 
 ## Test support: `@gaming-companion/core/testing`
 

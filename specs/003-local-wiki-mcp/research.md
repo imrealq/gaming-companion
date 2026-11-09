@@ -124,7 +124,7 @@ The plan for 003 was first drafted before 001's contract was final. Status after
 | 6 | Package location | **Resolved.** 001's plan reserves `apps/mcp`, and 001 T001 already lists `apps/*` in `pnpm-workspace.yaml` | 003 does not change `pnpm-workspace.yaml` |
 | 7 | Root `test` script | **Resolved in 001.** T003 sets `pnpm -r --if-present test` | 003 only adds its own `test` script in `apps/mcp/package.json` |
 
-The core's default retriever is `"fixture"` until 001 T047 switches it to `"maintainer"`, so the
+The core's default retriever is `"fixture"` until 004 T004 switches it to `"maintainer"`, so the
 Claude Code setup needs no `GC_RETRIEVER`. The fixture retriever drops English stopwords and needs
 every remaining term in a passage, so answers are only as good as short, exact queries allow until
 the maintainer retriever exists.

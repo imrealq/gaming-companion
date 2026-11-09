@@ -38,7 +38,7 @@ invalid: q-017 (expected page "Old Page" not in DB)
 worst:   q-004 rr=0.00  q-021 rr=0.20 ...
 ```
 
-Exit code 0 means the run finished. The command does not fail on low scores: SC-005 is recorded,
+Exit code 0 means the run finished. The command does not fail on low scores: 004 SC-001 is recorded,
 not enforced.
 
 ## `pnpm eval:compare <runA.json> <runB.json>`

@@ -63,7 +63,7 @@ The maintainer runs an evaluation set and compares results between retrieval ver
 - If local data is damaged or incompatible, callers are told that a new sync is required.
 - If the search query is empty or too long, it is rejected with a clear validation error.
 - If a requested page does not exist, callers receive not found and may receive close title matches.
-- If meaning-based search is unavailable, keyword search still works and results are marked as degraded.
+- Degraded keyword-only search, when meaning-based search is unavailable, is specified in 004.
 - If the wiki source rate-limits or fails during sync, sync retries with backoff and reports failed pages.
 - A redirect resolves to its target page. A page removed upstream leaves search after the next sync.
 - If two sync commands run together, the second stops with a clear message.
@@ -85,7 +85,7 @@ The maintainer runs an evaluation set and compares results between retrieval ver
 
 - **FR-006**: The core MUST provide one contract for searching passages and one for reading pages.
 - **FR-007**: Search results MUST include page title, section, excerpt, rank and source link.
-- **FR-008**: Search MUST combine keyword matching and meaning-based matching.
+- **FR-008**: Moved to [004-hybrid-retrieval](../004-hybrid-retrieval/spec.md) (FR-001).
 - **FR-009**: Keyword retrieval, meaning-based retrieval, result fusion and ranking logic MUST be maintainer-owned.
 - **FR-010**: The project MUST provide a test implementation before downstream features start.
 - **FR-011**: Reading and keyword search MUST work without internet access after sync.
@@ -114,7 +114,7 @@ The maintainer runs an evaluation set and compares results between retrieval ver
 - **SC-002**: A repeated sync with no upstream changes re-processes 0 pages.
 - **SC-003**: A sync interrupted at any point can be completed by rerunning the same command, with 0 duplicate pages or passages.
 - **SC-004**: The retrieval evaluation set contains at least 30 questions.
-- **SC-005**: The first maintainer-written retrieval version reaches recall@5 of at least 0.80 and MRR of at least 0.60. If not, the result is recorded and used to decide whether reranking is justified.
+- **SC-005**: Moved to [004-hybrid-retrieval](../004-hybrid-retrieval/spec.md) (SC-001).
 - **SC-006**: The default automated test suite passes with networking disabled.
 - **SC-007**: Replacing the retrieval implementation changes no caller code.
 
@@ -124,6 +124,6 @@ The maintainer runs an evaluation set and compares results between retrieval ver
 - The first wiki source is one Don't Starve Together community wiki, chosen during planning. Reuse terms are reviewed during planning.
 - The wiki's main language is English.
 - Sync keeps only pages that apply to Don't Starve Together. Pages exclusive to other games (Don't Starve single-player, Shipwrecked, Hamlet) are skipped, and when a page has a DST version, the DST version is used. The selection rule is defined in the plan.
-- SC-001, SC-004 and SC-005 are starting targets and may change with a documented reason.
-- Out of scope: reranking, background workers or queues, multiple games and multiple wiki sources.
+- SC-001 and SC-004 are starting targets and may change with a documented reason.
+- Out of scope: the maintainer's retrieval and ranking (moved to 004), reranking, background workers or queues, multiple games and multiple wiki sources.
 - This feature adapts ideas from `imrealq/4fun-gaming-companion`, including its wiki client, where they fit this specification.

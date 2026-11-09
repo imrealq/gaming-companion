@@ -18,7 +18,7 @@ This feature builds `packages/core`, the shared local core that both 002 (the ov
 3. **Evaluation**: a retrieval evaluation harness (recall@k, MRR, saved and comparable runs).
 
 BM25, vector search, RRF and ranking are **maintainer-owned**. This plan delivers only the stub and
-the seams around them.
+the seams around them; the maintainer's implementation is [004-hybrid-retrieval](../004-hybrid-retrieval/spec.md).
 
 ## Technical Context
 

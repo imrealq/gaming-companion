@@ -275,16 +275,10 @@ the changed questions.
 
 ---
 
-## Phase 6: Maintainer Retrieval (FR-008, FR-009, SC-005) — **[MAINTAINER]**
+## Phase 6: Maintainer Retrieval — moved to 004
 
-**Purpose**: The maintainer's own retrieval and ranking. Agents MUST NOT implement these tasks;
-they may only answer questions or review them if the maintainer asks.
-
-- [ ] T044 [P] [US2] [MAINTAINER] Write the BM25 keyword query over `passages_fts` in `packages/core/src/retrieval/maintainer/keyword.ts`.
-- [ ] T045 [P] [US2] [MAINTAINER] Write the KNN vector query over `passage_vectors` using `embedder.embedQuery`, in `packages/core/src/retrieval/maintainer/vector.ts`.
-- [ ] T046 [US2] [MAINTAINER] Write RRF fusion and final ranking in `packages/core/src/retrieval/maintainer/fusion.ts`.
-- [ ] T047 [US2] [MAINTAINER] Wire up `MaintainerRetriever.search()` in `packages/core/src/retrieval/maintainer/index.ts`. When `embedder.isAvailable()` is false, fall back to keyword-only with `degraded: true` (C9). Set `version` (for example `"maintainer-1"`) and bump it whenever results can change. Unskip the `maintainer` contract tests, including C9 and a keyword search with networking disabled (FR-011). Switch the default retriever in `packages/core/src/core.ts` from `"fixture"` to `"maintainer"`.
-- [ ] T048 [US3] [MAINTAINER] Run `pnpm eval:retrieval --label v1-maintainer` and `pnpm eval:compare` against `baseline-fixture`. Record whether SC-005 is met (recall@5 ≥ 0.80, MRR ≥ 0.60) in `packages/core/eval/runs/README.md`.
+T044–T048 and step 6 of T051 moved to [004-hybrid-retrieval/tasks.md](../004-hybrid-retrieval/tasks.md)
+(T001–T006), so that 001 could merge with the fixture retriever.
 
 ---
 
@@ -296,7 +290,7 @@ they may only answer questions or review them if the maintainer asks.
   - the Ollama prerequisite (`ollama pull nomic-embed-text`)
   - CC BY-SA 4.0 attribution for wiki content
   - which modules are maintainer-owned
-- [ ] T051 Run quickstart.md steps 1–4 and 6. Confirm `unshare -rn pnpm test` passes (SC-006), and that `pnpm lint` and `pnpm typecheck` are clean.
+- [X] T051 Run quickstart.md steps 1–4. Confirm `unshare -rn pnpm test` passes (SC-006), and that `pnpm lint` and `pnpm typecheck` are clean.
 
 ---
 
@@ -304,7 +298,7 @@ they may only answer questions or review them if the maintainer asks.
 
 ### Phase Dependencies
 
-- **Setup (1)** → **Foundational (2)** → **US1 (3)** and **US2 (4)**, which run in parallel → **US3 (5)** → **Maintainer (6)** → **Polish (7)**.
+- **Setup (1)** → **Foundational (2)** → **US1 (3)** and **US2 (4)**, which run in parallel → **US3 (5)** → **Polish (7)**. Phase 6 moved to 004.
 - US3's offline tests (T037–T040) only need Phase 2. T041–T043 need US2 (`createWikiCore`), and T043 also needs a real sync from US1.
 
 ### User Story Dependencies
@@ -312,7 +306,6 @@ they may only answer questions or review them if the maintainer asks.
 - **US1**: needs only Foundational. It does not use the retriever.
 - **US2**: needs only Foundational. Tests use `createFixtureDb()`, not real sync.
 - **US3**: needs US2 for running evaluations. T043 needs data synced by US1.
-- **Phase 6**: needs US2 (stub and contract suite) and US3 (evaluation for before/after results, Constitution IV).
 
 ### Within Each Story
 
@@ -324,7 +317,6 @@ library code before the CLI.
 - Phase 1: T004 ∥ T005, after T001–T003.
 - Phase 2: T006 ∥ T007 ∥ T011 ∥ T012 ∥ T013; then T008 → T009 → T010 → T014 → T015.
 - US1 and US2 can be built in parallel by different agents once Phase 2 is done.
-- Phase 6: T044 ∥ T045 (maintainer).
 
 ### Parallel Example: User Story 1
 
@@ -358,7 +350,7 @@ Task: "T030 page reader tests in packages/core/tests/contract/page-reader.test.t
    the constitution. Both 002 and 003 can start once it merges.
 3. Phase 3 (US1): real sync. Second PR.
 4. Phase 5 (US3): evaluation harness and baseline. Third PR.
-5. Phase 6: the maintainer works at their own pace, and every ranking change ships with before/after evaluation runs.
+5. The maintainer's retrieval continues in 004, at the maintainer's own pace.
 
 ### Incremental Delivery
 

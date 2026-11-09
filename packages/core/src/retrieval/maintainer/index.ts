@@ -1,5 +1,5 @@
 /**
- * [MAINTAINER] Maintainer-owned retrieval (Constitution III, tasks.md Phase 6: T044–T047).
+ * [MAINTAINER] Maintainer-owned retrieval (Constitution III, specs/004-hybrid-retrieval/tasks.md: T001–T004).
  *
  * BM25 over `passages_fts`, KNN over `passage_vectors`, RRF fusion and final ranking are written
  * by the maintainer, not by agents. Until then this stub throws `not implemented`, and the

@@ -8,7 +8,7 @@
 - Shared Wiki Core merged, with its test retriever and fixture data (spec 001).
 - For the manual and evaluation steps: synced DST wiki data, an Ollama Cloud API key, a running
   `gnome-keyring` session, and Don't Starve Together in borderless or windowed mode.
-- Once the maintainer retriever is the default (001 T047): a local Ollama with `nomic-embed-text`
+- Once the maintainer retriever is the default (004 T004): a local Ollama with `nomic-embed-text`
   for query embeddings. Without it, search still works but in degraded (keyword-only) mode.
 
 ## 1. Offline automated tests (no network, no real model)

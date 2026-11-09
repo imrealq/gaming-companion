@@ -9,7 +9,7 @@ Validation guide for `003-local-wiki-mcp`. Tool shapes are in
 - Shared Wiki Core (001) merged up to its US2 checkpoint (`createWikiCore` and the fixture
   retriever).
 - Manual scenarios only: a completed `pnpm sync` (see 001's CLI contract).
-- Once the maintainer retriever is the core default (001 T047): a local Ollama with
+- Once the maintainer retriever is the core default (004 T004): a local Ollama with
   `nomic-embed-text` for query embeddings. Without it, search runs in degraded (keyword-only) mode.
 
 ```bash
@@ -77,9 +77,9 @@ claude mcp list
 | 4 | Ask about a long page (for example "Wilson") | `get_wiki_page` returns `hasMore: true`. Note whether Claude can still answer about later sections; this decides research R8 item 4 |
 | 5 | Point `GC_DATA_DIR` at an empty dir and ask again | The tool error names `pnpm sync`, and the server keeps running |
 
-> Until 001 T047, the core uses the fixture retriever. It drops English stopwords and returns a
+> Until 004 T004, the core uses the fixture retriever. It drops English stopwords and returns a
 > passage only when it contains every remaining term, so scenarios 1 and 2 may get `no_results` for
-> wordy queries. Ranking quality is not a goal here; rerun the scenarios after T047.
+> wordy queries. Ranking quality is not a goal here; rerun the scenarios after 004 T004.
 
 ## Remove
 
