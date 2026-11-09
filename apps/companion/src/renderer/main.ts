@@ -23,15 +23,18 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
   let counter = 0;
   let lastKey: string | null = null;
   let lastQuestion: string | null = null;
+  /** The last card, shown again when the overlay reopens after Esc or the hotkey (no new request). */
+  let kept: Extract<View, { name: 'showing' | 'pinned' }> | null = null;
 
   const setView = (next: View) => {
     view = next;
     render();
   };
 
-  const hide = () => {
+  const hide = (keepCard = true) => {
     if (currentId) void api.cancel(currentId);
     currentId = null;
+    kept = keepCard && (view.name === 'showing' || view.name === 'pinned') ? { ...view, name: 'showing' as const } : null;
     // The key screen keeps its state, so showing the overlay again returns to it.
     if (view.name !== 'setup') setView({ name: 'hidden' });
     api.hide();
@@ -42,6 +45,7 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
     if (!text) return;
     draft = text;
     lastQuestion = text;
+    kept = null;
     const requestId = `r${Date.now()}-${++counter}`;
     currentId = requestId;
     setView({ name: 'processing', question: text }); // before the IPC call (SC-002)
@@ -107,7 +111,7 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
         submit(follow.dataset.followUp);
       }
       else if (action === 'dismiss') {
-        hide();
+        hide(false);
       }
       else if (action === 'pin' && v.name === 'showing') {
         setView({ ...v, name: 'pinned' });
@@ -166,9 +170,9 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
 
   api.onShown(() => {
     if (view.name === 'setup') return render();
-    setView(view.name === 'hidden' || view.name === 'pinned' ? { name: 'input' } : view);
+    setView(view.name === 'hidden' || view.name === 'pinned' ? kept ?? { name: 'input' } : view);
   });
-  api.onToggleHide(hide);
+  api.onToggleHide(() => hide());
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && view.name !== 'hidden') hide();
   });

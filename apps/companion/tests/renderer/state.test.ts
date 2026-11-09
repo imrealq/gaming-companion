@@ -78,6 +78,36 @@ describe('overlay state machine', () => {
     expect(root.querySelector('input.question')).toBeNull();
   });
 
+  it('reopening after Esc or the hotkey shows the last card again, with no new request', async () => {
+    submit('Làm Spear cần gì?');
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(root.querySelector('.card')).toBeNull();
+    api.shown();
+    expect(root.querySelector('.card')?.textContent).toContain('Spear');
+    expect(input().value).toBe('Làm Spear cần gì?');
+    api.toggleHide();
+    api.shown();
+    expect(root.querySelector('.card')).not.toBeNull();
+    expect(api.ask).toHaveBeenCalledTimes(1);
+  });
+
+  it('Dismiss drops the card, and so does hiding while a new question is processing', async () => {
+    submit('q1');
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    root.querySelector<HTMLButtonElement>('[data-action="dismiss"]')!.click();
+    api.shown();
+    expect(root.querySelector('.card')).toBeNull();
+
+    submit('q2');
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    submit('q3');
+    input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    api.shown();
+    expect(root.querySelector('.card')).toBeNull();
+    expect(input().value).toBe('q3');
+  });
+
   it('the hotkey while shown hides the overlay', () => {
     api.toggleHide();
     expect(api.hide).toHaveBeenCalled();

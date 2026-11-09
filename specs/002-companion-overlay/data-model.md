@@ -82,6 +82,10 @@ hidden ──hotkey──▶ input ──submit──▶ processing ──card�
 `processing` is shown within 200 ms of submitting (SC-002). The renderer switches state before it
 sends the IPC request.
 
+When Esc or the hotkey hides a card (`showing` or `pinned`), the hotkey reopens to `showing` with that
+card and its question, without a new request. Dismiss drops the card, and so does hiding while a new
+question is still `processing` (its request is aborted), so those reopen to `input`.
+
 ## Answer Evaluation Question
 
 Kept in `apps/companion/eval/questions.json`.
