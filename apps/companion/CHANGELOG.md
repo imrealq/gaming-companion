@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.1](///compare/companion-v0.1.0...companion-v0.1.1) (2026-11-09)
+
+### Features
+
+* **companion:** choose the game during setup, DST by default 73c0ec9
+
 ## 0.1.0 (2026-11-09)
 
 ### Features
