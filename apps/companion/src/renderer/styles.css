@@ -12,7 +12,7 @@ html, body {
   margin: 0;
   background: transparent;
   color: var(--fg);
-  font: 15px/1.45 system-ui, sans-serif;
+  font: 30px/1.45 system-ui, sans-serif;
   overflow: hidden;
 }
 
@@ -21,19 +21,23 @@ html, body {
   top: 12vh;
   left: 50%;
   transform: translateX(-50%);
-  width: min(560px, calc(100vw - 32px));
+  width: min(1120px, calc(100vw - 32px));
+  max-height: calc(88vh - 24px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 20px;
 }
 
 .panel, .card {
   background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px 14px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 24px 28px;
+  box-shadow: 0 16px 56px rgba(0, 0, 0, 0.45);
 }
+
+/* A card taller than the screen scrolls inside itself, so its rect stays put while pinned. */
+.card { overflow-y: auto; }
 
 input, button {
   font: inherit;
@@ -43,18 +47,18 @@ input, button {
 .question {
   width: 100%;
   box-sizing: border-box;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  padding: 20px 24px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
   background: rgba(0, 0, 0, 0.35);
   outline: none;
 }
 
 button {
   background: rgba(224, 160, 64, 0.18);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 4px 10px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 20px;
   cursor: pointer;
 }
 
@@ -64,43 +68,43 @@ button:hover { background: rgba(224, 160, 64, 0.32); }
 .processing::after { content: " …"; }
 
 .error { border-color: var(--error); }
-.error p { margin: 0 0 8px; }
+.error p { margin: 0 0 16px; }
 .banner { border-color: var(--error); color: var(--fg); }
 
-.card__title { margin: 0 0 6px; font-size: 18px; color: var(--accent); }
-.card__section h3 { margin: 8px 0 2px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.card ul, .card ol { margin: 0; padding-left: 20px; }
-.card__field { margin: 2px 0; }
-/* Spec 006: wiki pictures in fixed boxes, so text lines up. Title 64 px on the right, lead 40 px in a
-   fixed slot (empty when the name has no picture), other names' pictures 32 px at the end of the line. */
+.card__title { margin: 0 0 12px; font-size: 36px; color: var(--accent); }
+.card__section h3 { margin: 16px 0 4px; font-size: 26px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.card ul, .card ol { margin: 0; padding-left: 40px; }
+.card__field { margin: 4px 0; }
+/* Spec 006: wiki pictures in fixed boxes, so text lines up. Title 224 px on the right, lead 160 px in a
+   fixed slot (empty when the name has no picture), other names' pictures 160 px at the end of the line. */
 .card__picture, .card__lead-picture, .card__trail-picture, .card__slot { flex: none; object-fit: contain; }
-.card__title { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.card__picture { width: 64px; height: 64px; }
+.card__title { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.card__picture { width: 224px; height: 224px; }
 .card ul:has(> .card__row) { padding-left: 0; list-style: none; }
-.card__row { display: flex; align-items: center; gap: 8px; min-height: 40px; }
-.card__lead-picture, .card__slot { width: 40px; height: 40px; }
+.card__row { display: flex; align-items: center; gap: 16px; min-height: 160px; }
+.card__lead-picture, .card__slot { width: 160px; height: 160px; }
 .card__text { flex: 1; }
-.card__trail-picture { width: 32px; height: 32px; vertical-align: middle; margin-left: 4px; }
-.card__prose { display: flex; align-items: center; gap: 4px; min-height: 32px; }
+.card__trail-picture { width: 160px; height: 160px; vertical-align: middle; margin-left: 8px; }
+.card__prose { display: flex; align-items: center; gap: 8px; min-height: 160px; }
 .card__label { color: var(--muted); }
-.card__actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
+.card__actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
 .card--not-found { border-style: dashed; border-color: var(--muted); }
 .card--not-found .card__title { color: var(--muted); }
 
-.follow-ups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.follow-ups { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 
-.setup h2 { margin: 0 0 8px; font-size: 18px; color: var(--accent); }
-.setup p { margin: 0 0 8px; }
-.setup .row { display: flex; gap: 6px; margin-top: 8px; }
-.setup .field { display: block; margin: 0 0 4px; color: var(--muted); }
-.setup select.question { margin-bottom: 8px; }
+.setup h2 { margin: 0 0 16px; font-size: 36px; color: var(--accent); }
+.setup p { margin: 0 0 16px; }
+.setup .row { display: flex; gap: 12px; margin-top: 16px; }
+.setup .field { display: block; margin: 0 0 8px; color: var(--muted); }
+.setup select.question { margin-bottom: 16px; }
 .setup .status { color: var(--muted); }
 .setup .status--error { color: var(--error); }
 
 .version {
   align-self: flex-end;
   margin: 0;
-  font-size: 12px;
+  font-size: 24px;
   color: var(--muted);
-  text-shadow: 0 1px 2px #000;
+  text-shadow: 0 2px 4px #000;
 }

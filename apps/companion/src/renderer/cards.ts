@@ -45,8 +45,8 @@ function picture(pictures: Pictures, name: string, className: string): HTMLImage
   return [img];
 }
 
-/** Spec 006 FR-013: the lead picture (40 px) sits in a fixed slot so text lines up; pictures of
- *  other names on the line trail at the end (32 px). Cards without any picture get no slot. */
+/** Spec 006 FR-013: the lead picture (160 px) sits in a fixed slot so text lines up; pictures of
+ *  other names on the line trail at the end (160 px). Cards without any picture get no slot. */
 function row(pictures: Pictures, lead: string, text: string, trail: string[] = []): (string | Node)[] {
   if (Object.keys(pictures).length === 0) return [text];
   const slot = picture(pictures, lead, 'card__lead-picture');
@@ -69,7 +69,7 @@ function prose(pictures: Pictures, line: string): (string | Node)[] {
   return [node];
 }
 
-/** The title picture (64 px) sits on the right, so the title text does not move. */
+/** The title picture (224 px) sits on the right, so the title text does not move. */
 function title(pictures: Pictures, name: string): HTMLElement {
   const node = el('h2', 'card__title');
   node.append(el('span', undefined, name), ...picture(pictures, name, 'card__picture'));
