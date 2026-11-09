@@ -75,21 +75,21 @@ button:hover { background: rgba(224, 160, 64, 0.32); }
 .card__section h3 { margin: 16px 0 4px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .card ul, .card ol { margin: 0; padding-left: 40px; }
 .card__field { margin: 4px 0; }
-/* Spec 006: wiki pictures in fixed boxes, so text lines up. Title 168 px on the right, lead 120 px in a
-   fixed slot (empty when the name has no picture), other names' pictures 120 px at the end of the line. */
+/* Spec 006: wiki pictures in fixed boxes, so text lines up. Title 126 px on the right, lead 90 px in a
+   fixed slot (empty when the name has no picture), other names' pictures 90 px at the end of the line. */
 .card__picture, .card__lead-picture, .card__trail-picture, .card__slot { flex: none; object-fit: contain; }
 .card__title { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.card__picture { width: 168px; height: 168px; }
+.card__picture { width: 126px; height: 126px; }
 .card ul:has(> .card__row) { padding-left: 0; list-style: none; }
-.card__row { display: flex; align-items: center; gap: 16px; min-height: 120px; }
-.card__lead-picture, .card__slot { width: 120px; height: 120px; }
+.card__row { display: flex; align-items: center; gap: 16px; min-height: 90px; }
+.card__lead-picture, .card__slot { width: 90px; height: 90px; }
 .card__text { flex: 1; }
-.card__trail-picture { width: 120px; height: 120px; vertical-align: middle; margin-left: 8px; }
-.card__prose { display: flex; align-items: center; gap: 8px; min-height: 120px; }
-/* FR-018: more than 3 pictures on a prose line wrap in a gallery below the text, at 90 px. */
+.card__trail-picture { width: 90px; height: 90px; vertical-align: middle; margin-left: 8px; }
+.card__prose { display: flex; align-items: center; gap: 8px; min-height: 90px; }
+/* FR-018: more than 3 pictures on a prose line wrap in a gallery below the text, at 68 px. */
 .card__prose--many { flex-direction: column; align-items: stretch; min-height: 0; }
 .card__gallery { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.card__gallery .card__trail-picture { width: 90px; height: 90px; margin-left: 0; }
+.card__gallery .card__trail-picture { width: 68px; height: 68px; margin-left: 0; }
 .card__label { color: var(--muted); }
 .card__actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
 .card--not-found { border-style: dashed; border-color: var(--muted); }
