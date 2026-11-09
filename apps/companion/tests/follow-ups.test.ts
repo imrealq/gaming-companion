@@ -24,6 +24,13 @@ describe('suggestFollowUps', () => {
     expect(suggestFollowUps(mob, 'en')).toEqual(['What is Monster Meat used for?', 'What is Silk used for?']);
   });
 
+  it('drops the rate or count the wiki writes after a name', () => {
+    const shown = { ...mob, drops: ['Monster Meat (50%)', 'Meat x8', 'Silk ×2'] } as ActionCard;
+    expect(suggestFollowUps(shown, 'vi')).toEqual(['Monster Meat dùng để làm gì?', 'Meat dùng để làm gì?']);
+    const deduped = { ...mob, drops: ['Monster Meat (50%)', 'Monster Meat (25%)', 'Silk'] } as ActionCard;
+    expect(suggestFollowUps(deduped, 'en')).toEqual(['What is Monster Meat used for?', 'What is Silk used for?']);
+  });
+
   it('gives nothing for generic cards', () => {
     expect(suggestFollowUps({ type: 'generic', title: 't', points: ['p'], notFound: false }, 'en')).toEqual([]);
   });
