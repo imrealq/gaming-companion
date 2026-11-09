@@ -55,6 +55,9 @@ them. They do not block the design.
     gave correct cards, including "deer clops" with a space. "how do i survice winter?" gave a
     not-found card: the `fixture` retriever matches substrings without ranking, so "survice" finds
     nothing and even "winter" does not rank the Winter page in the top 5 (004 T004 replaces it).
+    Spelled correctly, "How do I survive winter?" and "cách sống sót qua mùa đông" both gave
+    generic cards in the question's language, from `Guides/Surviving Winter`. Whether they stay
+    grounded in the passages is left to the T054 judge.
   - "how do i cràt a log suit" got a Vietnamese card, because the typo carries a Vietnamese
     diacritic. `detectLang` is left as is, so short Vietnamese questions such as "Làm Spear?" stay
     Vietnamese.
