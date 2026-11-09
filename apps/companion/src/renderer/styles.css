@@ -81,6 +81,8 @@ button:hover { background: rgba(224, 160, 64, 0.32); }
 .setup h2 { margin: 0 0 8px; font-size: 18px; color: var(--accent); }
 .setup p { margin: 0 0 8px; }
 .setup .row { display: flex; gap: 6px; margin-top: 8px; }
+.setup .field { display: block; margin: 0 0 4px; color: var(--muted); }
+.setup select.question { margin-bottom: 8px; }
 .setup .status { color: var(--muted); }
 .setup .status--error { color: var(--error); }
 

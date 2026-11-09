@@ -7,7 +7,8 @@ const card: ActionCard = {
   type: 'craft', item: 'Spear', station: 'Science Machine',
   directIngredients: [{ name: 'Rope', qty: 1 }], rawMaterials: [{ name: 'Cut Grass', qty: 3, source: 'Grass Tuft' }], steps: ['Craft it'],
 };
-const ready: AppState = { keyState: 'valid', hasWikiData: true, syncCommand: 'pnpm sync', hotkey: 'Ctrl+Shift+Space', hotkeyError: null, disclosureAccepted: true, version: '1.2.3' };
+const ready: AppState = { keyState: 'valid', hasWikiData: true, syncCommand: 'pnpm sync', hotkey: 'Ctrl+Shift+Space', hotkeyError: null, disclosureAccepted: true, version: '1.2.3',
+  game: { id: 'dst', name: 'Don\'t Starve Together' }, games: [{ id: 'dst', name: 'Don\'t Starve Together' }] };
 
 function deferred<T>() {
   let resolve!: (v: T) => void;
@@ -34,7 +35,7 @@ function fakeApi(state: AppState = ready) {
     toggleHide: () => listeners.toggle.forEach(f => f()),
     appState: vi.fn(() => Promise.resolve(state)),
     saveKey: vi.fn(() => Promise.resolve({ keyState: 'valid' as const, message: null })),
-    acceptDisclosure: vi.fn(() => Promise.resolve()),
+    acceptDisclosure: vi.fn<(game: string) => Promise<void>>(() => Promise.resolve()),
     ask,
     cancel: vi.fn(() => Promise.resolve()),
     hide: vi.fn(),
@@ -67,6 +68,11 @@ beforeEach(async () => {
 });
 
 describe('overlay state machine', () => {
+  it('I4: a finished setup opens the overlay with a hint naming the game', () => {
+    expect(root.querySelector('.setup')).toBeNull();
+    expect(input().placeholder).toBe('Ask about Don\'t Starve Together…');
+  });
+
   it('US1-1: overlay:shown shows and focuses the question box', () => {
     expect(input()).not.toBeNull();
     expect(document.activeElement).toBe(input());
@@ -222,8 +228,19 @@ describe('startup', () => {
     root.querySelector('input')!.value = 'sk-1';
     root.querySelector<HTMLButtonElement>('[data-action="save"]')!.click();
     await flush();
-    expect(api.acceptDisclosure).toHaveBeenCalled();
+    expect(api.acceptDisclosure).toHaveBeenCalledWith('dst');
     expect(api.saveKey).toHaveBeenCalledWith('sk-1');
+    expect(root.querySelector('input.question')).not.toBeNull();
+  });
+
+  it('Continue with a valid key saves the selected game', async () => {
+    document.body.innerHTML = '<div id="root"></div>';
+    root = document.getElementById('root')!;
+    api = fakeApi({ ...ready, disclosureAccepted: false });
+    await startApp(root, api);
+    root.querySelector<HTMLButtonElement>('[data-action="accept"]')!.click();
+    await flush();
+    expect(api.acceptDisclosure).toHaveBeenCalledWith('dst');
     expect(root.querySelector('input.question')).not.toBeNull();
   });
 

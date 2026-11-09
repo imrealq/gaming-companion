@@ -2,6 +2,7 @@
 import { WikiCoreError, type WikiCore } from '@gaming-companion/core';
 import { createAskService, type AskService } from '../answer/ask-service.js';
 import type { Logger } from '../log.js';
+import { GAMES } from '../shared/games.js';
 import type { ModelProvider } from '../model/provider.js';
 import type { AppState, AskResult, KeyState } from '../shared/ipc-types.js';
 import type { Settings } from './settings.js';
@@ -59,6 +60,8 @@ export function createController(deps: ControllerDeps) {
         hotkeyError: deps.hotkeyError(),
         disclosureAccepted: pub.disclosureAccepted,
         version: deps.version,
+        game: settings.game(),
+        games: [...GAMES],
       };
     },
 
@@ -77,7 +80,7 @@ export function createController(deps: ControllerDeps) {
       return { keyState, message: null };
     },
 
-    acceptDisclosure: () => settings.acceptDisclosure(),
+    acceptDisclosure: (game: string) => settings.acceptDisclosure(game),
 
     ask(requestId: string, question: string): Promise<AskResult> {
       if (!service) {

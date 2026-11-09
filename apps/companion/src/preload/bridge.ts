@@ -5,7 +5,7 @@ import type { AppState, AskResult, CompanionApi, KeyState } from '../shared/ipc-
 const api: CompanionApi = {
   appState: () => ipcRenderer.invoke('app:state') as Promise<AppState>,
   saveKey: apiKey => ipcRenderer.invoke('settings:saveKey', { apiKey }) as Promise<{ keyState: KeyState; message: string | null }>,
-  acceptDisclosure: () => ipcRenderer.invoke('settings:acceptDisclosure') as Promise<void>,
+  acceptDisclosure: game => ipcRenderer.invoke('settings:acceptDisclosure', { game }) as Promise<void>,
   ask: (requestId, question) => ipcRenderer.invoke('question:ask', { requestId, question }) as Promise<AskResult>,
   cancel: requestId => ipcRenderer.invoke('question:cancel', { requestId }) as Promise<void>,
   hide: () => ipcRenderer.send('overlay:hide'),

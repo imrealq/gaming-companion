@@ -36,6 +36,21 @@ async function controllerWith(env: NodeJS.ProcessEnv = {}) {
   return { settings, controller, used };
 }
 
+describe('controller game (005 US1)', () => {
+  it('I1: starts on DST with a one-entry list', async () => {
+    const { controller } = await controllerWith();
+    const state = await controller.appState();
+    expect(state.game).toEqual({ id: 'dst', name: 'Don\'t Starve Together' });
+    expect(state.games).toHaveLength(1);
+  });
+
+  it('saves DST for an unknown game id', async () => {
+    const { controller } = await controllerWith();
+    controller.acceptDisclosure('nope');
+    expect(JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'))).toMatchObject({ game: 'dst', disclosureAccepted: true });
+  });
+});
+
 describe('controller.saveKey (US3)', () => {
   it('keeps the stored key when a new key is rejected', async () => {
     const { settings, controller } = await controllerWith();

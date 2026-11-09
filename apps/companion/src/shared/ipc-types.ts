@@ -1,5 +1,6 @@
 // contracts/ipc.md. The API key never crosses this boundary except inside saveKey.
 import type { ActionCard } from '../answer/card-schema.js';
+import type { GameOption } from './games.js';
 
 export type KeyState = 'missing' | 'checking' | 'valid' | 'invalid' | 'no_credit' | 'unreachable' | 'no_keyring';
 
@@ -19,6 +20,10 @@ export interface AppState {
   disclosureAccepted: boolean;
   /** The app version from package.json, shown in the overlay. */
   version: string;
+  /** The current game, DST when unset. */
+  game: GameOption;
+  /** The setup list; one entry for now. */
+  games: GameOption[];
 }
 
 export interface Rect {
@@ -31,7 +36,7 @@ export interface Rect {
 export interface CompanionApi {
   appState(): Promise<AppState>;
   saveKey(apiKey: string): Promise<{ keyState: KeyState; message: string | null }>;
-  acceptDisclosure(): Promise<void>;
+  acceptDisclosure(game: string): Promise<void>;
   ask(requestId: string, question: string): Promise<AskResult>;
   cancel(requestId: string): Promise<void>;
   hide(): void;
