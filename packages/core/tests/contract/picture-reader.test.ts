@@ -73,4 +73,29 @@ describe('PictureReader', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('matches exact titles only', async () => {
+    const pictures = await core.pictures.getPictures(['Ropes', 'Rop', 'dig up with a shovel', 'Rope (item)', '', '   ']);
+    expect(pictures.size).toBe(0);
+  });
+
+  it('trims the name after turning _ into spaces', async () => {
+    expect((await core.pictures.getPictures(['Rope_'])).get('Rope_')).toMatchObject({ pageTitle: 'Rope' });
+  });
+
+  it('returns nothing for a page without a picture or with no downloaded bytes', async () => {
+    expect((await core.pictures.getPictures(['Winter'])).size).toBe(0);
+    const dir = createFixtureDb();
+    const db = openDb(dbPath(dir.dataDir, 'dst'));
+    db.prepare('UPDATE picture_files SET data = NULL WHERE file_name = \'Rope.png\'').run();
+    db.close();
+    const other = createWikiCore({ dataDir: dir.dataDir, retriever: 'fixture', embedder });
+    try {
+      expect((await other.pictures.getPictures(['Rope'])).size).toBe(0);
+    }
+    finally {
+      other.close();
+      dir.cleanup();
+    }
+  });
 });

@@ -9,8 +9,8 @@ const MESSAGES: Record<WikiCoreErrorCode, string> = {
 };
 
 export interface TestCore {
-  core: Pick<WikiCore, 'retriever' | 'pages'>;
-  /** The next search or getPage call throws a WikiCoreError with this code. */
+  core: Pick<WikiCore, 'retriever' | 'pages' | 'pictures'>;
+  /** The next search, getPage or getPictures call throws a WikiCoreError with this code. */
   failNext(code: WikiCoreErrorCode): void;
   /** Every search returns degraded: true from now on. */
   degrade(): void;
@@ -44,6 +44,12 @@ export function createTestCore(): TestCore {
         getPage: (title) => {
           check();
           return real.pages.getPage(title);
+        },
+      },
+      pictures: {
+        getPictures: (names) => {
+          check();
+          return real.pictures.getPictures(names);
         },
       },
     },

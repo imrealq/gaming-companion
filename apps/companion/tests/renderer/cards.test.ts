@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ActionCard } from '../../src/answer/card-schema.js';
 import { renderCard } from '../../src/renderer/cards.js';
+import type { CardPicture } from '../../src/shared/ipc-types.js';
 
 const craft: ActionCard = {
   type: 'craft', item: 'Spear', station: null,
@@ -12,6 +13,9 @@ const mob: ActionCard = { type: 'mob', name: 'Deerclops', health: '4000', damage
 const generic: ActionCard = { type: 'generic', title: 'Winter', points: ['Stay warm', 'Wear a hat'], notFound: false };
 
 const text = (el: HTMLElement) => el.textContent ?? '';
+
+const PNG = 'data:image/png;base64,iVBORw0KGgo=';
+const pic = (pageTitle: string, src = PNG): CardPicture => ({ src, width: 64, height: 64, pageTitle });
 
 describe('renderCard', () => {
   it('renders a craft card', () => {
@@ -53,5 +57,58 @@ describe('renderCard', () => {
     const el = renderCard({ ...generic, title: '<img src=x onerror=alert(1)>' }, 'en');
     expect(el.querySelector('img')).toBeNull();
     expect(text(el)).toContain('<img src=x');
+  });
+
+  it('shows the title picture and inline pictures on a craft card', () => {
+    const el = renderCard(craft, 'en', [], { 'Spear': pic('Spear'), 'Twigs': pic('Twigs'), 'Grass Tuft': pic('Grass') });
+    const title = el.querySelector<HTMLElement>('.card__title')!;
+    const head = title.querySelector<HTMLImageElement>('img.card__picture');
+    expect(head?.getAttribute('src')).toBe(PNG);
+    expect(head?.alt).toBe('Spear');
+    expect(head?.title).toBe('Spear');
+    expect(text(title)).toBe('Spear');
+
+    const items = [...el.querySelectorAll('li')];
+    const twigs = items.find(li => text(li).startsWith('Twigs'))!;
+    expect(twigs.firstElementChild?.matches('img.card__inline-picture')).toBe(true);
+    const rope = items.find(li => text(li).startsWith('Rope'))!;
+    expect(rope.querySelector('img')).toBeNull();
+    const source = el.querySelector<HTMLImageElement>('img[alt="Grass Tuft"]');
+    expect(source?.title).toBe('Grass');
+    expect(source?.classList.contains('card__inline-picture')).toBe(true);
+  });
+
+  it('renders no pictures when none are given', () => {
+    expect(renderCard(craft, 'en').querySelector('img')).toBeNull();
+  });
+
+  it('rejects pictures that are not data: raster images', () => {
+    const el = renderCard(craft, 'en', [], {
+      'Spear': pic('Spear', 'https://dontstarve.wiki.gg/images/Spear.png'),
+      'Twigs': pic('Twigs', 'data:image/svg+xml;base64,PHN2Zz4='),
+      'Cut Grass': pic('Cut Grass', 'javascript:alert(1)'),
+    });
+    expect(el.querySelector('img')).toBeNull();
+  });
+
+  it('removes a picture that fails to load and keeps the text', () => {
+    const el = renderCard(craft, 'en', [], { Twigs: pic('Twigs') });
+    const img = el.querySelector('img')!;
+    img.dispatchEvent(new Event('error'));
+    expect(el.querySelector('img')).toBeNull();
+    expect(text(el)).toMatch(/Twigs\s*×\s*2/);
+  });
+
+  it('shows the title picture on a generic card', () => {
+    const el = renderCard(generic, 'en', [], { Winter: pic('Winter') });
+    expect(el.querySelector('.card__title img.card__picture')).not.toBeNull();
+  });
+
+  it('shows the mob picture and a picture per drop', () => {
+    const el = renderCard(mob, 'en', [], { Deerclops: pic('Deerclops/DST'), Eyeball: pic('Deerclops Eyeball') });
+    expect(el.querySelector<HTMLImageElement>('.card__title img.card__picture')?.title).toBe('Deerclops/DST');
+    const drop = [...el.querySelectorAll('li')].find(li => text(li) === 'Eyeball')!;
+    expect(drop.querySelector('img.card__inline-picture')).not.toBeNull();
+    expect([...el.querySelectorAll('li')].find(li => text(li) === 'Kite')!.querySelector('img')).toBeNull();
   });
 });

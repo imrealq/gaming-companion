@@ -65,19 +65,19 @@ description: "Task list for Wiki Pictures on Answer Cards"
 
 ### Tests for User Story 1 (write first, confirm they fail)
 
-- [ ] T021 [P] [US1] Create `apps/companion/tests/card-names.test.ts`: for a craft card, `cardNames` returns `item`, `station`, every `directIngredients[].name`, every `rawMaterials[].name` and `rawMaterials[].source`, deduplicated, in card order; `station: null` is skipped
-- [ ] T022 [P] [US1] In `apps/companion/tests/ask-service.test.ts` (using its existing scripted provider setup and `createFixtureDb`), add: an `ok` result for a Spear craft card has `pictures.Spear` and `pictures.Twigs` with `src` starting `data:image/png;base64,`, `width`, `height`, `pageTitle`; the fallback card gets `pictures: {}`; a `getPictures` that throws still returns the card with `pictures: {}` and logs once
-- [ ] T023 [P] [US1] In `apps/companion/tests/renderer/cards.test.ts`, add: a craft card with `pictures` for the item and one ingredient renders an `img` in `.card__picture` before the title and an `img.card__inline-picture` before that ingredient's text, with `alt` equal to the name and `title` equal to `pageTitle`; entries without a picture have no `img`
+- [X] T021 [P] [US1] Create `apps/companion/tests/card-names.test.ts`: for a craft card, `cardNames` returns `item`, `station`, every `directIngredients[].name`, every `rawMaterials[].name` and `rawMaterials[].source`, deduplicated, in card order; `station: null` is skipped
+- [X] T022 [P] [US1] In `apps/companion/tests/ask-service.test.ts` (using its existing scripted provider setup and `createFixtureDb`), add: an `ok` result for a Spear craft card has `pictures.Spear` and `pictures.Twigs` with `src` starting `data:image/png;base64,`, `width`, `height`, `pageTitle`; the fallback card gets `pictures: {}`; a `getPictures` that throws still returns the card with `pictures: {}` and logs once
+- [X] T023 [P] [US1] In `apps/companion/tests/renderer/cards.test.ts`, add: a craft card with `pictures` for the item and one ingredient renders an `img` in `.card__picture` before the title and an `img.card__inline-picture` before that ingredient's text, with `alt` equal to the name and `title` equal to `pageTitle`; entries without a picture have no `img`
 
 ### Implementation for User Story 1
 
-- [ ] T024 [P] [US1] Create `apps/companion/src/answer/card-names.ts` with `cardNames(card: ActionCard): string[]` per the table in contracts/ipc.md (craft row now; mob and generic rows in US2/US3)
-- [ ] T025 [US1] In `apps/companion/src/shared/ipc-types.ts`, add `CardPicture` and `pictures: Record<string, CardPicture>` to the `ok` variant of `AskResult` (contracts/ipc.md)
-- [ ] T026 [US1] In `apps/companion/src/answer/ask-service.ts`, widen `core` to `Pick<WikiCore, 'retriever' | 'pages' | 'pictures'>`; after the card is built and before returning `ok`, call `core.pictures.getPictures(cardNames(card))` (skip for `outcome === 'fallback'`) and map each `WikiPicture` to `{ src: 'data:' + mime + ';base64,' + base64(data), width, height, pageTitle }`; on error log `pictures failed` once and use `{}`. Update `apps/companion/src/main/controller.ts` if it narrows `core`
-- [ ] T027 [US1] In `apps/companion/src/renderer/cards.ts`, add a `pictures: Record<string, CardPicture> = {}` parameter to `renderCard`; add `picture(name, className)` that creates an `img` only when `pictures[name]?.src` matches `^data:image/(png|jpeg|webp|gif);base64,`, sets `alt = name`, `title = pageTitle`, and removes itself on `error`; place a `card__picture` before the craft title and a `card__inline-picture` at the start of the station field and of each ingredient and raw material `li` (wrap the source in its own `span` so it can carry its own picture)
-- [ ] T028 [US1] In `apps/companion/src/renderer/main.ts`, pass `v.pictures` to `renderCard`, and keep it with pinned cards
-- [ ] T029 [P] [US1] In `apps/companion/src/renderer/styles.css`, add `.card__picture` (48×48 box) and `.card__inline-picture` (20×20, `vertical-align: middle`), both `object-fit: contain`, and `image-rendering: pixelated` for both; titles and list text keep their current layout
-- [ ] T030 [US1] In `apps/companion/src/renderer/index.html`, change the CSP to `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:`
+- [X] T024 [P] [US1] Create `apps/companion/src/answer/card-names.ts` with `cardNames(card: ActionCard): string[]` per the table in contracts/ipc.md (craft row now; mob and generic rows in US2/US3)
+- [X] T025 [US1] In `apps/companion/src/shared/ipc-types.ts`, add `CardPicture` and `pictures: Record<string, CardPicture>` to the `ok` variant of `AskResult` (contracts/ipc.md)
+- [X] T026 [US1] In `apps/companion/src/answer/ask-service.ts`, widen `core` to `Pick<WikiCore, 'retriever' | 'pages' | 'pictures'>`; after the card is built and before returning `ok`, call `core.pictures.getPictures(cardNames(card))` (skip for `outcome === 'fallback'`) and map each `WikiPicture` to `{ src: 'data:' + mime + ';base64,' + base64(data), width, height, pageTitle }`; on error log `pictures failed` once and use `{}`. Update `apps/companion/src/main/controller.ts` if it narrows `core`
+- [X] T027 [US1] In `apps/companion/src/renderer/cards.ts`, add a `pictures: Record<string, CardPicture> = {}` parameter to `renderCard`; add `picture(name, className)` that creates an `img` only when `pictures[name]?.src` matches `^data:image/(png|jpeg|webp|gif);base64,`, sets `alt = name`, `title = pageTitle`, and removes itself on `error`; place a `card__picture` before the craft title and a `card__inline-picture` at the start of the station field and of each ingredient and raw material `li` (wrap the source in its own `span` so it can carry its own picture)
+- [X] T028 [US1] In `apps/companion/src/renderer/main.ts`, pass `v.pictures` to `renderCard`, and keep it with pinned cards
+- [X] T029 [P] [US1] In `apps/companion/src/renderer/styles.css`, add `.card__picture` (48×48 box) and `.card__inline-picture` (20×20, `vertical-align: middle`), both `object-fit: contain`, and `image-rendering: pixelated` for both; titles and list text keep their current layout
+- [X] T030 [US1] In `apps/companion/src/renderer/index.html`, change the CSP to `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:`
 
 **Checkpoint**: T021–T023 pass; a Spear card in the running app shows pictures (quickstart.md, Manual step 3).
 
@@ -91,14 +91,14 @@ description: "Task list for Wiki Pictures on Answer Cards"
 
 ### Tests for User Story 3 (write first, confirm they fail)
 
-- [ ] T031 [P] [US3] In `packages/core/tests/contract/picture-reader.test.ts`, add: `Spears`, `Spea`, `dig up with a shovel`, `Spear (weapon)` return nothing; `Spear_` with trailing `_` trimmed after `_` → space resolves; a page whose infobox has no valid picture returns nothing; a file row with `data` NULL returns nothing
-- [ ] T032 [P] [US3] In `apps/companion/tests/card-names.test.ts`, add: a generic card returns `[title]`, and `[]` when `notFound` is true; steps, tactics and points never appear
-- [ ] T033 [P] [US3] In `apps/companion/tests/renderer/cards.test.ts`, add: a `pictures` entry with `src: 'https://x/y.png'` or `'data:image/svg+xml;base64,…'` renders no `img`; dispatching `error` on a rendered `img` removes it and leaves the text; a model title `<img src=x>` still renders as text (existing test stays green)
+- [X] T031 [P] [US3] In `packages/core/tests/contract/picture-reader.test.ts`, add: `Spears`, `Spea`, `dig up with a shovel`, `Spear (weapon)` return nothing; `Spear_` with trailing `_` trimmed after `_` → space resolves; a page whose infobox has no valid picture returns nothing; a file row with `data` NULL returns nothing
+- [X] T032 [P] [US3] In `apps/companion/tests/card-names.test.ts`, add: a generic card returns `[title]`, and `[]` when `notFound` is true; steps, tactics and points never appear
+- [X] T033 [P] [US3] In `apps/companion/tests/renderer/cards.test.ts`, add: a `pictures` entry with `src: 'https://x/y.png'` or `'data:image/svg+xml;base64,…'` renders no `img`; dispatching `error` on a rendered `img` removes it and leaves the text; a model title `<img src=x>` still renders as text (existing test stays green)
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] In `apps/companion/src/answer/card-names.ts`, add the generic row: `title` unless `notFound`
-- [ ] T035 [US3] In `apps/companion/src/renderer/cards.ts`, add the title picture to generic cards; confirm `picture()` covers the rejected `src` and `error` cases from T033
+- [X] T034 [US3] In `apps/companion/src/answer/card-names.ts`, add the generic row: `title` unless `notFound`
+- [X] T035 [US3] In `apps/companion/src/renderer/cards.ts`, add the title picture to generic cards; confirm `picture()` covers the rejected `src` and `error` cases from T033
 
 **Checkpoint**: T031–T033 pass.
 
@@ -112,13 +112,13 @@ description: "Task list for Wiki Pictures on Answer Cards"
 
 ### Tests for User Story 2 (write first, confirm they fail)
 
-- [ ] T036 [P] [US2] In `apps/companion/tests/card-names.test.ts`, add: a mob card returns `name` and every `drops[]` entry, deduplicated
-- [ ] T037 [P] [US2] In `apps/companion/tests/renderer/cards.test.ts`, add: a mob card with pictures for `Spider` and one drop renders the title picture and one inline picture in that drop's `li`
+- [X] T036 [P] [US2] In `apps/companion/tests/card-names.test.ts`, add: a mob card returns `name` and every `drops[]` entry, deduplicated
+- [X] T037 [P] [US2] In `apps/companion/tests/renderer/cards.test.ts`, add: a mob card with pictures for `Spider` and one drop renders the title picture and one inline picture in that drop's `li`
 
 ### Implementation for User Story 2
 
-- [ ] T038 [US2] In `apps/companion/src/answer/card-names.ts`, add the mob row
-- [ ] T039 [US2] In `apps/companion/src/renderer/cards.ts`, add the title picture to mob cards and inline pictures to each drop `li`
+- [X] T038 [US2] In `apps/companion/src/answer/card-names.ts`, add the mob row
+- [X] T039 [US2] In `apps/companion/src/renderer/cards.ts`, add the title picture to mob cards and inline pictures to each drop `li`
 
 **Checkpoint**: T036–T037 pass.
 

@@ -71,6 +71,10 @@ button:hover { background: rgba(224, 160, 64, 0.32); }
 .card__section h3 { margin: 8px 0 2px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .card ul, .card ol { margin: 0; padding-left: 20px; }
 .card__field { margin: 2px 0; }
+/* Spec 006: wiki pictures in fixed boxes, so text layout does not move. */
+.card__picture, .card__inline-picture { object-fit: contain; image-rendering: pixelated; vertical-align: middle; }
+.card__picture { width: 48px; height: 48px; margin-right: 8px; }
+.card__inline-picture { width: 20px; height: 20px; margin-right: 4px; }
 .card__label { color: var(--muted); }
 .card__actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
 .card--not-found { border-style: dashed; border-color: var(--muted); }

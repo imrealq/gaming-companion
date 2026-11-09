@@ -12,7 +12,7 @@ const KEY_CHECK_TIMEOUT_MS = 15_000;
 
 export interface ControllerDeps {
   settings: Settings;
-  core: Pick<WikiCore, 'retriever' | 'pages'>;
+  core: Pick<WikiCore, 'retriever' | 'pages' | 'pictures'>;
   prompt: { text: string };
   logger: Logger;
   /** Builds the provider for a key. The GC_SCRIPTED_MODEL dev switch ignores the key. */

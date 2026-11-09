@@ -1,7 +1,7 @@
 // Overlay state machine from data-model.md: hidden → input → processing → showing → pinned, with error and retry.
 import type { ActionCard } from '../answer/card-schema.js';
 import { detectLang } from '../answer/lang.js';
-import type { AppState, AskResult, CompanionApi, KeyState } from '../shared/ipc-types.js';
+import type { AppState, AskResult, CardPicture, CompanionApi, KeyState } from '../shared/ipc-types.js';
 import { renderCard } from './cards.js';
 import { renderSetup } from './setup.js';
 
@@ -10,7 +10,7 @@ type View
     | { name: 'hidden' }
     | { name: 'input' }
     | { name: 'processing'; question: string }
-    | { name: 'showing' | 'pinned'; question: string; card: ActionCard; followUps: string[] }
+    | { name: 'showing' | 'pinned'; question: string; card: ActionCard; followUps: string[]; pictures: Record<string, CardPicture> }
     | { name: 'error'; question: string; message: string; retryable: boolean };
 
 export async function startApp(root: HTMLElement, api: CompanionApi): Promise<void> {
@@ -57,7 +57,7 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
     if (result.status === 'stale' || result.requestId !== currentId) return;
     currentId = null;
     if (result.status === 'ok') {
-      setView({ name: 'showing', question, card: result.card, followUps: result.followUps });
+      setView({ name: 'showing', question, card: result.card, followUps: result.followUps, pictures: result.pictures });
     }
     else if (result.kind === 'auth' || result.kind === 'no_credit') {
       setView({ name: 'setup', keyState: result.kind === 'auth' ? 'invalid' : 'no_credit', message: result.message });
@@ -108,7 +108,7 @@ export async function startApp(root: HTMLElement, api: CompanionApi): Promise<vo
   }
 
   function cardView(v: Extract<View, { name: 'showing' | 'pinned' }>): HTMLElement {
-    const el = renderCard(v.card, detectLang(v.question), v.followUps);
+    const el = renderCard(v.card, detectLang(v.question), v.followUps, v.pictures);
     el.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
       const follow = target.closest<HTMLElement>('[data-follow-up]');
