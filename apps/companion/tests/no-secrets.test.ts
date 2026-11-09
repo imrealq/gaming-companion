@@ -41,7 +41,7 @@ function recorder() {
 describe('secrets', () => {
   it('never leaks the key through logs, IPC or messages', async () => {
     const lines: string[] = [];
-    const settings = createSettings({ dir, secretStore: fakeSecretStore(), env: {} });
+    const settings = await createSettings({ dir, secretStore: fakeSecretStore(), env: {} });
     const logger = createLogger({ sink: line => lines.push(line), secrets: () => [settings.apiKey()] });
     const leak = Object.assign(new Error(`HTTP 401 Unauthorized: Authorization: Bearer ${KEY}`), { status: 401 });
     const provider = createScriptedProvider([leak], { keyCheck: 'valid' });

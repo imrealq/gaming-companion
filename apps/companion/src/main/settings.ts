@@ -27,7 +27,7 @@ export interface PublicSettings {
   disclosureAccepted: boolean;
 }
 
-export type Settings = ReturnType<typeof createSettings>;
+export type Settings = Awaited<ReturnType<typeof createSettings>>;
 
 function modelName(field: string, value: string | undefined, fallback: string): string {
   if (value === undefined) return fallback;
@@ -35,7 +35,8 @@ function modelName(field: string, value: string | undefined, fallback: string): 
   return value.trim();
 }
 
-export function createSettings({ dir, secretStore, env }: { dir: string; secretStore: SecretStore; env: Record<string, string | undefined> }) {
+/** Async because safeStorage decrypts asynchronously; the stored key is decrypted once, here. */
+export async function createSettings({ dir, secretStore, env }: { dir: string; secretStore: SecretStore; env: Record<string, string | undefined> }) {
   const file = path.join(dir, 'settings.json');
   const stored: StoredSettings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) as StoredSettings : {};
 
@@ -48,20 +49,26 @@ export function createSettings({ dir, secretStore, env }: { dir: string; secretS
     fs.chmodSync(file, 0o600);
   };
 
-  // A key entered in the app wins over OLLAMA_API_KEY for the rest of the session.
-  let entered: string | undefined;
-  const apiKey = (): string | undefined => {
-    if (entered) return entered;
-    if (env.OLLAMA_API_KEY) return env.OLLAMA_API_KEY;
-    if (!stored.apiKeyCiphertext || !secretStore.isAvailable()) return undefined;
-    return secretStore.decrypt(Buffer.from(stored.apiKeyCiphertext, 'base64'));
+  const encrypt = async (key: string) => {
+    stored.apiKeyCiphertext = (await secretStore.encrypt(key)).toString('base64');
+    write();
   };
 
+  let storedKey: string | undefined;
+  if (stored.apiKeyCiphertext && await secretStore.isAvailable()) {
+    const { text, reEncrypt } = await secretStore.decrypt(Buffer.from(stored.apiKeyCiphertext, 'base64'));
+    storedKey = text;
+    if (reEncrypt) await encrypt(text);
+  }
+
+  // A key entered in the app wins over OLLAMA_API_KEY for the rest of the session.
+  let entered: string | undefined;
+  const apiKey = (): string | undefined => entered ?? (env.OLLAMA_API_KEY || undefined) ?? storedKey;
+
   return {
-    saveKey(key: string): { ok: true } | { ok: false; keyState: 'no_keyring' } {
-      if (!secretStore.isAvailable() || secretStore.backend() === 'basic_text') return { ok: false, keyState: 'no_keyring' };
-      stored.apiKeyCiphertext = secretStore.encrypt(key).toString('base64');
-      write();
+    async saveKey(key: string): Promise<{ ok: true } | { ok: false; keyState: 'no_keyring' }> {
+      if (!await secretStore.isAvailable() || secretStore.backend() === 'basic_text') return { ok: false, keyState: 'no_keyring' };
+      await encrypt(key);
       entered = key;
       return { ok: true };
     },

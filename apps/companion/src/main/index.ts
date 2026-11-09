@@ -38,7 +38,7 @@ async function main(): Promise<void> {
   const logFile = path.join(userData, 'logs', 'companion.log');
   fs.mkdirSync(path.dirname(logFile), { recursive: true });
 
-  const settings = createSettings({ dir: userData, secretStore: electronSecretStore, env: process.env });
+  const settings = await createSettings({ dir: userData, secretStore: electronSecretStore, env: process.env });
   const logger = createLogger({ sink: line => fs.appendFileSync(logFile, `${line}\n`), secrets: () => [settings.apiKey()] });
   const core = createWikiCore();
   const prompt = loadPrompt(path.join(appRoot, 'dist/prompts/system.v1.txt'));

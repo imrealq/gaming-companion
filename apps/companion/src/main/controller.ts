@@ -66,7 +66,7 @@ export function createController(deps: ControllerDeps) {
       const checked = await deps.providerFor(key).checkKey(settings.answerModel(), AbortSignal.timeout(KEY_CHECK_TIMEOUT_MS));
       if (checked !== 'valid') logger.info(`key check: ${checked}`);
       if (checked === 'valid' || checked === 'no_credit') {
-        const saved = settings.saveKey(key);
+        const saved = await settings.saveKey(key);
         if (!saved.ok) return { keyState: saved.keyState, message: null };
       }
       keyState = checked;

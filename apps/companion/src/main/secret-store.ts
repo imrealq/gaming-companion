@@ -2,16 +2,20 @@
 import { safeStorage } from 'electron';
 
 export interface SecretStore {
-  isAvailable(): boolean;
+  isAvailable(): Promise<boolean>;
   /** On Linux, "basic_text" means no keyring, so the key must not be stored. */
   backend(): string;
-  encrypt(text: string): Buffer;
-  decrypt(buf: Buffer): string;
+  encrypt(text: string): Promise<Buffer>;
+  /** `reEncrypt` is true when the keyring rotated its key and the text should be stored again. */
+  decrypt(buf: Buffer): Promise<{ text: string; reEncrypt: boolean }>;
 }
 
 export const electronSecretStore: SecretStore = {
-  isAvailable: () => safeStorage.isEncryptionAvailable(),
+  isAvailable: () => safeStorage.isAsyncEncryptionAvailable(),
   backend: () => (process.platform === 'linux' ? safeStorage.getSelectedStorageBackend() : 'os'),
-  encrypt: text => safeStorage.encryptString(text),
-  decrypt: buf => safeStorage.decryptString(buf),
+  encrypt: text => safeStorage.encryptStringAsync(text),
+  decrypt: async (buf) => {
+    const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(buf);
+    return { text: result, reEncrypt: shouldReEncrypt };
+  },
 };
