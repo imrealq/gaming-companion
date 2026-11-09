@@ -80,8 +80,8 @@ loads in Node (tests) and Electron, and no rebuild step is needed.
 
 ## Limits
 
-- **XWayland only.** The app runs Electron with `--ozone-platform=x11`. The main process also sets
-  this switch on Linux, for the AppImage. Under native Wayland, always-on-top, click-through and
+- **XWayland only.** The app runs Electron with `--ozone-platform=x11`. Started without that flag on
+  Linux (the AppImage, for example), the main process relaunches itself once with it. Under native Wayland, always-on-top, click-through and
   focus return are unreliable.
 - **No exclusive fullscreen.** Use borderless or windowed mode in the game.
 - Tested on Ubuntu only. macOS needs `setVisibleOnAllWorkspaces` and may need the Accessibility

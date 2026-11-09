@@ -197,3 +197,10 @@ them. They do not block the design.
   path. With `asar: false`, `vec_version()` loads from the packaged `node_modules`.
 - The app lists `better-sqlite3` and `sqlite-vec` as its own dependencies, so the bundled
   `dist/main.cjs` can resolve them and electron-builder packages them.
+- **The XWayland flag needs a relaunch.** `app.commandLine.appendSwitch('ozone-platform', 'x11')`
+  in the main process is too late: Chromium has already picked Wayland, and the AppImage came up
+  with GPU process crashes and no window. Electron always sets the switch to the platform it chose,
+  so the check reads its value rather than `hasSwitch`. When it is not `x11`, the main process
+  spawns itself (`$APPIMAGE` inside an AppImage, because the mount goes away when the parent
+  exits) with `--ozone-platform=x11` and exits. `app.relaunch` lost the AppImage child, so it uses
+  `spawn`. electron-builder `executableArgs` only reaches the `.desktop` file, not a direct launch.

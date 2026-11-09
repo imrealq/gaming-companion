@@ -1,4 +1,5 @@
 // App lifecycle and wiring (plan.md). Electron runs through XWayland in this release (research R2).
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createWikiCore } from '@gaming-companion/core';
@@ -15,7 +16,14 @@ import { electronSecretStore } from './secret-store.js';
 import { createSettings } from './settings.js';
 import { cardHover, createOverlayWindow, hideOverlay, pinOverlay, showOverlay, unpinOverlay } from './window.js';
 
-if (process.platform === 'linux') app.commandLine.appendSwitch('ozone-platform', 'x11');
+// Chromium picks the ozone platform before this code runs, so appendSwitch is too late (the AppImage
+// came up on Wayland). Relaunch once with the flag; inside an AppImage, relaunch the AppImage itself.
+// Electron always sets this switch to the platform it picked, so check the value, not hasSwitch.
+const needsX11Relaunch = process.platform === 'linux' && app.commandLine.getSwitchValue('ozone-platform') !== 'x11';
+if (needsX11Relaunch) {
+  spawn(process.env.APPIMAGE ?? process.execPath, [...process.argv.slice(1), '--ozone-platform=x11'], { detached: true, stdio: 'inherit' }).unref();
+  app.exit(0);
+}
 
 /** GC_SCRIPTED_MODEL=<turns.json>: a fresh copy of the script answers every question (spec US1 test). */
 function scriptedProvider(file: string): ModelProvider {
@@ -80,7 +88,9 @@ async function main(): Promise<void> {
 }
 
 app.on('window-all-closed', () => app.quit());
-main().catch((err: unknown) => {
-  console.error(err);
-  app.quit();
-});
+if (!needsX11Relaunch) {
+  main().catch((err: unknown) => {
+    console.error(err);
+    app.quit();
+  });
+}
