@@ -12,7 +12,7 @@ html, body {
   margin: 0;
   background: transparent;
   color: var(--fg);
-  font: 30px/1.45 system-ui, sans-serif;
+  font: 22.5px/1.45 system-ui, sans-serif;
   overflow: hidden;
 }
 
@@ -71,8 +71,8 @@ button:hover { background: rgba(224, 160, 64, 0.32); }
 .error p { margin: 0 0 16px; }
 .banner { border-color: var(--error); color: var(--fg); }
 
-.card__title { margin: 0 0 12px; font-size: 36px; color: var(--accent); }
-.card__section h3 { margin: 16px 0 4px; font-size: 26px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.card__title { margin: 0 0 12px; font-size: 27px; color: var(--accent); }
+.card__section h3 { margin: 16px 0 4px; font-size: 19.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .card ul, .card ol { margin: 0; padding-left: 40px; }
 .card__field { margin: 4px 0; }
 /* Spec 006: wiki pictures in fixed boxes, so text lines up. Title 224 px on the right, lead 160 px in a
@@ -93,7 +93,7 @@ button:hover { background: rgba(224, 160, 64, 0.32); }
 
 .follow-ups { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 
-.setup h2 { margin: 0 0 16px; font-size: 36px; color: var(--accent); }
+.setup h2 { margin: 0 0 16px; font-size: 27px; color: var(--accent); }
 .setup p { margin: 0 0 16px; }
 .setup .row { display: flex; gap: 12px; margin-top: 16px; }
 .setup .field { display: block; margin: 0 0 8px; color: var(--muted); }
@@ -104,7 +104,7 @@ button:hover { background: rgba(224, 160, 64, 0.32); }
 .version {
   align-self: flex-end;
   margin: 0;
-  font-size: 24px;
+  font-size: 18px;
   color: var(--muted);
   text-shadow: 0 2px 4px #000;
 }
