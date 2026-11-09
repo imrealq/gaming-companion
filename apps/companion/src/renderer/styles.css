@@ -81,6 +81,7 @@ button:hover { background: rgba(224, 160, 64, 0.32); }
 .card__lead-picture, .card__slot { width: 40px; height: 40px; }
 .card__text { flex: 1; }
 .card__trail-picture { width: 32px; height: 32px; vertical-align: middle; margin-left: 4px; }
+.card__prose { display: flex; align-items: center; gap: 4px; min-height: 32px; }
 .card__label { color: var(--muted); }
 .card__actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
 .card--not-found { border-style: dashed; border-color: var(--muted); }

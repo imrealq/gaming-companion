@@ -60,7 +60,7 @@ async function main(): Promise<void> {
   const logger = createLogger({ sink: line => fs.appendFileSync(logFile, `${line}\n`), secrets: () => [settings.apiKey()] });
   logger.info('started', `v${app.getVersion()}`);
   const core = createWikiCore();
-  const prompt = loadPrompt(path.join(appRoot, 'dist/prompts/system.v1.txt'));
+  const prompt = loadPrompt(path.join(appRoot, 'dist/prompts/system.v2.txt'));
 
   const scriptedFile = process.env.GC_SCRIPTED_MODEL;
   const scripted = scriptedFile ? scriptedProvider(path.resolve(scriptedFile)) : undefined;

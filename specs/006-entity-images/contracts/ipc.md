@@ -30,7 +30,8 @@ failure is logged; the card is still returned).
 | mob | `name` (title), `drops[]` |
 | generic | `title` (not when `notFound`) |
 
-Steps, tactics and points get none.
+Steps, tactics and generic points: every `[[Name]]` the model marked (FR-016), in order, once
+per line. Brackets are removed before display; up to 3 resolved pictures (32 px) trail each line.
 
 ## Rendering
 

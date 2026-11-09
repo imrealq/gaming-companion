@@ -75,7 +75,7 @@ Edit `hotkey` and restart if the app reports that the hotkey is taken.
 
 ```bash
 pnpm --filter @gaming-companion/companion test     # offline: scripted model, fixture wiki, no network
-OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion eval run [--only <id,...>]
+OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion eval run [--only <id,...>] [--prompt prompts/system.v1.txt]
 pnpm --filter @gaming-companion/companion eval compare eval/runs/<a>.json eval/runs/<b>.json
 OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion spike:tools [model ...]
 ```

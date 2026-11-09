@@ -151,6 +151,20 @@ description: "Task list for Wiki Pictures on Answer Cards"
 
 ---
 
+## Phase 8: Prose names marked by the model (FR-016–FR-019)
+
+**Goal**: Names in steps, tactics and generic points get pictures at the end of the line, from `[[Name]]` marks the model writes.
+
+**Independent Test**: A scripted craft card whose steps read `Hái 3 [[Cut Grass]] từ [[Grass Tuft]]` renders `Hái 3 Cut Grass từ Grass Tuft` with the two pictures at the end of the line.
+
+- [X] T046 [P] In `apps/companion/tests/card-names.test.ts`, add: `proseNames('Hái 3 [[Cut Grass]] từ [[Grass Tuft]] và [[Cut Grass]]')` returns `['Cut Grass', 'Grass Tuft']`; `stripMarks` returns `Hái 3 Cut Grass từ Grass Tuft và Cut Grass`; `[[ ]]`, `[[a|b]]`, unclosed `[[x` and names over 80 characters are not marks (shown as written, minus nothing); `cardNames` adds marked names from steps, tactics and generic points (not from a not-found card)
+- [X] T047 [P] In `apps/companion/tests/renderer/cards.test.ts`, add: a step `Hái 3 [[Cut Grass]] từ [[Grass Tuft]]` renders that text without brackets and two `img.card__trail-picture` at the end of the `li`; a line with 4 resolved marks shows 3; an unresolved mark shows no picture and no brackets; mob tactics and generic points behave the same
+- [X] T048 Create the marks helpers in `apps/companion/src/answer/card-names.ts`: `MARK = /\[\[([^[\]|]{1,80})\]\]/g`, `proseNames(text)`, `stripMarks(text)`; extend `cardNames` with the prose names
+- [X] T049 In `apps/companion/src/renderer/cards.ts`, render steps, tactics and points with `stripMarks` and up to 3 trailing pictures from `proseNames` (FR-017, FR-018)
+- [X] T050 Add `apps/companion/prompts/system.v2.txt` (`# version: v2`): v1 plus the FR-016 rule with one example; point `apps/companion/src/main/index.ts` and `apps/companion/eval/cli.ts` at v2; keep v1 for the baseline run
+- [X] T051 Check that eval and follow-ups read card text without marks where it matters: strip marks in `apps/companion/eval/harness.ts` before judging if the judge sees prose, and in `apps/companion/src/answer/follow-ups.ts` if it copies prose. Done: the judge now gets the card without marks; follow-ups read only name fields, so no change; `eval run` takes `--prompt` so v1 can be run from this branch
+- [ ] T052 Run the answer evaluation with v1 and v2 (`eval run`, then `eval compare`), commit both runs in `apps/companion/eval/runs/`, and record the result in research.md (FR-019; needs `OLLAMA_API_KEY`, maintainer)
+
 ## Dependencies & Execution Order
 
 - Setup (T001–T002) → Foundational tests (T003–T007) → Foundational implementation: T008 → T009; T010 → T011; T012 → T013; T014 → T015 → T016 → T017; T018 → T019 → T020.

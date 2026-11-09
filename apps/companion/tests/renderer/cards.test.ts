@@ -124,4 +124,32 @@ describe('renderCard', () => {
     expect(drop.querySelector('img.card__lead-picture')).not.toBeNull();
     expect([...el.querySelectorAll('li')].find(li => text(li) === 'Kite')!.querySelector('img')).toBeNull();
   });
+
+  it('shows marked prose without brackets and its pictures at the end of the line', () => {
+    const steps = ['Hái 3 [[Cut Grass]] từ [[Grass Tuft]]', '[[Twigs]], [[Rope]], [[Flint]], [[Spear]] cùng lúc', 'Đào bằng [[dig up]]'];
+    const el = renderCard({ ...craft, steps }, 'vi', [], {
+      'Cut Grass': pic('Cut Grass'), 'Grass Tuft': pic('Grass'), 'Twigs': pic('Twigs'), 'Rope': pic('Rope'),
+      'Flint': pic('Flint'), 'Spear': pic('Spear'),
+    });
+    const [first, second, third] = [...el.querySelectorAll<HTMLElement>('ol li')];
+    expect(text(first!)).toBe('Hái 3 Cut Grass từ Grass Tuft');
+    expect([...first!.querySelectorAll('img.card__trail-picture')].map(i => (i as HTMLImageElement).alt)).toEqual(['Cut Grass', 'Grass Tuft']);
+    expect(second!.querySelectorAll('img')).toHaveLength(3);
+    expect(text(third!)).toBe('Đào bằng dig up');
+    expect(third!.querySelector('img')).toBeNull();
+    expect(text(el)).not.toContain('[[');
+  });
+
+  it('shows marked tactics and points the same way', () => {
+    const m = renderCard({ ...mob, tactics: ['Mặc [[Football Helmet]]'] }, 'vi', [], { 'Football Helmet': pic('Football Helmet') });
+    expect(text(m)).toContain('Mặc Football Helmet');
+    expect(m.querySelector('img[alt="Football Helmet"]')?.classList.contains('card__trail-picture')).toBe(true);
+    const g = renderCard({ ...generic, points: ['Đốt [[Campfire]]'] }, 'vi', [], { Campfire: pic('Campfire') });
+    expect(text(g)).toContain('Đốt Campfire');
+    expect(g.querySelector('img[alt="Campfire"]')).not.toBeNull();
+  });
+
+  it('removes brackets even when the card has no pictures', () => {
+    expect(text(renderCard({ ...generic, points: ['Đốt [[Campfire]]'] }, 'vi'))).toContain('Đốt Campfire');
+  });
 });

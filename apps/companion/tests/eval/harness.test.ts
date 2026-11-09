@@ -68,6 +68,14 @@ describe('runEval', () => {
     expect(JSON.parse(first.outputs)).toEqual(craftCard);
   });
 
+  it('shows the judge the card without [[ ]] marks (spec 006 FR-016)', async () => {
+    const marked = { ...craftCard, steps: ['Hái 3 [[Cut Grass]]', 'Chế tạo [[Rope]] ở [[Science Machine]]'] };
+    const provider = createScriptedProvider([search('rope'), emit(marked)]);
+    const judge = vi.fn<Judge>(() => Promise.resolve({ grounded: true, reason: 'ok' }));
+    await runEval({ ...setup().options, provider, judge, questions: questions.filter(q => q.id === 'a1') });
+    expect(JSON.parse(judge.mock.calls[0]![0].outputs)).toEqual({ ...craftCard, steps: ['Hái 3 Cut Grass', 'Chế tạo Rope ở Science Machine'] });
+  });
+
   it('saves a comparable run file', async () => {
     const { options } = setup();
     const { file } = await runEval(options);

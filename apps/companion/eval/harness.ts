@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { WikiCore } from '@gaming-companion/core';
 import { z } from 'zod';
 import { runAnswerLoop } from '../src/answer/answer-loop.js';
+import { stripMarks } from '../src/answer/card-names.js';
 import type { AnswerOutcome, Passage } from '../src/answer/types.js';
 import type { ModelProvider } from '../src/model/provider.js';
 import type { Judge } from './judge.js';
@@ -108,7 +109,7 @@ async function evaluateOne(q: EvalQuestion, o: RunEvalOptions): Promise<EvalResu
   let grounded: boolean | null = null;
   let groundedReason: string | null = null;
   if (q.answerable && validWithoutFallback) {
-    ({ grounded, reason: groundedReason } = await o.judge({ context: formatPassages(attempt.passagesUsed), outputs: JSON.stringify(card) }));
+    ({ grounded, reason: groundedReason } = await o.judge({ context: formatPassages(attempt.passagesUsed), outputs: stripMarks(JSON.stringify(card)) }));
   }
   else if (q.answerable) {
     grounded = false;

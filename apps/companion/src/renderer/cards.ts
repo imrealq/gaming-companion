@@ -1,4 +1,5 @@
 // contracts/action-card.md, Rendering. Model text only ever goes in through textContent.
+import { proseNames, stripMarks } from '../answer/card-names.js';
 import type { ActionCard, Lang } from '../answer/card-schema.js';
 import type { CardPicture } from '../shared/ipc-types.js';
 
@@ -56,6 +57,18 @@ function row(pictures: Pictures, lead: string, text: string, trail: string[] = [
   ];
 }
 
+/** FR-017/FR-018: a prose line without its `[[ ]]` marks, with up to 3 marked names' pictures at the end. */
+const MAX_PROSE_PICTURES = 3;
+
+function prose(pictures: Pictures, line: string): (string | Node)[] {
+  const text = stripMarks(line);
+  const trail = proseNames(line).flatMap(name => picture(pictures, name, 'card__trail-picture')).slice(0, MAX_PROSE_PICTURES);
+  if (trail.length === 0) return [text];
+  const node = el('span', 'card__prose');
+  node.append(el('span', 'card__text', text), ...trail);
+  return [node];
+}
+
 /** The title picture (64 px) sits on the right, so the title text does not move. */
 function title(pictures: Pictures, name: string): HTMLElement {
   const node = el('h2', 'card__title');
@@ -95,7 +108,7 @@ export function renderCard(card: ActionCard, lang: Lang, followUps: string[] = [
         field(t.station, card.station ?? t.unknown, card.station === null ? [] : picture(pictures, card.station, 'card__trail-picture')),
         section(t.ingredients, list('ul', card.directIngredients.map(i => row(pictures, i.name, `${i.name} × ${i.qty}`)))),
         section(t.raw, list('ul', card.rawMaterials.map(m => row(pictures, m.name, `${m.name} × ${m.qty} (${m.source})`, [m.source])))),
-        section(t.steps, list('ol', card.steps.map(s => [s]))),
+        section(t.steps, list('ol', card.steps.map(s => prose(pictures, s)))),
       );
       break;
     case 'mob':
@@ -103,12 +116,12 @@ export function renderCard(card: ActionCard, lang: Lang, followUps: string[] = [
         title(pictures, card.name),
         field(t.health, card.health ?? t.unknown),
         field(t.damage, card.damage ?? t.unknown),
-        section(t.tactics, list('ul', card.tactics.map(s => [s]))),
+        section(t.tactics, list('ul', card.tactics.map(s => prose(pictures, s)))),
       );
       if (card.drops.length > 0) root.append(section(t.drops, list('ul', card.drops.map(d => row(pictures, d, d)))));
       break;
     case 'generic':
-      root.append(card.notFound ? el('h2', 'card__title', card.title) : title(pictures, card.title), list('ul', card.points.map(s => [s])));
+      root.append(card.notFound ? el('h2', 'card__title', card.title) : title(pictures, card.title), list('ul', card.points.map(s => prose(pictures, s))));
       break;
   }
   const notFound = card.type === 'generic' && card.notFound;

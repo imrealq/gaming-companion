@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "Viết spec khi trả lời kèm ảnh chính xác nhân vật hoặc vật dụng trong bài viết. Cách lấy ảnh đúng như thế nào? Meta ảnh?" Follow-up: "Trong mỗi câu trả lời hoặc câu hỏi tôi cần ảnh (chủ yếu danh từ). Ví dụ: chế tạo spear — tôi cần biết spear trông như thế nào, grass là gì, nguồn lấy như nào. Đây là trường hợp đặc biệt, có thể game khác sẽ không cần. Xử lý chung: lấy wiki. Xử lý riêng: game DST cần ảnh các vật phẩm." Storage option A chosen: pictures are downloaded during sync and work offline. Follow-up: "Xử lý chung mọi game không lấy ảnh, chỉ cần thông tin wiki."
+**Input**: User description: "Viết spec khi trả lời kèm ảnh chính xác nhân vật hoặc vật dụng trong bài viết. Cách lấy ảnh đúng như thế nào? Meta ảnh?" Follow-up: "Trong mỗi câu trả lời hoặc câu hỏi tôi cần ảnh (chủ yếu danh từ). Ví dụ: chế tạo spear — tôi cần biết spear trông như thế nào, grass là gì, nguồn lấy như nào. Đây là trường hợp đặc biệt, có thể game khác sẽ không cần. Xử lý chung: lấy wiki. Xử lý riêng: game DST cần ảnh các vật phẩm." Storage option A chosen: pictures are downloaded during sync and work offline. Follow-up on prose lines: "Trong mỗi dòng giải thích có các danh từ thì sao?" → the model marks names (option B). Follow-up: "Xử lý chung mọi game không lấy ảnh, chỉ cần thông tin wiki."
 
 **Depends on**: [001-shared-wiki-core](../001-shared-wiki-core/spec.md) (sync keeps page wikitext and aliases) and [002-companion-overlay](../002-companion-overlay/spec.md) (answer cards), both merged.
 
@@ -93,7 +93,9 @@ The maintainer runs sync again. Pictures for changed pages are updated, pictures
 - The value is written with or without `File:`, or with `_` for spaces: same file.
 - The named file does not exist on the wiki, or is not a raster image (PNG, JPEG, WebP, GIF): no picture.
 - The same name appears twice on one card (Twigs as ingredient and raw material): both show the same picture.
-- Prose (steps, tactics, generic points) is not scanned for names: it has no pictures.
+- Prose (steps, tactics, generic points) is never scanned by the app. Only names the model marks as `[[Name]]` get pictures there; unmarked words get none.
+- A marked name that is not a page title or alias exactly (`[[dig up with a shovel]]`) shows as plain text with no picture.
+- The model forgets to mark names: the line shows as plain text. Brackets are never shown to the player.
 
 ## Requirements *(mandatory)*
 
@@ -124,6 +126,13 @@ The maintainer runs sync again. Pictures for changed pages are updated, pictures
 - **FR-014**: A missing or unreadable picture MUST leave its name as plain text.
 - **FR-015**: The model MUST NOT choose or write pictures or picture URLs; the app derives them from names on the card.
 
+**DST prose lines**
+
+- **FR-016**: The answer prompt MUST ask the model to wrap every wiki item, mob, structure, character and place name in steps, tactics and generic points in double square brackets, as the page title without `/DST` (`Hái 3 [[Cut Grass]] từ [[Grass Tuft]]`), and nowhere else.
+- **FR-017**: The overlay MUST show prose lines without the brackets.
+- **FR-018**: Each marked name that resolves through FR-009 MUST get a 32 px picture at the end of its line, in order of appearance, each name once per line, at most 3 per line.
+- **FR-019**: The prompt change MUST come with before and after answer evaluation results (Constitution IV).
+
 ### Key Entities
 
 - **Page picture** (DST): one per page at most. Page id, page revision, file name, source field (icon, image dst, image), original URL, thumbnail URL, width, height, media type, content hash, upload time.
@@ -150,7 +159,8 @@ The maintainer runs sync again. Pictures for changed pages are updated, pictures
 - **Storage**: pictures live in the game's single wiki data file (Constitution II), so they are updated and removed together with pages and the overlay loads them without opening the network.
 - **Why download instead of linking or bundling**: linking to wiki URLs at display time needs the network for every card (6–8 pictures for a craft card), opens the overlay to an outside site and sends every question's subjects to it; bundling pictures in the app ships stale pictures and redistributes game art. Downloading during sync keeps cards offline and instant. The wiki URLs stay in the metadata for attribution and re-download.
 - **One thumbnail size** (128 px) serves the title box and is scaled down for inline pictures; no separate high-DPI copy.
-- **Sources as written by the model**: a raw material source gets a picture only when it is an exact page name ("Grass Tuft"); phrases ("dig up with a shovel") get none. Asking the model to write sources as page names would change the prompt and needs the answer evaluation, so it is out of scope here.
+- **Sources as written by the model**: a raw material source gets a picture only when it is an exact page name ("Grass Tuft"); phrases ("dig up with a shovel") get none. The prose marking rule (FR-016) does not change the `source` field.
+- **Why the model marks names**: the app could match prose against the about 3,672 names that have a picture, but 12 of them are common words (Fire, Log, Rock, Meat, Gold, Ice, Ash, Pig, Rain, Grass, Boat, Mast). The model knows which words are game things; the exact lookup still guards against wrong pages.
 - The MCP server does not return pictures in this feature; it can reuse the DST lookup later.
 - Infobox field names (`icon`, `image dst`, `image`) are DST wiki conventions; another game that wants pictures defines its own in its spec.
-- Card schema fields the model fills are unchanged.
+- Card schema fields are unchanged; prose fields carry the `[[Name]]` marks as plain text. The prompt becomes v2.
