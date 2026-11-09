@@ -6,7 +6,7 @@ import { dbPath } from '../../src/paths.js';
 import type { FileInfo, PictureSource } from '../../src/source/picture-source.js';
 import { pageUrl } from '../../src/source/url.js';
 import { WikiSourceError, type FetchedPage, type ListedPage, type WikiSource } from '../../src/source/wiki-source.js';
-import { openDb } from '../../src/store/db.js';
+import { getMeta, openDb, setMeta } from '../../src/store/db.js';
 import { runSync } from '../../src/sync/sync.js';
 import { FakeEmbedder } from '../../src/testing/index.js';
 
@@ -159,5 +159,77 @@ describe('picture sync', () => {
     const summary = await sync();
     expect(summary).toMatchObject({ status: 'completed', picturesStored: 2, picturesFailed: 0 });
     expect(query('SELECT file_name FROM picture_files WHERE file_name = \'Twigs.png\'')).toEqual([]);
+  });
+});
+
+describe('picture sync upkeep', () => {
+  const files = () => query<{ file_name: string; sha1: string; fetched_sha1: string | null; has_data: number }>(
+    'SELECT file_name, sha1, fetched_sha1, data IS NOT NULL AS has_data FROM picture_files ORDER BY file_name',
+  );
+
+  it('fills pictures for an existing v1 file without fetching unchanged pages again', async () => {
+    await sync({});
+    const db = openDb(dbPath(dataDir, 'dst'));
+    db.exec('DROP TABLE page_pictures; DROP TABLE picture_files;');
+    setMeta(db, 'schema_version', '1');
+    db.close();
+    wiki.fetched = [];
+
+    const summary = await sync();
+    expect(wiki.fetched).toEqual([]);
+    expect(summary).toMatchObject({ picturesStored: 3, picturesFailed: 0 });
+    const live = openDb(dbPath(dataDir, 'dst'), { readonly: true });
+    expect(getMeta(live, 'schema_version')).toBe('2');
+    live.close();
+  });
+
+  it('downloads again only a file whose sha1 changed, and retries a failed download', async () => {
+    await sync();
+    pictures.downloads = [];
+    pictures.set('Spear.png', 'sha-spear-2');
+    pictures.failing.add('Spear.png');
+
+    const failed = await sync();
+    expect(pictures.downloads).toEqual(['https://wiki.test/images/Spear.png']);
+    expect(failed).toMatchObject({ status: 'completed_with_errors', picturesStored: 2, picturesFailed: 1 });
+    expect(files().find(f => f.file_name === 'Spear.png')).toEqual(
+      { file_name: 'Spear.png', sha1: 'sha-spear-2', fetched_sha1: 'sha-spear', has_data: 1 },
+    );
+
+    pictures.failing.clear();
+    pictures.downloads = [];
+    const fixed = await sync();
+    expect(pictures.downloads).toEqual(['https://wiki.test/images/Spear.png']);
+    expect(fixed).toMatchObject({ status: 'completed', picturesStored: 3, picturesFailed: 0 });
+  });
+
+  it('keeps a shared file while a page uses it and deletes it after', async () => {
+    wiki.pages.set(5, { pageId: 5, title: 'Twig Bundle', revisionId: 20, wikitext: infobox('Twigs.png') });
+    await sync();
+    wiki.pages.delete(2);
+    await sync();
+    expect(files().map(f => f.file_name)).toContain('Twigs.png');
+    wiki.pages.delete(5);
+    await sync();
+    expect(files().map(f => f.file_name)).toEqual(['Spear.png', 'Spider Build.png']);
+  });
+
+  it('follows an infobox that switches to another file', async () => {
+    await sync();
+    wiki.pages.set(1, { pageId: 1, title: 'Spear', revisionId: 30, wikitext: infobox('Spear New.png') });
+    pictures.set('Spear New.png', 'sha-new');
+    await sync();
+    expect(query('SELECT revision_id, file_name FROM page_pictures WHERE page_id = 1'))
+      .toEqual([{ revision_id: 30, file_name: 'Spear New.png' }]);
+    expect(files().map(f => f.file_name)).toEqual(['Spear New.png', 'Spider Build.png', 'Twigs.png']);
+  });
+
+  it('a sync with no changes sends one metadata batch and no downloads', async () => {
+    await sync();
+    pictures.infoCalls = [];
+    pictures.downloads = [];
+    await sync();
+    expect(pictures.infoCalls).toEqual([['Spear.png', 'Spider Build.png', 'Twigs.png']]);
+    expect(pictures.downloads).toEqual([]);
   });
 });

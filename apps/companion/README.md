@@ -15,6 +15,10 @@ pnpm sync                                         # wiki data, once (spec 001)
 pnpm companion                                     # build, then electron --ozone-platform=x11 .
 ```
 
+DST cards show the wiki picture of each name on the card that is a wiki page (spec 006). Sync
+stores the pictures in `wiki.db`, so they work offline; after upgrading, run `pnpm sync` once to
+fill them.
+
 Only one copy runs per user: starting the same version again shows the running overlay, and
 starting another version quits the running copy and takes its place. Started without
 `--ozone-platform=x11` (the AppImage, for example), the app relaunches itself in the background and

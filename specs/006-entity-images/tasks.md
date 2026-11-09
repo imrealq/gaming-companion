@@ -132,12 +132,12 @@ description: "Task list for Wiki Pictures on Answer Cards"
 
 ### Tests for User Story 4 (write first, confirm they fail)
 
-- [ ] T040 [P] [US4] In `packages/core/tests/sync/pictures.test.ts`, add: (a) FR-005 — build a v1 `wiki.db` with three stored pages (use `runSync` with no `pictureSource`, then set `schema_version = 1` and drop the picture tables), run `runSync` with a `pictureSource` and unchanged pages; expect `fetchPages` not called, 3 pictures stored, `schema_version = 2`. (b) FR-006 — change the `sha1` of `Spear.png` in the fake metadata only; next sync downloads exactly that file. (c) FR-008 — make the Spear thumbnail fail after (b)'s sha1 change; the old bytes stay, `picturesFailed === 1`, status `completed_with_errors`; the next sync with the failure removed downloads it and `picturesFailed === 0`. (d) FR-007 — two pages naming `Twigs.png`; remove one page upstream: the file stays; remove the other: the `picture_files` row is gone. (e) a page whose infobox now names another file switches to it and the old file is deleted when unused. (f) no metadata or download calls happen on a second sync of unchanged data except one `fetchFileInfo` batch per 50 files
-- [ ] T041 [P] [US4] In `packages/core/tests/sync/sync.test.ts`, add FR-000: with `PICTURE_FIELDS` for the game set to `null` (inject through a test-only override or a game without fields) or with no `pictureSource`, sync sends no picture calls, stores no picture rows, and `picturesStored`/`picturesFailed` are 0 with the same status as before
+- [X] T040 [P] [US4] In `packages/core/tests/sync/pictures.test.ts`, add: (a) FR-005 — build a v1 `wiki.db` with three stored pages (use `runSync` with no `pictureSource`, then set `schema_version = 1` and drop the picture tables), run `runSync` with a `pictureSource` and unchanged pages; expect `fetchPages` not called, 3 pictures stored, `schema_version = 2`. (b) FR-006 — change the `sha1` of `Spear.png` in the fake metadata only; next sync downloads exactly that file. (c) FR-008 — make the Spear thumbnail fail after (b)'s sha1 change; the old bytes stay, `picturesFailed === 1`, status `completed_with_errors`; the next sync with the failure removed downloads it and `picturesFailed === 0`. (d) FR-007 — two pages naming `Twigs.png`; remove one page upstream: the file stays; remove the other: the `picture_files` row is gone. (e) a page whose infobox now names another file switches to it and the old file is deleted when unused. (f) no metadata or download calls happen on a second sync of unchanged data except one `fetchFileInfo` batch per 50 files
+- [X] T041 [P] [US4] In `packages/core/tests/sync/sync.test.ts`, add FR-000: with `PICTURE_FIELDS` for the game set to `null` (inject through a test-only override or a game without fields) or with no `pictureSource`, sync sends no picture calls, stores no picture rows, and `picturesStored`/`picturesFailed` are 0 with the same status as before
 
 ### Implementation for User Story 4
 
-- [ ] T042 [US4] Fix any gap T040/T041 expose in `packages/core/src/sync/pictures.ts` and `packages/core/src/store/pictures.ts` (the R6 steps are already in T015; this task covers ordering of delete vs metadata, `deleteFileInfo` for missing upstream files, and retry state)
+- [X] T042 [US4] Fix any gap T040/T041 expose in `packages/core/src/sync/pictures.ts` and `packages/core/src/store/pictures.ts` (the R6 steps are already in T015; this task covers ordering of delete vs metadata, `deleteFileInfo` for missing upstream files, and retry state). Done: T040/T041 passed against the T015 implementation with no changes
 
 **Checkpoint**: T040–T041 pass; `pnpm test` is green.
 
@@ -145,9 +145,9 @@ description: "Task list for Wiki Pictures on Answer Cards"
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T043 [P] Update `specs/001-shared-wiki-core/contracts/retrieval.md` with a short "Pictures (006)" section linking to `specs/006-entity-images/contracts/core-pictures.md`, and `specs/001-shared-wiki-core/data-model.md` with a pointer to schema v2
-- [ ] T044 [P] In `apps/companion/README.md`, add one sentence: DST cards show wiki pictures stored by sync, offline; run sync once after upgrading to fill them
-- [ ] T045 Run `pnpm typecheck && pnpm lint && pnpm test`, then the manual steps in `specs/006-entity-images/quickstart.md` (sync twice, offline Spear and Spider questions, the 30-question check for SC-001/SC-002), and record the sync timings and picture counts in research.md R5
+- [X] T043 [P] Update `specs/001-shared-wiki-core/contracts/retrieval.md` with a short "Pictures (006)" section linking to `specs/006-entity-images/contracts/core-pictures.md`, and `specs/001-shared-wiki-core/data-model.md` with a pointer to schema v2
+- [X] T044 [P] In `apps/companion/README.md`, add one sentence: DST cards show wiki pictures stored by sync, offline; run sync once after upgrading to fill them
+- [X] T045 Run `pnpm typecheck && pnpm lint && pnpm test`, then the manual steps in `specs/006-entity-images/quickstart.md` (sync twice, offline Spear and Spider questions, the 30-question check for SC-001/SC-002), and record the sync timings and picture counts in research.md R5
 
 ---
 

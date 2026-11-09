@@ -278,3 +278,13 @@ describe('runSync', () => {
     lock.release();
   });
 });
+
+describe('runSync without a picture source', () => {
+  it('sends no picture requests and stores no pictures (spec 006 FR-000)', async () => {
+    source.set({ pageId: 9, title: 'Spear', revisionId: 1, wikitext: '{{Object Infobox\n|icon = Spear.png\n}}' });
+    const summary = await sync();
+    expect(summary).toMatchObject({ status: 'completed', picturesStored: 0, picturesFailed: 0 });
+    expect(query('SELECT * FROM page_pictures')).toEqual([]);
+    expect(query('SELECT * FROM picture_files')).toEqual([]);
+  });
+});

@@ -69,6 +69,16 @@ Checked against `https://dontstarve.wiki.gg/api.php` on 2026-11-09 and against t
 - **Scale**: one picture per page at most, 128 px, ≤ 512 KB. DST today: 1,035 files, about 15 MB;
   `VACUUM INTO` of the 155 MB `wiki.db` takes 0.3 s (warm cache). 20,000 files (~300 MB) would add a
   few seconds per sync.
+- **Measured on the real wiki (2026-11-09, T045)**, on a copy of the local v1 `wiki.db`: the first
+  sync migrated it and stored 1,416 of 1,417 files for 1,464 pages (icon 875, image 551, image dst
+  38; PNG 1,385, JPEG 31); 16 MB of bytes, largest 75 KB; `wiki.db` grew from 155 MB to 177 MB. The
+  one failure (`Winona Character Update Promo.gif`) downloaded on the next run. A sync with no wiki
+  changes took 35 s in total; the picture step alone took 16 s (about 29 metadata requests, no
+  downloads), within SC-005. Spear, Twigs, Rope, Flint, Cut Grass, Grass Tuft, Sapling, Science
+  Machine, Spider, Monster Meat, Silk, Spider Gland, Wilson and Beefalo all resolve through their
+  `/DST` aliases to the infobox picture; Winter and "dig up with a shovel" get none.
+- **Compatibility**: a v2 `wiki.db` is not readable by companion 0.1.x (it accepts only v1), so do not
+  downgrade the app after syncing with this version.
 - **Later (not in this feature)**: when a game passes about 20,000 pictures, the file passes 1 GB, or
   larger pictures are needed, move picture bytes out of `wiki.db` into asset files. Asset files can
   then be stored or served from object storage or a CDN (S3, CloudFront, R2, …) and shipped

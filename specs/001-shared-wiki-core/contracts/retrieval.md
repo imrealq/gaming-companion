@@ -124,6 +124,12 @@ export interface Embedder {
 | `fixture` | agent | This is the spec's "test implementation" (FR-010), and the default until 004 T004. It lowercases the query, drops a fixed English stopword list (`a`, `an`, `the`, `how`, `what`, `where`, `when`, `why`, `who`, `which`, `do`, `does`, `did`, `i`, `you`, `to`, `in`, `on`, `of`, `for`, `with`, `is`, `are`, `can`, `get`), and returns passages whose text contains every remaining term as a substring, in `passage_id` order, with no scoring. `version` is `"fixture-1"`. It exists so that 002 and 003 can start work; result quality is not a goal. |
 | `maintainer` | **maintainer** | BM25 over `passages_fts`, KNN over `passage_vectors`, RRF fusion and final ranking (FR-009; 004 FR-001). Scaffolding provides `packages/core/src/retrieval/maintainer/index.ts`; until it is written, this stub throws `not implemented` and the contract tests for it are skipped. The maintainer sets and bumps its `version`. |
 
+## Pictures (006)
+
+`WikiCore.pictures` returns the stored infobox picture of a page by exact title or alias. The
+interface, the `PictureSource` seam and the sync summary fields are in
+[006 contracts/core-pictures.md](../../006-entity-images/contracts/core-pictures.md).
+
 ## Test support: `@gaming-companion/core/testing`
 
 A second, small entry point for other packages' tests (002, 003). It is not used at runtime.

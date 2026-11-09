@@ -17,7 +17,7 @@ The store is one SQLite file per game, `<dataDir>/<game>/wiki.db`, where `game` 
 
 | key | example | rule |
 |-----|---------|------|
-| `schema_version` | `1` | If this differs from what the code expects → `incompatible_data` |
+| `schema_version` | `2` | `1` or `2` is readable; anything else → `incompatible_data`. v2 adds the picture tables of [006 data-model.md](../006-entity-images/data-model.md); sync migrates v1. |
 | `game` | `dst` | |
 | `source_base_url` | `https://dontstarve.wiki.gg` | |
 | `license` | `CC BY-SA 4.0` | |
