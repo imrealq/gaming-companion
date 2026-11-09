@@ -134,7 +134,9 @@ describe('renderCard', () => {
     const [first, second, third] = [...el.querySelectorAll<HTMLElement>('ol li')];
     expect(text(first!)).toBe('Hái 3 Cut Grass từ Grass Tuft');
     expect([...first!.querySelectorAll('img.card__trail-picture')].map(i => (i as HTMLImageElement).alt)).toEqual(['Cut Grass', 'Grass Tuft']);
-    expect(second!.querySelectorAll('img')).toHaveLength(3);
+    expect(first!.querySelector('.card__gallery')).toBeNull();
+    // More than 3 pictures: all of them, in a gallery below the text.
+    expect([...second!.querySelectorAll('.card__gallery img')].map(i => (i as HTMLImageElement).alt)).toEqual(['Twigs', 'Rope', 'Flint', 'Spear']);
     expect(text(third!)).toBe('Đào bằng dig up');
     expect(third!.querySelector('img')).toBeNull();
     expect(text(el)).not.toContain('[[');
