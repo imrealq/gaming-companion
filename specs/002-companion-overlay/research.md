@@ -66,6 +66,22 @@ them. They do not block the design.
   - While the overlay is shown and not pinned, the full-screen window takes every click, so Esc,
     the hotkey or Dismiss returns to the game. This is the current design; a pinned card lets clicks
     through (FR-003).
+- **T064 result (2026-11-09, same machine)**:
+  - Sections 1–2: `unshare -rn pnpm test` passes (companion 114, core 82 with 13 skipped).
+  - SC-007: first-time key setup finished in under 2 minutes, and a restart did not ask for the
+    key again. SC-002: "Searching the wiki" shows as soon as Enter is pressed (by eye, no frame
+    count).
+  - Step 6: a follow-up is asked as a new question and shows the item name only.
+  - Step 7 found three bugs, now fixed: the key screen ignored Esc and the hotkey, so a wrong key
+    trapped the player behind the full-screen overlay; a rejected key was saved over a working
+    one, because the key was stored before the check; and with `OLLAMA_API_KEY=invalid`, a key
+    entered in the app was checked but the ask service kept the environment key. The key is now
+    checked first and stored only when Ollama Cloud accepts it (valid or `no_credit`), and an
+    entered key wins over the environment for the rest of the run.
+  - Electron 45 warned that the sync `safeStorage` calls are deprecated. The app now uses the async
+    calls and decrypts the stored key once at startup; a key saved with `encryptString` still
+    decrypts with `decryptStringAsync`.
+  - Section 4 is T054, which waits for the maintainer retriever (004 T004).
 - **Chromium sandbox on Ubuntu 24.04 and later**: `kernel.apparmor_restrict_unprivileged_userns = 1`
   stops Electron from creating the user namespace its sandbox needs. Electron then falls back to the
   SUID `chrome-sandbox` helper and aborts, because pnpm installs that file without root ownership.

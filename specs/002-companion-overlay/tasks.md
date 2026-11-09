@@ -199,7 +199,7 @@ from US3. Story labels keep the spec's numbering.
 - [X] T061 [P] Write `apps/companion/README.md`: start, the `GC_SCRIPTED_MODEL` dev switch, key setup, `settings.json` fields, eval commands, and the XWayland and exclusive-fullscreen limits. Link to quickstart.md instead of repeating it
 - [X] T062 Check that `core.retriever.version` from the merged 001 core appears as `retrievalVersion` in a saved evaluation run
 - [X] T063 Run `unshare -rn pnpm --filter @gaming-companion/companion test`, `pnpm lint` and `pnpm typecheck` from the repo root, and fix failures until all three pass (quickstart section 1)
-- [ ] T064 Run all of quickstart.md, sections 1–4, and tick each item. Record the SC-002 (≤ 200 ms) and SC-007 (< 2 min) observations in the pull request description
+- [X] T064 Run all of quickstart.md, sections 1–4, and tick each item. Record the SC-002 (≤ 200 ms) and SC-007 (< 2 min) observations in the pull request description
 
 ---
 
