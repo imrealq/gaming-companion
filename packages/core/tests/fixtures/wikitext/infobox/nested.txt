@@ -1,0 +1,6 @@
+{{Object Infobox
+|burnTime = [[File:Light_Sources_Filter.png|32px|link=Fuel#Fire Fuel]] 15 sec.
+|droppedBy = {{Pic|24|Axe}} | not a param inside? no
+|recipe = {{Recipe|item1=Twigs|count1=2}}
+|icon = [[File:Rope.png|64px]]
+}}

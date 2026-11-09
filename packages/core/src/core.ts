@@ -6,6 +6,7 @@ import { dbPath, resolveDataDir, type Game } from './paths.js';
 import { FixtureRetriever } from './retrieval/fixture.js';
 import { MaintainerRetriever } from './retrieval/maintainer/index.js';
 import { SqlitePageReader, type PageReader } from './retrieval/page-reader.js';
+import { SqlitePictureReader, type PictureReader } from './retrieval/picture-reader.js';
 import type { WikiRetriever } from './retrieval/wiki-retriever.js';
 import { openReadable, type Db, type EmbeddingSpec } from './store/db.js';
 
@@ -19,6 +20,8 @@ export interface WikiCoreOptions {
 export interface WikiCore {
   retriever: WikiRetriever;
   pages: PageReader;
+  /** Spec 006: stored infobox pictures by exact title or alias. */
+  pictures: PictureReader;
   close(): void;
 }
 
@@ -83,6 +86,7 @@ export function createWikiCore(options: WikiCoreOptions = {}): WikiCore {
   return {
     retriever: name === 'maintainer' ? new MaintainerRetriever({ db, embedder }) : new FixtureRetriever({ db }),
     pages: new SqlitePageReader({ db }),
+    pictures: new SqlitePictureReader({ db }),
     close: () => handle.close(),
   };
 }

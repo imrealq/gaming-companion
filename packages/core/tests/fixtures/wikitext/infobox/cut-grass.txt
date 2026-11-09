@@ -1,0 +1,8 @@
+{{Object Infobox
+|image = Cut Grass Dropped.png
+|icon = <gallery>
+Cut Grass.png|Normal
+Cut Grass SW.png|Shipwrecked
+</gallery>
+|stack = 40
+}}

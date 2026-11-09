@@ -4,6 +4,7 @@ export type { Embedder } from './embed/embedder.js';
 export { WikiCoreError, type WikiCoreErrorCode } from './errors.js';
 export { MAX_K, MAX_QUERY_LENGTH, PAGE_CONTENT_LIMIT } from './limits.js';
 export type { GetPageResult, PageReader, WikiPageView } from './retrieval/page-reader.js';
+export type { PictureReader, WikiPicture } from './retrieval/picture-reader.js';
 export {
   WikiRetriever,
   type PassageMetadata,

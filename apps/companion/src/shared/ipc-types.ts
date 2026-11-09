@@ -6,8 +6,17 @@ export type KeyState = 'missing' | 'checking' | 'valid' | 'invalid' | 'no_credit
 
 export type AskErrorKind = 'timeout' | 'network' | 'auth' | 'no_credit' | 'no_wiki_data';
 
+/** Spec 006: a wiki picture for one name on the card. */
+export interface CardPicture {
+  src: string; // data:image/(png|jpeg|webp|gif);base64,...
+  width: number;
+  height: number;
+  pageTitle: string;
+}
+
+/** `pictures` is keyed by the name as written on the card; `{}` when there are none (spec 006). */
 export type AskResult
-  = | { status: 'ok'; requestId: string; card: ActionCard; followUps: string[]; usedFallback: boolean }
+  = | { status: 'ok'; requestId: string; card: ActionCard; followUps: string[]; usedFallback: boolean; pictures: Record<string, CardPicture> }
     | { status: 'error'; requestId: string; kind: AskErrorKind; message: string; retryable: boolean }
     | { status: 'stale'; requestId: string };
 

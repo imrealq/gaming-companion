@@ -11,3 +11,8 @@ shortened (CC BY-SA 4.0, see the wiki). Used by `tests/source/mediawiki.test.ts`
 - `revisions-batch.json`: `prop=revisions&rvprop=ids|timestamp|content&rvslots=main`, including a
   missing page.
 - `error-429.json` / `error-500.json`: error responses (status, headers, body).
+- `imageinfo-batch.json`: `prop=imageinfo&iiprop=url|size|mime|sha1|timestamp&iiurlwidth=128` for
+  Spear, Twigs, Spider Build, Wilson Original Portrait and Cut Grass, a `normalized` entry and a
+  missing file (spec 006, research R3). Shapes follow the live response; hashes are shortened fakes.
+- `thumb-spear.png`, `thumb-twigs.png`, `thumb-spider.png`: 2×2 PNG thumbnails (generated, not wiki
+  art). `thumb-fake.svg`: SVG text that the picture step must reject.

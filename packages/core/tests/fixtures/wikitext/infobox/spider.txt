@@ -1,0 +1,6 @@
+{{Navbutton/Separation}}
+{{Object Infobox
+|image = File:Spider Build.png
+|health = 100
+|drops = {{Pic|24|Monster Meat}} {{Pic|24|Silk}}
+}}

@@ -34,6 +34,7 @@ These tasks were Phase 6 (T044–T048) and step 6 of T051 in 001.
   - `unshare -rn pnpm test` passes, and `pnpm lint` and `pnpm typecheck` are clean.
   - Rerun the 002 and 003 quickstart search scenarios that were written for the fixture retriever.
 - [ ] T007 Run the 002 answer evaluation baseline with the maintainer retriever: `OLLAMA_API_KEY=... pnpm --filter @gaming-companion/companion eval run` on fully synced data. Commit the run in `apps/companion/eval/runs/`, and write its totals against 002 SC-003, SC-005 and SC-006 in the pull request description. From then on, every 002 prompt or model change includes a before and after compare (Constitution IV). (was 002 T054)
+  - Compare with the fixture-retriever runs from 006 (`apps/companion/eval/runs/2026-11-09T15-00-13.836Z-gemma4-31b.json`, prompt v1, and `…15-01-56.620Z…`, prompt v2): grounded 41.7% and 33.3% of 12, far below 002 SC-005 (≥ 90%). See 006 research.md R9 for why. Better search should fix the failures caused by missing passages; it will not fix the two below, which need a prompt or answer-loop spec if they remain after this run.
 
 ---
 

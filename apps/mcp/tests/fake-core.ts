@@ -45,6 +45,7 @@ export function createFakeCore(fns: { search?: SearchFn; getPage?: GetPageFn } =
         return getPage(title);
       },
     },
+    pictures: { getPictures: () => Promise.resolve(new Map()) },
     close: () => {},
     searchCalls,
     getPageCalls,

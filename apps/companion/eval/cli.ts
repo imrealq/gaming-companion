@@ -1,5 +1,5 @@
 // Usage (contracts/evaluation-cli.md):
-//   pnpm --filter @gaming-companion/companion eval run [--questions eval/questions.json] [--only <id,...>]
+//   pnpm --filter @gaming-companion/companion eval run [--questions eval/questions.json] [--only <id,...>] [--prompt prompts/system.v1.txt]
 //   pnpm --filter @gaming-companion/companion eval compare <runA.json> <runB.json>
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,7 @@ function fail(message: string): never {
 }
 
 async function evalRun(args: string[]): Promise<void> {
-  const { values } = parseArgs({ args, options: { questions: { type: 'string' }, only: { type: 'string' } } });
+  const { values } = parseArgs({ args, options: { questions: { type: 'string' }, only: { type: 'string' }, prompt: { type: 'string' } } });
   const apiKey = process.env.OLLAMA_API_KEY;
   if (!apiKey) fail('Set OLLAMA_API_KEY to run the evaluation.');
   const answerModel = process.env.GC_ANSWER_MODEL || DEFAULTS.answerModel;
@@ -46,7 +46,7 @@ async function evalRun(args: string[]): Promise<void> {
   const { run, file } = await runEval({
     provider, answerModel, judgeModel,
     judge: createGroundednessJudge(provider.chatModel(judgeModel)),
-    core, prompt: loadPrompt(here('../prompts/system.v1.txt')), questions,
+    core, prompt: loadPrompt(values.prompt ?? here('../prompts/system.v2.txt')), questions,
     retrievalVersion: core.retriever.version, outDir: here('runs'),
   });
   core.close();

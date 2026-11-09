@@ -1,0 +1,8 @@
+{{Navbutton/Separation}}
+{{Object Infobox
+|image = Beefalo.png
+|imagewidth = 150
+}}
+{{Object Infobox
+|image = Baby Beefalo.png
+}}

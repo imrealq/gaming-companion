@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { FakeEmbedder, hashEmbed } from '../embed/fake.js';
 import { dbPath } from '../paths.js';
-import { createSchema, openDb, setMeta } from '../store/db.js';
+import { createSchema, openDb, setMeta, SOURCE_BASE_URL } from '../store/db.js';
 import { pageUrl } from '../source/url.js';
 import { setAliases, upsertPage } from '../store/pages.js';
 
@@ -21,6 +21,10 @@ interface FixtureWiki {
   pages: FixturePage[];
   aliases: { alias: string; target: string; kind: 'redirect' | 'dst_variant' }[];
 }
+
+/** A 2×2 PNG, generated (not wiki art). Stored for the fixture pages below (spec 006). */
+const FIXTURE_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGM4YWQERAwQCgAjNgSxRnwWMwAAAABJRU5ErkJggg==', 'base64');
+const FIXTURE_PICTURES = ['Boards', 'Log', 'Rope', 'Science Machine'];
 
 function loadFixtureWiki(): FixtureWiki {
   const file = new URL('fixtures/wiki/pages.json', import.meta.url);
@@ -64,6 +68,21 @@ export function createFixtureDb(): { dataDir: string; cleanup: () => void } {
 
     const ids = new Map(wiki.pages.map(p => [p.title, p.pageId]));
     setAliases(db, wiki.aliases.map(a => ({ alias: a.alias, kind: a.kind, pageId: ids.get(a.target)! })));
+    const files = db.prepare(`
+      INSERT INTO picture_files (file_name, url, thumb_url, description_url, width, height, thumb_width, thumb_height,
+        mime, sha1, uploaded_at, data, data_mime, fetched_sha1)
+      VALUES (?, ?, ?, ?, 64, 64, 64, 64, 'image/png', ?, ?, ?, 'image/png', ?)
+    `);
+    const pagePictures = db.prepare('INSERT INTO page_pictures (page_id, revision_id, field, file_name) VALUES (?, ?, \'icon\', ?)');
+    for (const title of FIXTURE_PICTURES) {
+      const page = wiki.pages.find(p => p.title === title)!;
+      const fileName = `${title}.png`;
+      const slug = fileName.replace(/ /g, '_');
+      const sha1 = `fixture-${slug}`;
+      files.run(fileName, `${SOURCE_BASE_URL}/images/${slug}`, `${SOURCE_BASE_URL}/images/${slug}`,
+        `${SOURCE_BASE_URL}/wiki/File:${slug}`, sha1, now, FIXTURE_PNG, sha1);
+      pagePictures.run(page.pageId, page.revisionId, fileName);
+    }
     setMeta(db, 'last_completed_sync_id', String(syncId));
   }
   finally {

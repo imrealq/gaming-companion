@@ -81,7 +81,7 @@ describe('overlay state machine', () => {
   it('shows the app version under the overlay, but not next to a pinned card', async () => {
     expect(root.querySelector('.version')?.textContent).toBe('v1.2.3');
     submit('q');
-    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false, pictures: {} });
     expect(root.querySelector('.version')).not.toBeNull();
     root.querySelector<HTMLButtonElement>('[data-action="pin"]')!.click();
     expect(root.querySelector('.version')).toBeNull();
@@ -95,7 +95,7 @@ describe('overlay state machine', () => {
 
   it('reopening after Esc or the hotkey shows the last card again, with no new request', async () => {
     submit('Làm Spear cần gì?');
-    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false, pictures: {} });
     input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(root.querySelector('.card')).toBeNull();
     api.shown();
@@ -109,13 +109,13 @@ describe('overlay state machine', () => {
 
   it('Dismiss drops the card, and so does hiding while a new question is processing', async () => {
     submit('q1');
-    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false, pictures: {} });
     root.querySelector<HTMLButtonElement>('[data-action="dismiss"]')!.click();
     api.shown();
     expect(root.querySelector('.card')).toBeNull();
 
     submit('q2');
-    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false, pictures: {} });
     submit('q3');
     input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     api.shown();
@@ -142,7 +142,7 @@ describe('overlay state machine', () => {
 
   it('shows the card, and ignores stale results', async () => {
     submit('Làm Spear cần gì?');
-    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false, pictures: {} });
     expect(root.querySelector('.card')?.textContent).toContain('Spear');
     submit('again');
     await answer({ status: 'stale' });
@@ -161,7 +161,7 @@ describe('overlay state machine', () => {
     submit('one');
     const first = lastId();
     submit('two');
-    api.pending.get(first)!({ status: 'ok', requestId: first, card, followUps: [], usedFallback: false });
+    api.pending.get(first)!({ status: 'ok', requestId: first, card, followUps: [], usedFallback: false, pictures: {} });
     await flush();
     expect(root.querySelector('.card')).toBeNull();
   });
@@ -190,7 +190,7 @@ describe('overlay state machine', () => {
 
   it('US1-4: pin sends the card rect, and US1-5: dismiss hides', async () => {
     submit('q');
-    await answer({ status: 'ok', card, followUps: [], usedFallback: false });
+    await answer({ status: 'ok', card, followUps: [], usedFallback: false, pictures: {} });
     root.querySelector<HTMLButtonElement>('[data-action="pin"]')!.click();
     expect(Object.keys(api.pin.mock.calls[0]![0]).sort()).toEqual(['height', 'width', 'x', 'y']);
     expect(root.querySelector('.question')).toBeNull(); // measured in the pinned layout
@@ -201,7 +201,7 @@ describe('overlay state machine', () => {
 
   it('US5-2: follow-ups render and submit a new question', async () => {
     submit('Làm Spear cần gì?');
-    await answer({ status: 'ok', card, followUps: ['Kiếm Cut Grass ở đâu?'], usedFallback: false });
+    await answer({ status: 'ok', card, followUps: ['Kiếm Cut Grass ở đâu?'], usedFallback: false, pictures: {} });
     const button = root.querySelector<HTMLButtonElement>('[data-follow-up]')!;
     expect(button.textContent).toBe('Kiếm Cut Grass ở đâu?');
     const before = lastId();

@@ -3,7 +3,7 @@ import { createAskService } from '../src/answer/ask-service.js';
 import type { Logger } from '../src/log.js';
 import { createScriptedProvider, type ScriptedTurn } from '../src/model/scripted.js';
 import { createTestCore, type TestCore } from './helpers/fake-core.js';
-import { emit, genericCard, search } from './helpers/turns.js';
+import { craftCard, emit, genericCard, search } from './helpers/turns.js';
 
 const prompt = { text: '# version: test\nP', version: 'test' };
 let t: TestCore;
@@ -83,5 +83,31 @@ describe('createAskService', () => {
     expect(lines.filter(l => l.startsWith('I '))).toHaveLength(1);
     expect(lines.filter(l => l.startsWith('E '))).toHaveLength(1);
     expect(lines.join('\n')).not.toMatch(/secret query|private question/);
+  });
+
+  it('attaches pictures for card names that are fixture pages with a picture', async () => {
+    const result = await service([emit(craftCard)]).ask('r1', 'How do I craft Rope?');
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(Object.keys(result.pictures).sort()).toEqual(['Rope', 'Science Machine']);
+    expect(result.pictures.Rope).toEqual({
+      src: expect.stringMatching(/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/) as string,
+      width: 64, height: 64, pageTitle: 'Rope',
+    });
+  });
+
+  it('gives the fallback card no pictures', async () => {
+    const result = await service([emit({ type: 'nope' }), emit({ type: 'nope' })]).ask('r1', 'q');
+    expect(result).toMatchObject({ status: 'ok', usedFallback: true, pictures: {} });
+  });
+
+  it('still returns the card when the picture lookup fails', async () => {
+    const s = service([emit(craftCard)]);
+    const pending = s.ask('r1', 'q');
+    // emit_card runs no core call, so the next core call is getPictures.
+    t.failNext('incompatible_data');
+    const result = await pending;
+    expect(result).toMatchObject({ status: 'ok', pictures: {} });
+    expect(lines.filter(l => l.startsWith('E pictures failed'))).toHaveLength(1);
   });
 });
