@@ -5,8 +5,8 @@ import type { SecretStore } from './secret-store.js';
 
 export const DEFAULTS = {
   provider: 'ollama-cloud',
-  answerModel: 'gpt-oss:120b',
-  judgeModel: 'deepseek-v3.1:671b',
+  answerModel: 'gemma4:31b',
+  judgeModel: 'gpt-oss:120b',
   hotkey: 'CommandOrControl+Shift+Space',
 } as const;
 

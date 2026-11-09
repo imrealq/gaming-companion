@@ -3,7 +3,7 @@ import type { BaseChatModel } from '@langchain/core/language_models/chat_models'
 import { HumanMessage, SystemMessage, ToolMessage, type BaseMessage } from '@langchain/core/messages';
 import type { StructuredToolInterface } from '@langchain/core/tools';
 import type { WikiCore } from '@gaming-companion/core';
-import { fallbackCard, parseCard } from './card-schema.js';
+import { fallbackCard, parseCard, type ActionCard } from './card-schema.js';
 import { detectLang } from './lang.js';
 import { createWikiTools } from './tools.js';
 import type { AnswerAttempt } from './types.js';
@@ -44,7 +44,11 @@ export async function runAnswerLoop({ model, core, prompt, question, signal }: A
     messages.push(reply);
 
     const calls = reply.tool_calls ?? [];
-    if (calls.length === 0) return fallback();
+    if (calls.length === 0) {
+      // Some models (gpt-oss) write the card as JSON text instead of calling emit_card.
+      const fromText = cardFromText(reply.content);
+      return fromText ? done({ card: fromText, outcome: retried ? 'card_after_retry' : 'card' }) : fallback();
+    }
 
     const emit = calls.find(c => c.name === emitCard.name);
     if (emit) {
@@ -66,5 +70,25 @@ export async function runAnswerLoop({ model, core, prompt, question, signal }: A
       messages.push(new ToolMessage({ tool_call_id: c.id ?? '', content }));
     }
     toolRounds++;
+    // Models keep calling search_wiki even when only emit_card is bound, so say it in words too.
+    if (toolRounds === MAX_TOOL_ROUNDS) messages.push(new HumanMessage(BUDGET_SPENT));
+  }
+}
+
+const BUDGET_SPENT = 'The lookup budget is used up. Call emit_card now with the best card from what you found. '
+  + 'If the wiki did not contain the answer, emit a generic card with notFound set to true.';
+
+/** A card written as JSON text, optionally in a ```json fence and optionally wrapped as {"card": ...}. */
+function cardFromText(content: unknown): ActionCard | null {
+  if (typeof content !== 'string') return null;
+  const text = content.trim().replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '');
+  if (!text.startsWith('{')) return null;
+  try {
+    const value = JSON.parse(text) as { card?: unknown };
+    const parsed = parseCard(value.card ?? value);
+    return parsed.ok ? parsed.card : null;
+  }
+  catch {
+    return null;
   }
 }

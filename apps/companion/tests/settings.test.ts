@@ -45,8 +45,8 @@ describe('createSettings', () => {
 
   it('has the documented defaults', () => {
     const s = createSettings({ dir, secretStore: fakeSecretStore(), env: {} });
-    expect(s.answerModel()).toBe('gpt-oss:120b');
-    expect(s.judgeModel()).toBe('deepseek-v3.1:671b');
+    expect(s.answerModel()).toBe('gemma4:31b');
+    expect(s.judgeModel()).toBe('gpt-oss:120b');
     expect(s.hotkey()).toBe('CommandOrControl+Shift+Space');
     expect(s.apiKey()).toBeUndefined();
     expect(s.publicState()).toMatchObject({ hasKey: false, disclosureAccepted: false });

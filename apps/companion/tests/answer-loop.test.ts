@@ -1,4 +1,4 @@
-import { AIMessage, ToolMessage } from '@langchain/core/messages';
+import { AIMessage, HumanMessage, ToolMessage } from '@langchain/core/messages';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runAnswerLoop } from '../src/answer/answer-loop.js';
 import { createScriptedProvider, type ScriptedTurn } from '../src/model/scripted.js';
@@ -64,6 +64,14 @@ describe('runAnswerLoop', () => {
     expect(en.card).toMatchObject({ title: 'Could not produce a valid answer' });
   });
 
+  it('reads a valid card written as JSON text, with or without a fence', async () => {
+    const bare = await run([new AIMessage(JSON.stringify(genericCard))]).result;
+    expect(bare).toMatchObject({ outcome: 'card', card: genericCard });
+    const fenced = await run([new AIMessage(`\`\`\`json\n${JSON.stringify({ card: mobCard })}\n\`\`\``)]).result;
+    expect(fenced).toMatchObject({ outcome: 'card', card: mobCard });
+    expect((await run([new AIMessage('{"type":"weapon"}')]).result).outcome).toBe('fallback');
+  });
+
   it('US2-6: a notFound card passes through', async () => {
     expect((await run([search('warp drive'), emit(notFoundCard)]).result).card).toEqual(notFoundCard);
   });
@@ -74,6 +82,10 @@ describe('runAnswerLoop', () => {
     expect(attempt.toolRounds).toBe(4);
     expect(attempt.outcome).toBe('card');
     expect(provider.calls[4]!.tools).toEqual(['emit_card']);
+    const last = provider.calls[4]!.messages.at(-1)!;
+    expect(last).toBeInstanceOf(HumanMessage);
+    expect(last.content).toContain('notFound');
+    expect(provider.calls[3]!.messages.at(-1)).toBeInstanceOf(ToolMessage);
   });
 
   it('a non-emit call after the budget gives the fallback', async () => {

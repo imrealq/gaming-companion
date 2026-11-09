@@ -62,8 +62,8 @@ them. They do not block the design.
 - **Rationale**: Constitution VI allows `@langchain/ollama` and the provider integration in the app.
   `BaseChatModel` is already a narrow, swappable interface, so no extra wrapper type is needed
   (Constitution V).
-- **Default models** (configurable, FR-013): answer model `gpt-oss:120b`, judge model
-  `deepseek-v3.1:671b`. Any model other than the answer model satisfies FR-017, but the judge should be a
+- **Default models** (configurable, FR-013): answer model `gemma4:31b`, judge model
+  `gpt-oss:120b` (chosen by spike S2, below; planned as `gpt-oss:120b` and `deepseek-v3.1:671b`). Any model other than the answer model satisfies FR-017, but the judge should be a
   general-purpose model, not a coding model. Spike S2 confirms that it is available on Ollama Cloud,
   or picks another general-purpose model.
 - **Verify** (spike S2, needs a real key, outside the default tests): call each default model through
@@ -71,6 +71,21 @@ them. They do not block the design.
   `emit_card` arguments follow the schema in at least 9 of 10 tries, and that an invalid key returns
   HTTP 401. Record the models tested and the results here. The spec lists this as a planning
   assumption, and the default model changes if a model fails it.
+- **Spike S2 result (2026-11-09, Free plan key)**:
+  - `deepseek-v3.1:671b` was retired on 2026-07-15. `glm-5.3`, `kimi-k3`, `deepseek-v4-pro:0813`
+    and `mistral-large-3:675b` are refused on the Free plan, so they were not measured.
+  - The models never see the nested `oneOf` card schema: they guess field names (`item`,
+    `quantity`, `count` instead of `name`, `qty`). Without the system prompt, `gpt-oss:120b`
+    made 10/10 tool calls and 0/10 valid cards. The prompt now spells out each card's exact shape,
+    and the spike sends it.
+  - With the prompt: `gemma4:31b` 10/10 tool calls, **9/10 valid cards**. `gpt-oss:120b` 0/10,
+    because it calls `search_wiki` first as the prompt asks. In the full answer loop on the
+    fixture wiki (6 questions), `gpt-oss:120b` gave 2/6 cards and `gpt-oss:20b` 2/6, while
+    `gemma4:31b` gave 12/12 over two runs. An invalid key returns HTTP 401.
+  - Two loop changes came from the same runs (R4): after the tool budget, models still called
+    `search_wiki` with only `emit_card` bound, so the loop now also adds a user message asking for
+    the card; and `gpt-oss` sometimes writes the card as JSON text, which the loop now parses.
+  - Open: `gemma4:31b` sometimes writes card text in Vietnamese for an English question.
 - **Alternatives considered**: The `ollama` npm client directly (loses the shared LangChain
   interfaces used by evaluation); the OpenAI-compatible endpoint through `@langchain/openai` (an
   extra package that Constitution VI does not list).
@@ -81,7 +96,9 @@ them. They do not block the design.
   at most 4 tool rounds. `emit_card` is the only way to finish. Its arguments are validated with the
   zod `ActionCard` schema. If validation fails once, the error goes back as a tool message and the
   model gets one more try. If it fails again, the app shows the fallback card (FR-008). When the tool
-  budget runs out, one last call offers only `emit_card`. The loop records every passage that
+  budget runs out, one last call offers only `emit_card`, and a user message asks for the card
+  (with `notFound` when nothing was found). A reply that writes a valid card as JSON text, instead of
+  calling `emit_card`, counts as that card (spike S2). The loop records every passage that
   `search_wiki` and `get_page` return, for evaluation (FR-015).
 - **Rationale**: This follows `packages/core/src/agent/agent.ts` in the reference app, which already
   handles plain-text replies, invalid cards and budget exhaustion. A visible loop in about 100 lines

@@ -47,8 +47,8 @@ Logs go to `logs/companion.log` in the same directory.
 
 | Field | Default | Env override |
 |-------|---------|--------------|
-| `answerModel` | `gpt-oss:120b` | `GC_ANSWER_MODEL` |
-| `judgeModel` | `deepseek-v3.1:671b` (evaluation only) | `GC_JUDGE_MODEL` |
+| `answerModel` | `gemma4:31b` | `GC_ANSWER_MODEL` |
+| `judgeModel` | `gpt-oss:120b` (evaluation only) | `GC_JUDGE_MODEL` |
 | `hotkey` | `CommandOrControl+Shift+Space` | — |
 | `apiKeyCiphertext` | absent | `OLLAMA_API_KEY` (plaintext, never stored) |
 | `disclosureAccepted` | `false` | — |

@@ -41,8 +41,8 @@ for development and evaluation (FR-013).
 | Field | Type | Default | Env override |
 |-------|------|---------|--------------|
 | `provider` | `"ollama-cloud"` | `"ollama-cloud"` | — |
-| `answerModel` | string | `gpt-oss:120b` (see research R3) | `GC_ANSWER_MODEL` |
-| `judgeModel` | string | `deepseek-v3.1:671b` (candidate, confirmed in spike S2) | `GC_JUDGE_MODEL` |
+| `answerModel` | string | `gemma4:31b` (spike S2, research R3) | `GC_ANSWER_MODEL` |
+| `judgeModel` | string | `gpt-oss:120b` (spike S2, research R3) | `GC_JUDGE_MODEL` |
 | `apiKeyCiphertext` | base64 string \| absent | absent | `OLLAMA_API_KEY` (plaintext, never written to disk) |
 | `hotkey` | Electron accelerator | `CommandOrControl+Shift+Space` | — |
 | `promptVersion` | string | the prompt file's version tag | — |
