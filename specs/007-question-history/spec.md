@@ -80,7 +80,7 @@ A player with several games sees only the current game's questions.
 - **FR-001**: The app MUST record each question that got an answer card, with its card, follow-ups and the time it was answered.
 - **FR-002**: The app MUST keep at most 10 entries per game and drop the oldest when an 11th is added.
 - **FR-003**: The app MUST keep history on disk, so it is still there after the app restarts.
-- **FR-004**: The overlay MUST list the current game's entries, newest first, under the question box only while the box is empty and no request is running.
+- **FR-004**: The overlay MUST list the current game's entries, newest first, under the question box only while the box is empty, no request is running and no card is on screen.
 - **FR-005**: Clicking an entry MUST show its saved card without a model call, with the time it was answered and an "Ask again" button that sends the question as new and replaces the entry.
 - **FR-006**: A repeated question MUST replace its older entry instead of adding a second one.
 - **FR-007**: Questions that end in an error, timeout or cancel MUST NOT be recorded.
@@ -89,7 +89,7 @@ A player with several games sees only the current game's questions.
 
 ### Key Entities
 
-- **History Entry**: one answered question. Holds the game, the question as typed, the answer card, its follow-ups, the names on the card that have pictures, and the time it was answered.
+- **History Entry**: one answered question. Holds the game, the question as typed, the answer card, its follow-ups and the time it was answered.
 
 ## Success Criteria *(mandatory)*
 
@@ -97,14 +97,15 @@ A player with several games sees only the current game's questions.
 
 - **SC-001**: A past answer opened from the list appears in under 0.2 seconds.
 - **SC-002**: Opening a past answer makes no model call; only "Ask again" does.
-- **SC-005**: History from before an app restart is listed after it.
-- **SC-003**: The player can reach and open any of the last 10 answers with at most 3 key presses after opening the overlay.
+- **SC-003**: After opening the overlay, the newest answer opens with 2 key presses (Arrow Down, Enter), and any listed answer opens with 1 click.
 - **SC-004**: With no history or a broken history store, the overlay behaves exactly as before this feature.
+- **SC-005**: History from before an app restart is listed after it.
 
 ## Assumptions
 
 - 10 entries: the top of the 5–10 the player asked for, still short enough to fit under the box without scrolling.
 - A saved card shows the answer as it was; it does not change when the wiki is re-synced. Pictures are looked up again from the current wiki data instead of being saved, so the store stays small.
 - No "clear history" or "delete entry" action in this version; the list rolls over on its own.
+- Opening an entry does not move it to the top; only a new answer (including "Ask again") does. If "Ask again" fails, the old entry stays as it was.
 - No search or filter over history; 10 entries do not need it.
 - The model sees no history; each question is still answered on its own (no chat memory).
