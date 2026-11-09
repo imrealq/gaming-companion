@@ -133,6 +133,19 @@ the maintainer (Constitution III).
     request is in flight.
   - Expected first-sync embedding time is 10–30 minutes. This is an estimate; the real time is
     measured and recorded during this release (see the Assumptions in spec.md).
+- **Measured (2026-11-09, reference machine, Ollama 0.40.0 on CPU, `GC_EMBED_THREADS` unset)**:
+  - `ollama pull nomic-embed-text` (274 MB): about 1 min 48 s.
+  - First sync without the model pulled: 2 min 35 s for 2,123 pages added and 1,157 skipped, in 56
+    batches. It stored 22,427 passages, about 2.5 times the 9k assumed above, and `wiki.db` was
+    85 MB. Embedding then failed with `model "nomic-embed-text" not found`, because
+    `isAvailable()` only checks that Ollama answers on `/api/tags`, not that the model is pulled.
+  - Second sync, which only filled the vectors: **95 min 19 s** for 22,427 passages, about 235
+    passages per minute (one 32-passage batch every 8 s or so). That is three times the top of the
+    estimate. The rate per 10 minutes ranged from 190 to 270 passages per minute. `wiki.db` grew to
+    155 MB.
+  - Ideas to try, measured against these numbers: check that the model is pulled before fetching
+    pages; keep more than one batch in flight (with `OLLAMA_NUM_PARALLEL`) or change the batch size;
+    and embed batches while later pages are still being fetched.
 
 ## R6. Atomic and resumable sync
 
