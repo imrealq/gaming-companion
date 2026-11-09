@@ -12,7 +12,7 @@ This file only covers how to run things.
 ```bash
 pnpm install                                      # from the repo root
 pnpm sync                                         # wiki data, once (spec 001)
-pnpm --filter @gaming-companion/companion start   # build, then electron --ozone-platform=x11 .
+pnpm companion                                     # build, then electron --ozone-platform=x11 .
 ```
 
 The default hotkey is `CommandOrControl+Shift+Space` (Ctrl+Shift+Space on Linux). Esc or the
@@ -73,7 +73,7 @@ prompt or model change.
 ## Package
 
 ```bash
-pnpm --filter @gaming-companion/companion dist     # release/GamingCompanion-<version>.AppImage
+pnpm companion:dist                                # release/GamingCompanion-<version>.AppImage
 ```
 
 asar is turned off. sqlite-vec finds its `.so` with `require.resolve`, and SQLite cannot load an
