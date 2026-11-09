@@ -24,7 +24,6 @@ jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ github.token }}
       TAG: companion-latest
       ASSET: GamingCompanion.AppImage
     steps:
@@ -35,9 +34,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # GH_TOKEN stays out of this step: with it set, electron-builder adds a GitHub publisher, cannot
+      # find the repository from apps/companion, and crashes writing update info even with --publish never.
       - run: pnpm companion:dist --publish never
 
       - name: Upload to companion-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p "require('./apps/companion/package.json').version")
           cp "apps/companion/release/GamingCompanion-$version.AppImage" "$ASSET"
