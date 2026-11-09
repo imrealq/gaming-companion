@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.4](///compare/companion-v0.1.3...companion-v0.1.4) (2026-11-09)
+
+### Features
+
+* **companion:** line up card pictures in fixed 40 px slots with 64 px title and 32 px trailing pictures e7e5087
+* **companion:** show pictures for names the model marks in steps, tactics and points (prompt v2) 84743c9
+* **companion:** show wiki pictures on DST answer cards 4345489
+
+### Bug Fixes
+
+* **companion:** ask the eval judge for tool-call output so gpt-oss on Ollama Cloud returns a score 3338fe9
+* **companion:** parse the eval judge's JSON reply from plain text, with one retry 0819461
+
 ## [0.1.3](///compare/companion-v0.1.2...companion-v0.1.3) (2026-11-09)
 
 ### Bug Fixes
