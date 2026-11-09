@@ -34,6 +34,18 @@ them. They do not block the design.
   fires while the game has focus, the overlay draws above the game, the game receives clicks outside
   the card, and Esc returns focus to the game. If the hotkey fails under XWayland, try native
   Wayland with `GlobalShortcutsPortal` and record the result here.
+- **Spike S1 result (2026-11-09, Ubuntu 26.04.1, GNOME on Wayland, Electron 45.2.3 with
+  `--ozone-platform=x11`, DST borderless)**: all four checks pass. The hotkey registers and fires
+  while the game has focus, the overlay draws above the game, the game receives clicks outside the
+  test box, and Esc returns focus to the game. Chromium logs `GetVSyncParametersIfAvailable()
+  failed` under XWayland, which has no visible effect.
+- **Chromium sandbox on Ubuntu 24.04 and later**: `kernel.apparmor_restrict_unprivileged_userns = 1`
+  stops Electron from creating the user namespace its sandbox needs. Electron then falls back to the
+  SUID `chrome-sandbox` helper and aborts, because pnpm installs that file without root ownership.
+  The fix is an AppArmor profile that allows `userns` for the Electron binary and for the AppImage,
+  in the same form as Ubuntu's own `/etc/apparmor.d/code`, so the sandbox stays on (see the app
+  README). Not used: making `chrome-sandbox` setuid root, which would change a hard-linked file in
+  the pnpm store, and `--no-sandbox`.
 - **Default hotkey**: `CommandOrControl+Shift+Space`. Electron maps it to Ctrl+Shift+Space on
   Linux and Windows and to Cmd+Shift+Space on macOS, so one setting works on all three.
   - On the maintainer's GNOME (checked 2026-11-08) no system binding uses it. Super+Space switches

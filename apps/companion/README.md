@@ -83,6 +83,31 @@ loads in Node (tests) and Electron, and no rebuild step is needed.
 - **XWayland only.** The app runs Electron with `--ozone-platform=x11`. Started without that flag on
   Linux (the AppImage, for example), the main process relaunches itself once with it. Under native Wayland, always-on-top, click-through and
   focus return are unreliable.
+- **Ubuntu 24.04 and later need an AppArmor profile.** Ubuntu blocks the user namespaces that the
+  Chromium sandbox needs (`kernel.apparmor_restrict_unprivileged_userns = 1`), so Electron aborts
+  with `The SUID sandbox helper binary was found, but is not configured correctly`. Allow them for
+  this app, in the same form as Ubuntu's `/etc/apparmor.d/code`:
+
+  ```bash
+  sudo tee /etc/apparmor.d/gaming-companion-electron > /dev/null <<'EOF'
+  abi <abi/5.0>,
+  include <tunables/global>
+
+  profile gaming-companion-electron @{HOME}/**/node_modules/.pnpm/electron@*/node_modules/electron/dist/electron flags=(unconfined) {
+    userns,
+    @{exec_path} mr,
+  }
+
+  profile gaming-companion-appimage /tmp/.mount_Gaming*/gaming-companion flags=(unconfined) {
+    userns,
+    @{exec_path} mr,
+  }
+  EOF
+  sudo apparmor_parser -r /etc/apparmor.d/gaming-companion-electron
+  ```
+
+  Do not use `--no-sandbox`, and do not make `chrome-sandbox` setuid root: pnpm hard-links that file
+  from its store.
 - **No exclusive fullscreen.** Use borderless or windowed mode in the game.
 - Tested on Ubuntu only. macOS needs `setVisibleOnAllWorkspaces` and may need the Accessibility
   permission. See research R2.
